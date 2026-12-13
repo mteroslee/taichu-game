@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>太初長生錄：因果百藝編年史</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            ink: {
+              950: '#0a0d0c',
+              900: '#101614',
+              850: '#151d1b',
+              800: '#1b2623',
+              700: '#263531',
+            },
+            jade: {
+              400: '#5eead4',
+              500: '#2dd4bf',
+              600: '#14b8a6',
+              700: '#0f766e',
+              900: '#134e4a',
+            },
+            amberx: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0a0d0c;
+      color: #e2e8f0;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .font-dao {
+      font-family: 'Noto Serif TC', serif;
+    }
+    /* 自訂捲軸，維持古樸墨玉質感 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101614;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263531;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38504a;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .log-entry-anim {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    .jade-glow {
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.12);
+    }
+    .gold-glow {
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-ink-950 text-slate-200 selection:bg-jade-700 selection:text-white">
+
+  <!-- ==================== 頂部導覽與快捷操作列 ==================== -->
+  <header class="bg-ink-900/95 border-b border-ink-700/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-jade-700 to-ink-800 border border-jade-500/40 flex items-center justify-center font-dao font-bold text-jade-400 text-lg shadow">
+        道
+      </div>
+      <div>
+        <h1 class="font-dao font-bold text-base sm:text-lg tracking-wider text-amberx-300 flex items-center gap-2">
+          太初長生錄
+          <span class="text-xs font-sans font-normal px-2 py-0.5 rounded bg-ink-800 text-jade-400 border border-jade-700/50">因果百藝編年史</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <button onclick="openScriptModal()" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 border border-jade-600/40 text-jade-300 transition flex items-center gap-1.5" title="檢視或貼入本地 LLM 生成的 JSON 劇本">
+        <span>📜 劇本庫擴充</span>
+        <span id="scriptCountBadge" class="px-1.5 py-0.2 rounded bg-jade-900/80 text-jade-300 font-mono">0</span>
+      </button>
+      <button onclick="openRivalHistoryModal()" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 border border-rose-500/40 text-rose-300 transition flex items-center gap-1.5" title="檢視歷代因果宿敵與道途競速名錄">
+        <span>⚔ 因果宿敵錄</span>
+        <span id="rivalArchiveCount" class="px-1.5 py-0.2 rounded bg-rose-950/90 text-rose-300 font-mono">0</span>
+      </button>
+      <button onclick="exportSaveFile()" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 transition">
+        💾 匯出存檔
+      </button>
+      <label class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 transition cursor-pointer">
+        📂 載入存檔
+        <input type="file" id="importSaveInput" accept=".json" class="hidden" onchange="importSaveFile(event)" />
+      </label>
+    </div>
+  </header>
+
+  <!-- ==================== 頂部醒目快捷控制台（重新開始 / 閉關加速 / 起始重骰） ==================== -->
+  <div class="bg-ink-900/90 border-b border-amberx-500/30 px-4 py-3 shadow-lg">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button onclick="openNewGameModal()" class="py-2.5 px-4 rounded-xl font-dao font-bold text-sm sm:text-base bg-gradient-to-r from-amberx-600 to-amberx-500 hover:from-amberx-500 hover:to-amberx-400 text-ink-950 shadow-md border border-amberx-300/60 transition flex items-center justify-center gap-2">
+        <span class="text-lg">☯</span>
+        <span>重新開始（自訂命格）</span>
+      </button>
+
+      <button id="topSecludedFastBtn" onclick="toggleDeepSeclusionFastForward()" class="py-2.5 px-4 rounded-xl font-dao font-bold text-sm sm:text-base bg-gradient-to-r from-jade-800 to-jade-700 hover:from-jade-700 hover:to-jade-600 text-white shadow-md border border-jade-400/50 transition flex items-center justify-center gap-2">
+        <span class="text-lg">🧘</span>
+        <span id="topSecludedFastLabel">閉關不出（極速推進）</span>
+      </button>
+
+      <button onclick="rerollStartingState()" class="py-2.5 px-4 rounded-xl font-dao font-bold text-sm sm:text-base bg-ink-800 hover:bg-ink-700 text-amberx-300 shadow-md border border-amberx-500/40 hover:border-amberx-400 transition flex items-center justify-center gap-2">
+        <span class="text-lg">🎲</span>
+        <span>起始狀態重骰（一鍵開局）</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 訊息提示條 (取代 alert) ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 主畫面三欄式布局 ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- ==================== 左欄：道途、境界極限與底牌干預 (3欄寬) ==================== -->
+    <section class="lg:col-span-3 flex flex-col gap-3">
+      <!-- 道號與壽元境界卡 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-4 jade-glow">
+        <div class="flex items-start justify-between border-b border-ink-700/80 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="uiName" class="font-dao text-xl font-bold text-white tracking-wide">顧長青</h2>
+              <span id="uiOriginTag" class="text-[11px] px-2 py-0.5 rounded-full bg-ink-800 text-slate-300 border border-ink-700">沒落修仙家族</span>
+            </div>
+            <p id="uiRoot" class="text-xs text-jade-400 mt-1">大五行道體・隱匿道韻</p>
+          </div>
+          <div class="text-right">
+            <span id="uiPlaneTag" class="text-[11px] px-2 py-0.5 rounded bg-amberx-500/15 text-amberx-300 border border-amberx-500/30">下界・東荒</span>
+            <p class="text-xs text-slate-400 mt-1">流速：<span id="uiTimeScale" class="text-amberx-300 font-medium">1 季 / 跳</span></p>
+          </div>
+        </div>
+
+        <!-- 壽元與境界 -->
+        <div class="mt-3 space-y-2.5">
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs text-slate-400">當前境界</span>
+            <span id="uiRealm" class="font-dao font-bold text-base text-amberx-300">練氣 一層</span>
+          </div>
+
+          <!-- 修為進度條 -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">法力積累</span>
+              <span id="uiExpText" class="font-mono text-jade-300">0 / 100</span>
+            </div>
+            <div class="w-full h-2.5 bg-ink-950 rounded-full overflow-hidden border border-ink-700">
+              <div id="uiExpBar" class="h-full bg-gradient-to-r from-jade-700 to-jade-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 壽元進度條 -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">骨齡 / 壽元大限</span>
+              <span id="uiAgeText" class="font-mono text-slate-200">16.0 / 120 歲</span>
+            </div>
+            <div class="w-full h-2 bg-ink-950 rounded-full overflow-hidden border border-ink-700">
+              <div id="uiAgeBar" class="h-full bg-gradient-to-r from-emerald-600 to-amberx-500 transition-all duration-300" style="width: 13%"></div>
+            </div>
+          </div>
+
+          <!-- 核心四維數值 -->
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <div class="bg-ink-950/70 border border-ink-800 rounded-lg p-2">
+              <div class="text-[11px] text-slate-400">綜合戰力</div>
+              <div id="uiCombat" class="font-mono font-bold text-sm text-rose-300 mt-0.5">120</div>
+            </div>
+            <div class="bg-ink-950/70 border border-ink-800 rounded-lg p-2">
+              <div class="text-[11px] text-slate-400">神識強度</div>
+              <div id="uiSense" class="font-mono font-bold text-sm text-sky-300 mt-0.5">35 丈</div>
+            </div>
+            <div class="bg-ink-950/70 border border-ink-800 rounded-lg p-2">
+              <div class="text-[11px] text-slate-400">道心穩固</div>
+              <div id="uiDaoHeart" class="font-mono font-bold text-sm text-jade-300 mt-0.5">85%</div>
+            </div>
+            <div class="bg-ink-950/70 border border-ink-800 rounded-lg p-2">
+              <div class="text-[11px] text-slate-400">主修功法</div>
+              <div id="uiTechnique" class="font-dao text-xs text-amberx-200 truncate mt-0.5">《太素導引訣》</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 極限十層條件檢視面板 -->
+        <div id="extremeLayerBox" class="mt-3 p-2.5 rounded-lg bg-ink-950/90 border border-amberx-500/30">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-dao font-semibold text-amberx-300">✦ 極限第十層契機</span>
+            <span id="uiExtremeStatus" class="text-[11px] px-1.5 py-0.5 rounded bg-ink-800 text-slate-400">條件未滿</span>
+          </div>
+          <p id="uiExtremeDesc" class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            練氣極境需：神識 ≥ 80丈、功法圓滿、持有「築基靈液」或具備「大五行道體」。
+          </p>
+        </div>
+
+        <!-- 手動破境按鈕 -->
+        <button id="btnBreakthrough" onclick="attemptBreakthrough()" class="mt-3 w-full py-2 px-3 rounded-lg font-dao font-bold text-sm bg-ink-800 text-slate-500 border border-ink-700 cursor-not-allowed transition">
+          修為未滿，尚不可破境
+        </button>
+      </div>
+
+      <!-- 核心金手指 / 底牌干預面板 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-4 gold-glow">
+        <div class="flex items-center justify-between border-b border-ink-700/80 pb-2 mb-3">
+          <div>
+            <h3 id="uiCheatTitle" class="font-dao font-bold text-sm text-amberx-300">❖ 核心底牌：時光殘片</h3>
+            <p id="uiCheatSub" class="text-[11px] text-slate-400">吞吐歲月清輝，催熟靈藥或加速閉關</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">本源儲備</span>
+            <span id="uiCheatEnergy" class="font-mono font-bold text-sm text-amberx-400">30 / 100</span>
+          </div>
+        </div>
+
+        <div id="uiCheatButtons" class="space-y-2">
+          <!-- 由 JS 動態生成對應金手指的主動干預按鈕 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 中欄：流水編年史日誌與時間控制 (6欄寬) ==================== -->
+    <section class="lg:col-span-6 flex flex-col gap-3">
+      <!-- 頂部紀年與篩選控制列 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-jade-400 animate-pulse" id="runningIndicator"></span>
+          <span id="uiDateDisplay" class="font-dao font-bold text-sm sm:text-base text-slate-100">太初紀元 第 1 年・孟春</span>
+        </div>
+
+        <!-- 日誌分類篩選 -->
+        <div class="flex items-center gap-1 bg-ink-950 p-1 rounded-lg border border-ink-800 text-xs">
+          <button onclick="setLogFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-jade-700/40 text-jade-200 font-medium transition">全部流水</button>
+          <button onclick="setLogFilter('opportunity')" id="filter-opportunity" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">機緣奇遇</button>
+          <button onclick="setLogFilter('economy')" id="filter-economy" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">百藝經營</button>
+          <button onclick="setLogFilter('tribulation')" id="filter-tribulation" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">破境劫難</button>
+        </div>
+      </div>
+
+      <!-- 編年史滾動視窗 -->
+      <div id="chronicleContainer" class="bg-ink-900/90 border border-ink-700 rounded-xl p-4 h-[540px] sm:h-[600px] overflow-y-auto space-y-2.5 scroll-smooth">
+        <!-- 流水日誌條目會動態插入於此 -->
+      </div>
+
+      <!-- 底部時間軸推進控制台 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <button onclick="setGameSpeed(0)" id="speed-0" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink-800 border border-ink-700 text-slate-300 hover:bg-ink-700 transition">
+            ⏸ 暫停
+          </button>
+          <button onclick="setGameSpeed(1)" id="speed-1" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-jade-700/50 border border-jade-500/50 text-jade-200 transition">
+            ▶ 1x 推演
+          </button>
+          <button onclick="setGameSpeed(3)" id="speed-3" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink-800 border border-ink-700 text-slate-300 hover:bg-ink-700 transition">
+            ⏩ 3x 疾行
+          </button>
+          <button onclick="setGameSpeed(6)" id="speed-6" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink-800 border border-ink-700 text-slate-300 hover:bg-ink-700 transition">
+            ⚡ 6x 歲月如梭
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="secludedCultivation(10)" class="px-3 py-1.5 rounded-lg text-xs font-dao font-semibold bg-amberx-700/30 hover:bg-amberx-700/50 border border-amberx-500/40 text-amberx-200 transition">
+            🧘 閉關十跳
+          </button>
+          <button onclick="manualTick()" class="px-3 py-1.5 rounded-lg text-xs bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 transition">
+            單步推演
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 右欄：百藝造詣、洞府產業、儲物戒與同行者 (3欄寬) ==================== -->
+    <section class="lg:col-span-3 flex flex-col gap-3">
+      <!-- 儲物戒資源 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3.5">
+        <h3 class="font-dao font-bold text-sm text-jade-300 border-b border-ink-700/80 pb-2 mb-2.5 flex justify-between items-center">
+          <span>💍 儲物戒庫存</span>
+          <span id="uiNetIncome" class="text-[11px] font-mono text-emerald-400">+12 靈石/跳</span>
+        </h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-ink-950/80 p-2 rounded-lg border border-ink-800 flex justify-between items-center">
+            <span class="text-slate-400">下品靈石</span>
+            <span id="resStones" class="font-mono font-bold text-amberx-300">150</span>
+          </div>
+          <div class="bg-ink-950/80 p-2 rounded-lg border border-ink-800 flex justify-between items-center">
+            <span class="text-slate-400">年份靈草</span>
+            <span id="resHerbs" class="font-mono font-bold text-emerald-300">8</span>
+          </div>
+          <div class="bg-ink-950/80 p-2 rounded-lg border border-ink-800 flex justify-between items-center">
+            <span class="text-slate-400">成丹儲備</span>
+            <span id="resPills" class="font-mono font-bold text-jade-300">3</span>
+          </div>
+          <div class="bg-ink-950/80 p-2 rounded-lg border border-ink-800 flex justify-between items-center">
+            <span class="text-slate-400">奇珍靈物</span>
+            <span id="resTreasures" class="font-mono font-bold text-purple-300">1</span>
+          </div>
+        </div>
+        <div class="mt-2 flex gap-1.5">
+          <button onclick="consumePill()" class="flex-1 py-1.5 px-2 rounded-lg bg-jade-900/50 hover:bg-jade-800/60 border border-jade-600/40 text-jade-200 text-xs transition">
+            服丹煉化 (+修為)
+          </button>
+          <button onclick="refineBatchPills()" class="flex-1 py-1.5 px-2 rounded-lg bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 text-xs transition">
+            開爐煉丹 (-靈草)
+          </button>
+        </div>
+      </div>
+
+      <!-- 修仙百藝造詣 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3.5">
+        <div class="flex items-center justify-between border-b border-ink-700/80 pb-2 mb-2.5">
+          <h3 class="font-dao font-bold text-sm text-amberx-300">⚒ 修仙百藝造詣</h3>
+          <select id="artFocusSelect" onchange="changeArtFocus(this.value)" class="bg-ink-950 border border-ink-700 rounded px-2 py-0.5 text-[11px] text-slate-300 focus:outline-none">
+            <option value="alchemy">主研：煉丹術</option>
+            <option value="refining">主研：煉器術</option>
+            <option value="formation">主研：陣法之道</option>
+            <option value="puppet">主研：傀儡符籙</option>
+          </select>
+        </div>
+        <div id="uiArtsList" class="space-y-2 text-xs">
+          <!-- 百藝進度動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 洞府與家族商鋪經營 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3.5">
+        <h3 class="font-dao font-bold text-sm text-jade-300 border-b border-ink-700/80 pb-2 mb-2.5">🏯 洞府與坊市產業</h3>
+        <div id="uiEstatesList" class="space-y-2 text-xs">
+          <!-- 靈田、商鋪、陣法升級按鈕動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 同行道侶 / 弟子 / 傀儡 -->
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-3.5">
+        <h3 class="font-dao font-bold text-sm text-amberx-300 border-b border-ink-700/80 pb-2 mb-2.5">👥 同行道侶與門人</h3>
+        <div id="uiCompanionsList" class="space-y-2 text-xs">
+          <!-- 隨行角色卡片動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 因果・當世宿敵 (非死鬥式道途競爭者) -->
+      <div class="bg-ink-900 border border-rose-500/35 rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between border-b border-ink-700/80 pb-2 mb-2.5">
+          <h3 class="font-dao font-bold text-sm text-rose-300 flex items-center gap-1.5">
+            <span>⚔ 因果・當世宿敵</span>
+          </h3>
+          <button onclick="divineRivalMovement()" class="text-[11px] px-2 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 transition" title="消耗 10 點底牌本源或 30 靈石推演宿敵近期動向">
+            🔮 推演動向
+          </button>
+        </div>
+        <div id="uiRivalCard" class="text-xs">
+          <!-- 當世宿敵動態渲染 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 歷代因果宿敵名錄彈窗 ==================== -->
+  <div id="rivalHistoryModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-ink-900 border border-rose-500/50 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-ink-700 pb-3">
+        <div>
+          <h2 class="font-dao text-lg font-bold text-rose-300">⚔ 因果宿敵名錄・長生競速碑</h2>
+          <p class="text-xs text-slate-400 mt-0.5">每跨越兩至三個大境界，天地氣機便會牽引出一位與你爭鋒的當世天驕或大能</p>
+        </div>
+        <button onclick="closeRivalHistoryModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="rivalHistoryList" class="mt-4 space-y-2.5 overflow-y-auto flex-1 pr-1 text-xs">
+        <!-- 歷代與當前宿敵列表 -->
+      </div>
+      <div class="mt-4 pt-3 border-t border-ink-700 flex justify-end">
+        <button onclick="closeRivalHistoryModal()" class="px-4 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs">合上名錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 關鍵事件決策彈窗 (Event Modal) ==================== -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-ink-900 border-2 border-amberx-500/50 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl gold-glow">
+      <div class="flex items-center justify-between border-b border-ink-700 pb-3">
+        <span id="modalEventTag" class="text-xs px-2.5 py-0.5 rounded-full bg-amberx-500/20 text-amberx-300 border border-amberx-500/40">因果抉擇</span>
+        <span id="modalEventDate" class="text-xs font-mono text-slate-400">第 12 年・季秋</span>
+      </div>
+      <h2 id="modalEventTitle" class="font-dao text-xl font-bold text-white mt-3">黑市古修殘圖現世</h2>
+      <p id="modalEventDesc" class="text-sm text-slate-300 mt-2.5 leading-relaxed">
+        你在坊市角落的一處散修攤位上，神識微動，察覺一塊沾滿泥垢的青銅殘片內蘊含一絲極淡的陣法禁制波動……
+      </p>
+      <div id="modalEventChoices" class="mt-5 space-y-2.5">
+        <!-- 選項按鈕動態插入 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 開局命格與氣運點數配置彈窗 ==================== -->
+  <div id="newGameModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-ink-900 border border-jade-600/50 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-ink-700 pb-3">
+        <div>
+          <h2 class="font-dao text-xl font-bold text-amberx-300">☯ 轉世輪迴・先天命格推演</h2>
+          <p class="text-xs text-slate-400 mt-0.5">自由分配先天「氣運點」，決定此世靈根、出身、底牌與百藝根基</p>
+        </div>
+        <div class="text-right bg-ink-950 px-3 py-1.5 rounded-xl border border-amberx-500/40">
+          <span class="text-[11px] text-slate-400 block">剩餘氣運點</span>
+          <span id="ngPointsLeft" class="font-mono font-bold text-lg text-amberx-400">15</span>
+        </div>
+      </div>
+
+      <div class="mt-4 space-y-4 text-xs">
+        <!-- 道號設定 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-ink-950/70 p-3 rounded-xl border border-ink-800">
+          <label class="font-dao font-semibold text-sm text-slate-200">立下道號</label>
+          <div class="flex gap-2">
+            <input type="text" id="ngNameInput" value="顧長青" maxlength="8" class="bg-ink-900 border border-ink-700 rounded-lg px-3 py-1.5 text-sm text-amberx-200 font-dao focus:outline-none focus:border-jade-500" />
+            <button onclick="randomDaoName()" class="px-2.5 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300">🎲 隨機</button>
+          </div>
+        </div>
+
+        <!-- 1. 靈根資質 -->
+        <div>
+          <div class="font-dao font-semibold text-sm text-jade-300 mb-1.5">一、先天靈根資質</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="ngRootOptions"></div>
+        </div>
+
+        <!-- 2. 出身背景 -->
+        <div>
+          <div class="font-dao font-semibold text-sm text-jade-300 mb-1.5">二、今世出身背景</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="ngOriginOptions"></div>
+        </div>
+
+        <!-- 3. 核心底牌 (金手指) -->
+        <div>
+          <div class="font-dao font-semibold text-sm text-amberx-300 mb-1.5">三、伴生先天至寶（核心底牌）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="ngCheatOptions"></div>
+        </div>
+
+        <!-- 4. 百藝初始造詣 -->
+        <div class="bg-ink-950/70 p-3 rounded-xl border border-ink-800">
+          <div class="font-dao font-semibold text-sm text-jade-300 mb-2">四、百藝先天悟性（每級消耗 1 點氣運）</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="ngArtAllocators"></div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-3 border-t border-ink-700 pt-4">
+        <button id="btnCancelNewGame" onclick="closeNewGameModal()" class="px-4 py-2 rounded-lg bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs">返回當前道途</button>
+        <button onclick="confirmStartNewGame()" class="px-5 py-2 rounded-lg bg-gradient-to-r from-jade-700 to-jade-600 hover:from-jade-600 hover:to-jade-500 text-white font-dao font-bold text-sm shadow-lg">
+          踏入仙途 ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 劇本庫檢視與擴充編輯器 (JSON Script Editor Modal) ==================== -->
+  <div id="scriptModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-ink-900 border border-jade-500/50 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-ink-700 pb-3">
+        <div>
+          <h2 class="font-dao text-lg font-bold text-jade-300">📜 外部文案劇本庫與動態詞庫引擎 (JSON)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">可直接貼入由本地 LLM 批次生成的 JSON 事件陣列，支援變數佔位符與前置 Flag 條件</p>
+        </div>
+        <button onclick="closeScriptModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs bg-ink-950 p-3 rounded-xl border border-ink-800">
+        <div>
+          <span class="text-amberx-300 font-semibold block mb-1">可用動態詞庫佔位符：</span>
+          <code class="text-jade-300 block leading-relaxed">{season} {realm} {art} {herb} {artifact} {location} {companion} {rival} {enemy} {technique}</code>
+        </div>
+        <div>
+          <span class="text-amberx-300 font-semibold block mb-1">觸發條件欄位 (conditions)：</span>
+          <code class="text-slate-300 block leading-relaxed">minRealmIdx, maxRealmIdx, minArt: {"alchemy":2}, reqFlag, notFlag, hasRival</code>
+        </div>
+        <div>
+          <span class="text-amberx-300 font-semibold block mb-1">效果獎懲欄位 (effects)：</span>
+          <code class="text-emerald-300 block leading-relaxed">exp, stones, herbs, pills, treasures, combat, sense, daoHeart, rivalScore, setFlag</code>
+        </div>
+      </div>
+
+      <div class="mt-3 flex-1 flex flex-col min-h-[260px]">
+        <div class="flex justify-between items-center mb-1.5 text-xs">
+          <span class="text-slate-300 font-medium">自訂擴充劇本 JSON（可在此增刪修改後點擊「套用並存入本地」）：</span>
+          <button onclick="insertSampleTemplate()" class="text-amberx-300 hover:underline">+ 插入一條新劇本範例模板</button>
+        </div>
+        <textarea id="customScriptTextarea" class="w-full flex-1 bg-ink-950 border border-ink-700 rounded-xl p-3 font-mono text-xs text-jade-200 focus:outline-none focus:border-jade-500 leading-relaxed" spellcheck="false"></textarea>
+      </div>
+
+      <div class="mt-4 flex flex-wrap justify-between items-center gap-2 border-t border-ink-700 pt-3">
+        <span id="scriptValidationMsg" class="text-xs text-slate-400">目前共載入 0 條流水與奇遇劇本</span>
+        <div class="flex gap-2">
+          <button onclick="closeScriptModal()" class="px-4 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-slate-300 text-xs">取消</button>
+          <button onclick="saveCustomScripts()" class="px-4 py-1.5 rounded-lg bg-jade-700 hover:bg-jade-600 text-white font-semibold text-xs">套用並存入本地庫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 核心遊戲引擎與龐大劇本資料庫 ==================== -->
+  <script>
+    /*************************************************************************
+     * 一、境界體系與動態時間流速配置 (下界 -> 靈界 -> 仙界 + 極限第十層)
+     *************************************************************************/
+    const SEASONS = ['孟春', '仲夏', '季秋', '玄冬'];
+
+    const REALM_CONFIG = [
+      { name: '練氣', plane: '下界・東荒', maxNormal: 9, hasTenth: true, tickYears: 0.25, baseLifespan: 120, baseExp: 100, expMult: 1.35, combatBase: 100, senseBase: 30,
+        extremeDesc: '練氣十層極境需：神識 ≥ 75丈、道心 ≥ 90%，或具備「大五行道體」並服食過奇珍靈物。',
+        checkExtreme: (s) => (s.sense >= 75 && s.daoHeart >= 90) || (s.rootId === 'five_elements' && s.treasuresConsumed >= 1)
+      },
+      { name: '築基', plane: '下界・東荒', maxNormal: 9, hasTenth: true, tickYears: 1, baseLifespan: 260, baseExp: 600, expMult: 1.4, combatBase: 650, senseBase: 150,
+        extremeDesc: '築基十層無瑕道基需：神識 ≥ 280丈、百藝任一達 3 階，且消耗至少 2 份奇珍靈物淬鍊根基。',
+        checkExtreme: (s) => s.sense >= 280 && Math.max(...Object.values(s.arts)) >= 3 && s.treasuresConsumed >= 2
+      },
+      { name: '金丹', plane: '下界・東荒', maxNormal: 9, hasTenth: true, tickYears: 3, baseLifespan: 550, baseExp: 3200, expMult: 1.45, combatBase: 3500, senseBase: 600,
+        extremeDesc: '十轉紫金丹需：神識 ≥ 950丈、道心 ≥ 95%、百藝兩門達 4 階，凝結無上丹紋。',
+        checkExtreme: (s) => s.sense >= 950 && s.daoHeart >= 95 && Object.values(s.arts).filter(v => v >= 4).length >= 2
+      },
+      { name: '元嬰', plane: '下界・中州', maxNormal: 9, hasTenth: true, tickYears: 10, baseLifespan: 1200, baseExp: 18000, expMult: 1.5, combatBase: 18000, senseBase: 2500,
+        extremeDesc: '元嬰十變極境需：神識 ≥ 4000丈、百藝三門達 5 階，且曾歷經至少一次大天劫洗禮。',
+        checkExtreme: (s) => s.sense >= 4000 && Object.values(s.arts).filter(v => v >= 5).length >= 3 && s.tribulationsSurvived >= 1
+      },
+      { name: '化神', plane: '下界・中州', maxNormal: 9, hasTenth: true, tickYears: 25, baseLifespan: 2800, baseExp: 90000, expMult: 1.55, combatBase: 85000, senseBase: 10000,
+        extremeDesc: '化神十重天需：神識 ≥ 15000丈、大五行道體或全百藝達 6 階，引動界域法則共鳴。',
+        checkExtreme: (s) => s.sense >= 15000 && (s.rootId === 'five_elements' || Object.values(s.arts).every(v => v >= 6))
+      },
+      { name: '煉虛', plane: '靈界・天淵域', maxNormal: 9, hasTenth: false, tickYears: 50, baseLifespan: 6500, baseExp: 450000, expMult: 1.6, combatBase: 420000, senseBase: 45000 },
+      { name: '合體', plane: '靈界・天淵域', maxNormal: 9, hasTenth: false, tickYears: 80, baseLifespan: 15000, baseExp: 2200000, expMult: 1.65, combatBase: 2000000, senseBase: 180000 },
+      { name: '大乘', plane: '靈界・聖山', maxNormal: 9, hasTenth: false, tickYears: 120, baseLifespan: 35000, baseExp: 10000000, expMult: 1.7, combatBase: 9500000, senseBase: 750000 },
+      { name: '地仙', plane: '真仙界・太乙域', maxNormal: 9, hasTenth: false, tickYears: 250, baseLifespan: 100000, baseExp: 50000000, expMult: 1.75, combatBase: 50000000, senseBase: 3000000 },
+      { name: '天仙', plane: '真仙界・太乙域', maxNormal: 9, hasTenth: false, tickYears: 400, baseLifespan: 300000, baseExp: 250000000, expMult: 1.8, combatBase: 250000000, senseBase: 12000000 },
+      { name: '金仙', plane: '真仙界・九重天', maxNormal: 9, hasTenth: false, tickYears: 600, baseLifespan: 999999, baseExp: 1200000000, expMult: 1.85, combatBase: 1200000000, senseBase: 50000000 },
+      { name: '大羅金仙', plane: '真仙界・太初道宮', maxNormal: 9, hasTenth: false, tickYears: 1000, baseLifespan: 9999999, baseExp: 9999999999, expMult: 2.0, combatBase: 9999999999, senseBase: 250000000 }
+    ];
+
+    /*************************************************************************
+     * 二、開局命格配置選項 (氣運點數自由分配)
+     *************************************************************************/
+    const CREATION_DATA = {
+      roots: [
+        { id: 'false_root', name: '四象雜靈根', cost: 0, expBonus: 0.9, desc: '修行緩慢，但心性堅韌，不易惹人覬覦。' },
+        { id: 'true_root', name: '雙系真靈根', cost: 2, expBonus: 1.15, desc: '資質不俗，足以在宗門或修仙家族中立足。' },
+        { id: 'heaven_root', name: '異變天靈根', cost: 4, expBonus: 1.45, desc: '吸納靈氣一日千里，結丹之前幾乎無瓶頸。' },
+        { id: 'five_elements', name: '大五行道體', cost: 6, expBonus: 1.35, desc: '五行相生，可兼修諸法，大幅降低踏入「極限十層」門檻。' }
+      ],
+      origins: [
+        { id: 'rogue', name: '坊市底層散修', cost: 0, stones: 80, herbs: 4, pills: 1, treasures: 0, desc: '無依無靠，唯有一間漏風的木屋與謹慎微末之心。' },
+        { id: 'fallen_clan', name: '沒落修仙家族', cost: 2, stones: 220, herbs: 12, pills: 3, treasures: 1, desc: '繼承半畝殘破靈田與先祖手札，底蘊尚存。' },
+        { id: 'craft_house', name: '隱世丹器世家', cost: 4, stones: 450, herbs: 20, pills: 6, treasures: 1, desc: '自幼耳濡目染百藝，開局便擁有一間坊市小鋪。' }
+      ],
+      cheats: [
+        { id: 'time_fragment', name: '時光殘片', cost: 4, resourceName: '時光本源', desc: '可消耗本源催熟靈田靈草，或開啟「時光流速場」加速閉關。' },
+        { id: 'karma_grid', name: '因果命格盤', cost: 4, resourceName: '因果氣運', desc: '可消耗氣運推演避開死劫，或強行鎖定秘境奇遇機緣。' },
+        { id: 'dao_furnace', name: '萬化道爐', cost: 4, resourceName: '道爐真火', desc: '可消耗真火提純丹藥品質、淬鍊本命法寶與凝練極境道基。' }
+      ]
+    };
+
+    /*************************************************************************
+     * 三、動態詞庫表 (Procedural Word Bank) —— 古樸道韻風格，無過度套路名
+     *************************************************************************/
+    const WORD_BANK = {
+      daoNames: ['顧長青', '沈硯秋', '蘇清晏', '陸離山', '謝雲深', '林知白', '溫如玉', '陳景行', '寧拙言', '許忘機'],
+      locations: ['青冥山脈外圍', '黑水澤迷霧區', '天南坊市暗巷', '落霞谷古修遺蹟', '碧波湖底靈眼', '千機嶺廢棄礦坑', '太素觀舊址', '流雲渡口茶肆', '玄陰寒潭畔', '百草園深處'],
+      herbs: ['百年紫猴花', '青玉靈芝', '寒髓草', '九葉雲紋參', '赤陽朱果', '星輝夜光藤', '太乙清心蓮', '龍鱗玄黃草'],
+      artifacts: ['秋水寒光劍', '玄陰鎮魂印', '青木長生佩', '七星流光梭', '戊土厚德盾', '離火煉神鼎', '太虛隱息符盤', '千機玄鐵傀儡'],
+      techniques: ['《太素導引訣》', '《青冥蘊神錄》', '《長生吐納經》', '《五行歸元真解》', '《大衍神識觀想法》', '《龜息隱靈秘術》', '《太乙庚金劍典》'],
+      enemies: ['血煞門外門執事', '黑風嶺劫修團夥', '陰傀宗探子', '天魔教潛伏暗樁', '合歡宗採補妖修', '鬼靈門馭獸修士', '域外天魔心念'],
+      rivalPool: [
+        { name: '裴寂川', sect: '天南丹鼎閣・少閣主', specialty: '丹道與商路競逐', focusArt: 'alchemy', intro: '其人溫潤如玉卻算無遺策，最擅以成丹品質與商號鋪貨壓制同行。' },
+        { name: '柳疏影', sect: '太虛劍宗・真傳弟子', specialty: '秘境先機與神識爭鋒', focusArt: 'formation', intro: '劍心通明、行蹤飄忽，每逢古修遺蹟現世，總能比旁人快上半步。' },
+        { name: '周玄度', sect: '千機萬寶樓・首席供奉', specialty: '法寶拍賣與奇珍截胡', focusArt: 'refining', intro: '背靠萬寶樓龐大財力，凡遇天地奇珍必出高價競逐，極難在財力上壓過他。' },
+        { name: '燕無咎', sect: '天淵靈界・古族道子', specialty: '陣法推演與極境道途', focusArt: 'formation', intro: '出身靈界古老陣道世家，視同階修士如無物，唯獨對你的隱匿底牌格外在意。' },
+        { name: '雲霓裳', sect: '九重仙域・太乙散仙', specialty: '仙丹妙藥與長生氣運', focusArt: 'alchemy', intro: '歷經數次仙劫而不滅的傳奇散修，與你在真仙界多次爭奪同一條太乙靈脈。' },
+        { name: '蕭景明', sect: '大衍神機宮・傳人', specialty: '傀儡秘術與資源封鎖', focusArt: 'puppet', intro: '操縱千具玄鐵道兵橫行諸域，常與你在邊境礦脈與靈藥產地展開無聲角力。' }
+      ],
+      artsMap: {
+        alchemy: '煉丹術',
+        refining: '煉器術',
+        formation: '陣法之道',
+        puppet: '傀儡符籙'
+      }
+    };
+
+    // 觸發新宿敵降臨的境界索引節點：1(築基)、3(元嬰)、5(煉虛)、8(地仙)、10(金仙) —— 每隔 2~3 個大境界出現一位
+    const RIVAL_SPAWN_REALMS = [1, 3, 5, 8, 10];
+
+    /*************************************************************************
+     * 四、龐大條件式隨機劇本庫 (DEFAULT_EVENT_DB)
+     *************************************************************************/
+    const DEFAULT_EVENT_DB = [
+      // ==================== 日常流水事件 (type: 'daily') ====================
+      {
+        id: 'daily_meditate_1',
+        type: 'daily',
+        category: 'all',
+        weight: 18,
+        text: '{season}靈氣清冽，你於洞府靜室運轉{technique}，引一縷天地靈機入體，周天循環愈發圓融。',
+        effects: { exp: 18, sense: 2 }
+      },
+      {
+        id: 'daily_herb_garden',
+        type: 'daily',
+        category: 'economy',
+        weight: 15,
+        text: '{season}時節，靈田內的{herb}長勢喜人，你以靈泉細心澆灌，順手採收了幾株成熟藥材。',
+        effects: { herbs: 2, artExp: { alchemy: 10 } }
+      },
+      {
+        id: 'daily_shop_steady',
+        type: 'daily',
+        category: 'economy',
+        weight: 15,
+        text: '坊市小鋪近期口碑漸起，過往散修紛紛前來購置丹符，淨賺一筆下品靈石。',
+        effects: { stones: 32 }
+      },
+      {
+        id: 'daily_art_study',
+        type: 'daily',
+        category: 'economy',
+        weight: 14,
+        text: '閒暇之餘你翻閱先祖留下的百藝手札，對{art}的火候與紋理有了新的體悟。',
+        effects: { artExp: { alchemy: 12, refining: 12, formation: 12, puppet: 12 }, sense: 3 }
+      },
+      {
+        id: 'daily_companion_spar',
+        type: 'daily',
+        category: 'opportunity',
+        weight: 12,
+        text: '你與{companion}在洞府演武坪切磋印證道法，彼此神識交融，對{technique}的運轉更添幾分妙悟。',
+        effects: { exp: 24, combat: 10, daoHeart: 1 }
+      },
+      {
+        id: 'daily_market_rumor',
+        type: 'daily',
+        category: 'opportunity',
+        weight: 12,
+        text: '途經{location}茶肆時，聽聞幾名過路修士低聲談論古修洞府異動，你不動聲色記在心中。',
+        effects: { sense: 4, exp: 14 }
+      },
+      {
+        id: 'daily_saved_merchant_reward',
+        type: 'daily',
+        category: 'opportunity',
+        weight: 14,
+        conditions: { reqFlag: 'flag_saved_merchant' },
+        text: '昔日受你解圍的靈藥商隊管事託人送來謝禮，附上一封密信與數株罕見{herb}。',
+        effects: { stones: 85, herbs: 3 }
+      },
+      {
+        id: 'spirit_realm_enlightenment',
+        type: 'daily',
+        category: 'all',
+        weight: 16,
+        conditions: { minRealmIdx: 5 },
+        text: '靈界法則顯化於虛空，你神識橫掃萬里山河，吞吐海量先天靈氣，修為穩步暴漲。',
+        effects: { exp: 260, sense: 50 }
+      },
+      {
+        id: 'immortal_realm_dao',
+        type: 'daily',
+        category: 'all',
+        weight: 16,
+        conditions: { minRealmIdx: 8 },
+        text: '於真仙界道宮中參悟不朽仙韻，一念之間可推演萬千因果線，壽元與天地同庚。',
+        effects: { exp: 800, sense: 200 }
+      },
+
+      // --- 因果宿敵（非死鬥式競爭）日常流水池 ---
+      {
+        id: 'rival_daily_auction_clash',
+        type: 'daily',
+        category: 'opportunity',
+        weight: 11,
+        conditions: { hasRival: true },
+        text: '聞聽{rival}近日亦現身{location}，與你同時盯上了一批流出的{herb}，雙方各自暗中加價收購，市價隨之水漲船高。',
+        effects: { stones: -25, herbs: 2, sense: 5 }
+      },
+      {
+        id: 'rival_daily_shop_pressure',
+        type: 'daily',
+        category: 'economy',
+        weight: 12,
+        conditions: { hasRival: true },
+        text: '{rival}名下的產業在坊市推出一批精品丹器，分走了你商鋪近兩成客源；你隨即調整貨源品類穩住陣腳。',
+        effects: { stones: -18, artExp: { alchemy: 16, refining: 16 } }
+      },
+      {
+        id: 'rival_daily_cultivation_race',
+        type: 'daily',
+        category: 'all',
+        weight: 11,
+        conditions: { hasRival: true },
+        text: '坊間傳聞{rival}近日閉關大有所獲，隱隱有衝擊下一層瓶頸之勢。你聞訊不驚反喜，道心愈發凝練，閉門苦修不輟。',
+        effects: { exp: 28, daoHeart: 2 }
+      },
+      {
+        id: 'rival_daily_ruin_glimpse',
+        type: 'daily',
+        category: 'opportunity',
+        weight: 9,
+        conditions: { hasRival: true },
+        text: '你與{rival}在{location}外圍遙遙相望，彼此神識一觸即收，皆默契地未動干戈，各自轉身探尋不同方向的古修禁制。',
+        effects: { sense: 8, exp: 22 }
+      },
+
+      // ==================== 關鍵抉擇彈窗事件 (type: 'choice') ====================
+      {
+        id: 'choice_black_market_map',
+        type: 'choice',
+        category: 'opportunity',
+        tag: '坊市奇遇',
+        weight: 10,
+        conditions: { notFlag: 'flag_bought_bronze_map' },
+        title: '暗巷殘破陣盤與古圖',
+        desc: '你在{location}的鬼市攤位上，神識微動，察覺一塊沾滿泥垢的青銅殘片內蘊含極淡的古陣禁制波動，攤主開價 80 靈石。',
+        choices: [
+          {
+            label: '果斷買下並以陣法推演（需 80 靈石）',
+            reqStones: 80,
+            resultText: '你不動聲色買下殘片，回洞府後以陣法之道剝離表層鏽跡，竟露出一處靈眼秘藏的座標，並獲得一瓶古丹！',
+            effects: { stones: -80, pills: 2, treasures: 1, artExp: { formation: 30 }, setFlag: 'flag_bought_bronze_map' }
+          },
+          {
+            label: '施展神識暗中拓印紋路後離去（需神識 ≥ 45丈）',
+            reqSense: 45,
+            resultText: '你佯裝嫌貴轉身離去，暗中卻已用神識將殘片陣紋拓印於玉簡之中，省下靈石且悟透一門殘陣！',
+            effects: { artExp: { formation: 40 }, sense: 6, setFlag: 'flag_bought_bronze_map' }
+          },
+          {
+            label: '謹慎為上，恐是釣魚圈套，直接離開',
+            resultText: '修仙界處處殺機，你寧可錯過也不願沾染未知因果，轉身返回洞府潛修。',
+            effects: { daoHeart: 3, exp: 25 }
+          }
+        ]
+      },
+      {
+        id: 'choice_ambush_rogue',
+        type: 'choice',
+        category: 'tribulation',
+        tag: '劫修截殺',
+        weight: 10,
+        title: '荒野遇襲・{enemy}',
+        desc: '你自外採購歸途經過{location}時，兩道陰冷神識驟然鎖定你的氣息，原來是惡名昭彰的{enemy}布下伏擊！',
+        choices: [
+          {
+            label: '祭出法寶{artifact}正面迎戰',
+            resultText: '你毫不退縮，法力灌注{artifact}雷霆出手，將對方擊退並繳獲其儲物袋！',
+            effects: { stones: 95, herbs: 3, combat: 25 }
+          },
+          {
+            label: '引爆預先煉製的陣旗與傀儡斷後脫身（需陣法或傀儡 ≥ 2階）',
+            reqArtAny: 2,
+            resultText: '你袖袍一揮，數道陣旗與機關傀儡轟然自爆化作迷霧，你從容施展遁術遠去，毫髮無傷。',
+            effects: { exp: 35, daoHeart: 4, artExp: { formation: 20 } }
+          },
+          {
+            label: '破財消災，拋出 60 靈石與假儲物袋金蟬脫殼',
+            reqStones: 60,
+            resultText: '你果斷拋出誘餌引開對方注意力，借機施展龜息秘術隱入地脈逃生，留得青山在。',
+            effects: { stones: -60, daoHeart: 2 }
+          }
+        ]
+      },
+      {
+        id: 'choice_merchant_distress',
+        type: 'choice',
+        category: 'opportunity',
+        tag: '因果善緣',
+        weight: 9,
+        conditions: { notFlag: 'flag_saved_merchant' },
+        title: '林間遇險的靈藥商隊',
+        desc: '途經{location}時，見一支中型修仙商隊正被幾頭二階妖獸圍困，護衛已傷亡過半，商隊管事正高聲求援。',
+        choices: [
+          {
+            label: '隱匿面容出手解圍，施恩不望報',
+            resultText: '你戴上斗笠雷霆出手斬殺妖獸，未留名姓便飄然遠去，卻在因果線上結下一段善緣。',
+            effects: { exp: 45, daoHeart: 5, setFlag: 'flag_saved_merchant' }
+          },
+          {
+            label: '趁機與管事議價，收取 120 靈石報酬後出手',
+            resultText: '談妥價碼後你出手清場，當場收下靈石與一株靈草，銀貨兩訖。',
+            effects: { stones: 120, herbs: 1 }
+          },
+          {
+            label: '事不關己，繞道而行',
+            resultText: '你不願節外生枝，收斂氣息從數里外繞行離去。',
+            effects: { exp: 15 }
+          }
+        ]
+      },
+      {
+        id: 'choice_furnace_opportunity',
+        type: 'choice',
+        category: 'economy',
+        tag: '百藝頓悟',
+        weight: 9,
+        title: '地火暴動・開爐險機',
+        desc: '洞府地脈靈火今日異常躁動，溫度暴漲三成。若趁此機會投入珍稀靈草開爐，或許能煉出帶有丹紋的極品靈丹，但亦有炸爐風險！',
+        choices: [
+          {
+            label: '以精湛煉丹術強行控火煉丹（需煉丹 ≥ 2階，消耗 3 株靈草）',
+            reqArt: { alchemy: 2 },
+            reqHerbs: 3,
+            resultText: '你神識化作千絲萬縷精準控火，歷經三日三夜，終於煉出三枚生有雲紋的極品靈丹！',
+            effects: { herbs: -3, pills: 3, artExp: { alchemy: 50 }, exp: 60 }
+          },
+          {
+            label: '引導地火淬鍊本命法寶{artifact}',
+            resultText: '你放棄煉丹，轉而將狂暴地火引入器鼎之中，反覆錘鍊{artifact}，法寶靈性大增！',
+            effects: { combat: 60, artExp: { refining: 35 } }
+          },
+          {
+            label: '穩妥起見，關閉地火閥門靜待地脈平復',
+            resultText: '你從容封閉地火口，轉而靜坐參悟功法，道心愈發沉穩。',
+            effects: { daoHeart: 4, exp: 30 }
+          }
+        ]
+      },
+      {
+        id: 'choice_heavenly_tribulation',
+        type: 'choice',
+        category: 'tribulation',
+        tag: '天劫考驗',
+        weight: 8,
+        conditions: { minRealmIdx: 2 },
+        title: '九霄雷雲・心魔與天威',
+        desc: '因你根基遠超同階修士，引動天地氣機感應，洞府上空驟然凝聚厚重劫雲，伴隨域外心魔低語！',
+        choices: [
+          {
+            label: '啟動護山大陣硬抗天雷，以雷霆淬鍊肉身與神識',
+            resultText: '大陣光幕劇烈震顫，你沐浴在紫霄神雷中運轉功法，破而後立，神識與戰力暴漲！',
+            effects: { combat: 450, sense: 180, daoHeart: 5, tribulationCount: 1 }
+          },
+          {
+            label: '吞服靈丹穩固心神，以陣法將天雷導引入地脈',
+            reqPills: 1,
+            resultText: '你吞下靈丹護住心脈，巧妙借陣法卸去七成雷威，有驚無險渡過此劫。',
+            effects: { pills: -1, combat: 250, sense: 90, tribulationCount: 1 }
+          }
+        ]
+      },
+
+      // ==================== 因果宿敵專屬競爭抉擇事件 ====================
+      {
+        id: 'choice_rival_auction_bid',
+        type: 'choice',
+        category: 'opportunity',
+        tag: '宿敵競價',
+        weight: 13,
+        conditions: { hasRival: true },
+        title: '萬寶閣密拍・與{rival}同爭奇珍',
+        desc: '小型秘拍會壓軸之物竟是一瓶有助淬鍊極境道基的「太乙清靈液」！貴賓席簾幕後，{rival}已率先報出高價，並傳音示意願以高階丹藥折抵，全場目光皆聚於你處。',
+        choices: [
+          {
+            label: '豪擲靈石正面壓價競拍（需 160 靈石）',
+            reqStones: 160,
+            resultText: '你面色平靜直接加價三成，{rival}沉吟片刻後拱手相讓：「道友財力雄厚，此物便歸閣下了。」你順利奪得奇珍，交鋒占得先機！',
+            effects: { stones: -160, treasures: 1, rivalScore: 1, daoHeart: 3 }
+          },
+          {
+            label: '以兩枚親手煉製的無瑕靈丹以物易物（需 2 枚成丹）',
+            reqPills: 2,
+            resultText: '寶閣鑒寶師驗過你丹藥上的雲紋後大為驚嘆，破例判你以丹換物成功！{rival}在簾後輕咦一聲，顯然對你的百藝造詣刮目相看。',
+            effects: { pills: -2, treasures: 1, artExp: { alchemy: 35 }, rivalScore: 1 }
+          },
+          {
+            label: '見好就收，刻意抬高價格後順水推舟讓給對方',
+            resultText: '你故意喊價逼得{rival}多掏出大筆靈石才拍下此物，自己則保存實力轉購了幾株罕見靈草，亦算不虧。',
+            effects: { herbs: 3, stones: 35, rivalScore: 0 }
+          }
+        ]
+      },
+      {
+        id: 'choice_rival_market_squeeze',
+        type: 'choice',
+        category: 'economy',
+        tag: '商路角力',
+        weight: 12,
+        conditions: { hasRival: true },
+        title: '坊市商戰・{rival}截斷靈草貨源',
+        desc: '{rival}背後的商號近日在坊市高價包圓了大批常用靈草，意圖逼迫你名下商鋪斷貨停業，以此打壓你在當地的聲望與靈石收益。',
+        choices: [
+          {
+            label: '祭出精品丹器碾壓，以質取勝（需煉丹或煉器 ≥ 2階）',
+            reqArtAny: 2,
+            resultText: '你直接上架一批親自煉製的高階精品丹器，憑藉遠超同行的藥效與靈性引得修士瘋搶，一舉反超{rival}的商號口碑！',
+            effects: { stones: 140, artExp: { alchemy: 30, refining: 30 }, rivalScore: 1 }
+          },
+          {
+            label: '以陣法之道開闢隱秘靈田與地下黑市貨路（需陣法 ≥ 2階）',
+            reqArt: { formation: 2 },
+            resultText: '你暗中布設傳送小陣打通外域採買渠道，不僅化解斷貨危機，還順勢拓寬了黑市財路！',
+            effects: { herbs: 4, stones: 95, artExp: { formation: 35 }, rivalScore: 1 }
+          },
+          {
+            label: '暫避鋒芒，收縮鋪面轉入洞府潛修',
+            resultText: '你不與對方做意氣之爭，暫時縮減商鋪開支專心閉關，雖在商路上略遜一籌，修為卻穩步精進。',
+            effects: { exp: 55, daoHeart: 2, rivalScore: -1 }
+          }
+        ]
+      },
+      {
+        id: 'choice_rival_ruin_race',
+        type: 'choice',
+        category: 'tribulation',
+        tag: '道途論鋒',
+        weight: 12,
+        conditions: { hasRival: true },
+        title: '古修道場・與{rival}並肩破禁',
+        desc: '你與{rival}幾乎同時抵達{location}深處的古修傳承大殿門前。禁制光幕僅容一人先行踏入奪取核心玉簡，雙方氣機鎖定，一場點到為止的道途交鋒在所難免！',
+        choices: [
+          {
+            label: '以神識與陣法先行推演禁制生門（需神識 ≥ 120丈）',
+            reqSense: 120,
+            resultText: '你神識如水銀瀉地般瞬間洞悉禁制破綻，比{rival}快上半息步入大殿，從容取走核心古修手札並留下部分偏門傳承予對方。',
+            effects: { exp: 90, sense: 25, treasures: 1, rivalScore: 1 }
+          },
+          {
+            label: '堂堂正正論道切磋，勝者先入大殿',
+            resultText: '兩人於殿前各展神通交手百招，點到為止。你憑藉渾厚根基略勝半籌，{rival}朗笑一聲抱拳認輸，雙方皆在交鋒中印證所學！',
+            effects: { combat: 85, exp: 75, daoHeart: 4, rivalScore: 1 }
+          },
+          {
+            label: '提議聯手破禁，平分殿內所得奇珍',
+            resultText: '你主動傳音提議聯手，{rival}略作思索便欣然應允。二人合力轟開禁制，各自取走所需靈物，結下一段亦敵亦友的深厚因果。',
+            effects: { herbs: 4, stones: 110, exp: 60, rivalScore: 0 }
+          }
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 五、遊戲全域狀態 (Game State)
+     *************************************************************************/
+    let gameState = null;
+    let customEvents = [];
+    let gameTimer = null;
+    let gameSpeed = 1; // 0=暫停, 1=1x, 3=3x, 6=6x, 12=閉關不出極速
+    let isDeepSeclusionMode = false;
+    let currentFilter = 'all';
+
+    // 暫存開局建立角色時的選擇
+    let creationDraft = {
+      name: '顧長青',
+      rootId: 'five_elements',
+      originId: 'fallen_clan',
+      cheatId: 'time_fragment',
+      arts: { alchemy: 1, refining: 1, formation: 1, puppet: 0 }
+    };
+
+    /*************************************************************************
+     * 六、初始化與存檔載入
+     *************************************************************************/
+    window.onload = function () {
+      loadCustomScriptsFromStorage();
+      const saved = localStorage.getItem('taichu_chronicle_save_v1');
+      if (saved) {
+        try {
+          gameState = JSON.parse(saved);
+          // 相容舊存檔：補齊因果宿敵欄位
+          if (gameState.currentRival === undefined) gameState.currentRival = null;
+          if (!Array.isArray(gameState.rivalHistory)) gameState.rivalHistory = [];
+          renderAll();
+          addLog('系統', 'all', '已自神識玉簡中讀取前世因果存檔，歲月長河繼續流轉。');
+          setGameSpeed(1);
+          return;
+        } catch (e) {
+          console.error('讀取存檔失敗', e);
+        }
+      }
+      // 首次進入直接生成預設長生開局，並允許隨時點「重開一世」自訂
+      initNewGameFromDraft();
+      setGameSpeed(1);
+    };
+
+    function initNewGameFromDraft() {
+      const rootObj = CREATION_DATA.roots.find(r => r.id === creationDraft.rootId) || CREATION_DATA.roots[0];
+      const originObj = CREATION_DATA.origins.find(o => o.id === creationDraft.originId) || CREATION_DATA.origins[0];
+      const cheatObj = CREATION_DATA.cheats.find(c => c.id === creationDraft.cheatId) || CREATION_DATA.cheats[0];
+      const firstRealm = REALM_CONFIG[0];
+
+      gameState = {
+        name: (creationDraft.name || '顧長青').trim(),
+        rootId: rootObj.id,
+        rootName: rootObj.name,
+        expBonus: rootObj.expBonus,
+        originId: originObj.id,
+        originName: originObj.name,
+        cheatId: cheatObj.id,
+        cheatName: cheatObj.name,
+        cheatResourceName: cheatObj.resourceName,
+        cheatEnergy: 40,
+        cheatMaxEnergy: 100,
+
+        year: 1,
+        seasonIdx: 0,
+        age: 16.0,
+        maxAge: firstRealm.baseLifespan,
+
+        realmIdx: 0,
+        layer: 1,
+        isTenthLayer: false,
+        exp: 0,
+        maxExp: firstRealm.baseExp,
+
+        combat: firstRealm.combatBase + (creationDraft.arts.refining * 20),
+        sense: firstRealm.senseBase + (creationDraft.arts.formation * 12),
+        daoHeart: 85,
+        technique: pickRandom(WORD_BANK.techniques),
+
+        stones: originObj.stones,
+        herbs: originObj.herbs,
+        pills: originObj.pills,
+        treasures: originObj.treasures,
+        treasuresConsumed: 0,
+        tribulationsSurvived: 0,
+
+        artFocus: 'alchemy',
+        arts: { ...creationDraft.arts },
+        artExp: { alchemy: 0, refining: 0, formation: 0, puppet: 0 },
+
+        estates: {
+          spiritField: originObj.id === 'fallen_clan' ? 2 : 1,
+          marketShop: originObj.id === 'craft_house' ? 2 : 1,
+          caveArray: 1
+        },
+
+        companions: [
+          {
+            id: 'comp_1',
+            name: '蘇清晏',
+            role: '道侶・丹心劍骨',
+            realm: '練氣二層',
+            affinity: 88,
+            task: '護道隨行',
+            bonusDesc: '提升雙修修為與遇險勝算'
+          },
+          {
+            id: 'comp_2',
+            name: '墨甲一號',
+            role: '本命機關傀儡',
+            realm: '一階上品',
+            affinity: 100,
+            task: '照料靈田',
+            bonusDesc: '每跳額外產出靈草'
+          }
+        ],
+
+        currentRival: null,
+        rivalHistory: [],
+
+        flags: {},
+        logs: [],
+        isDead: false
+      };
+
+      saveGameToStorage();
+      renderAll();
+      addLog('命格', 'opportunity', `【${gameState.name}】於${firstRealm.plane}踏入仙途！身負「${gameState.rootName}」與伴生至寶「${gameState.cheatName}」，謹守長生之道，低調潛修。`);
+    }
+
+    function saveGameToStorage() {
+      if (!gameState) return;
+      try {
+        localStorage.setItem('taichu_chronicle_save_v1', JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('本地存檔寫入失敗', e);
+      }
+    }
+
+    /*************************************************************************
+     * 七、時間軸流水推進引擎 (Time Loop & Tick)
+     *************************************************************************/
+    function toggleDeepSeclusionFastForward() {
+      if (!gameState || gameState.isDead) {
+        showToast('當前道途已終，請先重新開始或重骰起始狀態！');
+        return;
+      }
+      if (isDeepSeclusionMode) {
+        setGameSpeed(1);
+        addLog('出關問世', 'all', '你緩緩收功，撤去洞府閉關禁制，重新推開石門步入修仙界。');
+        showToast('已結束「閉關不出」狀態，恢復常規推演。');
+      } else {
+        setGameSpeed(12);
+        addLog('閉關不出', 'all', '你徹底封死洞府石門，啟動護山大陣進入「閉關不出」極速苦修狀態（修為圓滿或大限將至時將自動出關）！');
+        showToast('進入「閉關不出」極速推進模式！');
+      }
+    }
+
+    function updateTopSecludedButtonUI() {
+      const btn = document.getElementById('topSecludedFastBtn');
+      const label = document.getElementById('topSecludedFastLabel');
+      if (!btn || !label) return;
+      if (isDeepSeclusionMode) {
+        btn.className = 'py-2.5 px-4 rounded-xl font-dao font-bold text-sm sm:text-base bg-gradient-to-r from-rose-700 to-amberx-600 hover:from-rose-600 hover:to-amberx-500 text-white shadow-lg border border-amberx-300 animate-pulse transition flex items-center justify-center gap-2';
+        label.textContent = '🔥 閉關苦修中（點擊出關）';
+      } else {
+        btn.className = 'py-2.5 px-4 rounded-xl font-dao font-bold text-sm sm:text-base bg-gradient-to-r from-jade-800 to-jade-700 hover:from-jade-700 hover:to-jade-600 text-white shadow-md border border-jade-400/50 transition flex items-center justify-center gap-2';
+        label.textContent = '閉關不出（極速推進）';
+      }
+    }
+
+    function rerollStartingState() {
+      setGameSpeed(0);
+      const totalLuck = 15;
+      // 隨機挑選靈根、出身、底牌，確保總氣運不超過 15 點
+      let pickedRoot, pickedOrigin, pickedCheat, remain;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        pickedRoot = pickRandom(CREATION_DATA.roots);
+        pickedOrigin = pickRandom(CREATION_DATA.origins);
+        pickedCheat = pickRandom(CREATION_DATA.cheats);
+        remain = totalLuck - (pickedRoot.cost + pickedOrigin.cost + pickedCheat.cost);
+        if (remain >= 0) break;
+      }
+      if (remain < 0) {
+        pickedRoot = CREATION_DATA.roots[0];
+        pickedOrigin = CREATION_DATA.origins[0];
+        pickedCheat = CREATION_DATA.cheats[0];
+        remain = totalLuck - (pickedRoot.cost + pickedOrigin.cost + pickedCheat.cost);
+      }
+
+      const arts = { alchemy: 0, refining: 0, formation: 0, puppet: 0 };
+      const artKeys = Object.keys(arts);
+      while (remain > 0) {
+        const k = pickRandom(artKeys);
+        if (arts[k] < 4) {
+          arts[k] += 1;
+          remain -= 1;
+        } else if (artKeys.every(key => arts[key] >= 4)) {
+          break;
+        }
+      }
+
+      creationDraft = {
+        name: pickRandom(WORD_BANK.daoNames),
+        rootId: pickedRoot.id,
+        originId: pickedOrigin.id,
+        cheatId: pickedCheat.id,
+        arts
+      };
+
+      initNewGameFromDraft();
+      setGameSpeed(1);
+      showToast(`重骰開局：【${gameState.name}】｜${gameState.rootName}｜${gameState.originName}｜${gameState.cheatName}`);
+    }
+
+    function setGameSpeed(speed) {
+      gameSpeed = speed;
+      isDeepSeclusionMode = (speed === 12);
+      updateTopSecludedButtonUI();
+
+      if (gameTimer) {
+        clearInterval(gameTimer);
+        gameTimer = null;
+      }
+
+      [0, 1, 3, 6].forEach(s => {
+        const btn = document.getElementById(`speed-${s}`);
+        if (!btn) return;
+        btn.className = (s === speed)
+          ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-jade-700/50 border border-jade-500/50 text-jade-200 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-ink-800 border border-ink-700 text-slate-300 hover:bg-ink-700 transition';
+      });
+
+      const ind = document.getElementById('runningIndicator');
+      if (ind) {
+        ind.className = speed > 0
+          ? 'w-2 h-2 rounded-full bg-jade-400 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amberx-500';
+      }
+
+      if (speed > 0 && gameState && !gameState.isDead) {
+        const intervalMs = isDeepSeclusionMode ? 180 : Math.max(350, Math.floor(2000 / speed));
+        gameTimer = setInterval(() => {
+          tick(isDeepSeclusionMode);
+        }, intervalMs);
+      }
+    }
+
+    function manualTick() {
+      if (!gameState || gameState.isDead) return;
+      tick(false);
+    }
+
+    function secludedCultivation(steps) {
+      if (!gameState || gameState.isDead) return;
+      setGameSpeed(0);
+      addLog('閉關潛修', 'all', `你封閉洞府石門，啟動護山陣法進入深度閉關（連續推演 ${steps} 跳）……`);
+      for (let i = 0; i < steps; i++) {
+        if (gameState.isDead) break;
+        const pausedByChoice = tick(true);
+        if (pausedByChoice) break;
+      }
+      renderAll();
+      saveGameToStorage();
+    }
+
+    function tick(isSecluded = false) {
+      if (!gameState || gameState.isDead) return false;
+
+      const realmObj = REALM_CONFIG[gameState.realmIdx];
+      const dtYears = realmObj.tickYears;
+
+      // 推進時間與骨齡
+      gameState.age += dtYears;
+      if (dtYears < 1) {
+        gameState.seasonIdx += 1;
+        if (gameState.seasonIdx >= 4) {
+          gameState.seasonIdx = 0;
+          gameState.year += 1;
+        }
+      } else {
+        gameState.year += Math.floor(dtYears);
+        gameState.seasonIdx = (gameState.seasonIdx + 1) % 4;
+      }
+
+      // 壽元耗盡檢查
+      if (gameState.age >= gameState.maxAge) {
+        gameState.age = gameState.maxAge;
+        gameState.isDead = true;
+        setGameSpeed(0);
+        addLog('坐化歸墟', 'tribulation', `壽元大限已至，【${gameState.name}】於洞府蒲團之上緩緩閉目，身化清風歸於天地。享年 ${Math.floor(gameState.age)} 歲，止步於【${realmObj.name}${toChineseNum(gameState.layer)}層】。`);
+        renderAll();
+        saveGameToStorage();
+        return true;
+      }
+
+      // 隨時間跨度等比結算資源與修為
+      const scaleFactor = Math.max(1, dtYears * 2.2);
+      const companionBonus = gameState.companions.some(c => c.task === '護道隨行') ? 1.12 : 1.0;
+      const arrayBonus = 1 + (gameState.estates.caveArray - 1) * 0.1;
+      const expGain = Math.floor((14 + gameState.layer * 4) * scaleFactor * gameState.expBonus * companionBonus * arrayBonus * (isSecluded ? 1.25 : 1.0));
+      gameState.exp = Math.min(gameState.maxExp * 1.25, gameState.exp + expGain);
+
+      // 底牌本源緩慢恢復
+      gameState.cheatEnergy = Math.min(gameState.cheatMaxEnergy, gameState.cheatEnergy + Math.max(2, Math.floor(2 * Math.sqrt(scaleFactor))));
+
+      // 靈石與靈草產出（若宿敵在商路上占據上風，坊市商鋪收益會受到約 15% 競爭擠壓）
+      const rivalMarketPenalty = (gameState.currentRival && gameState.currentRival.score < 0) ? 0.85 : 1.0;
+      const shopIncome = Math.floor((gameState.estates.marketShop * 14 + gameState.arts.alchemy * 6 + gameState.arts.refining * 6) * scaleFactor * rivalMarketPenalty);
+      const herbIncome = Math.max(1, Math.floor((gameState.estates.spiritField * 0.8 + (gameState.companions.some(c => c.task === '照料靈田') ? 0.6 : 0)) * Math.sqrt(scaleFactor)));
+      gameState.stones += shopIncome;
+      gameState.herbs += herbIncome;
+
+      // 宿敵修為亦隨歲月同步推進，保持同大境界競爭張力
+      advanceRivalProgress();
+
+      // 主研百藝熟練度成長
+      gainArtExp(gameState.artFocus, Math.floor(12 * Math.sqrt(scaleFactor)));
+
+      // 觸發事件：閉關期間僅觸發日常感悟，非閉關期間有機率彈出關鍵抉擇
+      const triggeredChoice = triggerRandomEvent(isSecluded);
+
+      // 若處於「閉關不出」極速模式且法力已積滿可破境，自動出關提醒玩家決斷破境時機
+      if (isDeepSeclusionMode && gameState.exp >= gameState.maxExp) {
+        setGameSpeed(0);
+        addLog('破關而出', 'tribulation', `✦ 閉關期間法力已積累至當前瓶頸圓滿！你主動撤去閉關禁制出關，準備衝擊下一層境界！`);
+        showToast('法力已滿，自動出關！請點擊左側按鈕破境。');
+      }
+
+      renderAll();
+      saveGameToStorage();
+      return triggeredChoice;
+    }
+
+    /*************************************************************************
+     * 八、境界突破與極限第十層判定
+     *************************************************************************/
+    function attemptBreakthrough() {
+      if (!gameState || gameState.isDead) return;
+      if (gameState.exp < gameState.maxExp) {
+        showToast('法力積累尚未圓滿，強行衝關恐傷及道基！');
+        return;
+      }
+
+      const realmObj = REALM_CONFIG[gameState.realmIdx];
+
+      // 情況一：常規 1~8 層直接晉升下一小層
+      if (gameState.layer < realmObj.maxNormal) {
+        gameState.layer += 1;
+        gameState.exp -= gameState.maxExp;
+        gameState.maxExp = Math.floor(gameState.maxExp * realmObj.expMult);
+        gameState.combat = Math.floor(gameState.combat * 1.18 + 30);
+        gameState.sense = Math.floor(gameState.sense * 1.12 + 10);
+        addLog('修為精進', 'all', `水到渠成，你順利突破至【${realmObj.name}${toChineseNum(gameState.layer)}層】，周身法力愈發凝實！`);
+        renderAll();
+        saveGameToStorage();
+        return;
+      }
+
+      // 情況二：第 9 層圓滿，檢查是否達成「極限第十層」條件
+      if (gameState.layer === realmObj.maxNormal && realmObj.hasTenth && !gameState.isTenthLayer) {
+        const canEnterTenth = realmObj.checkExtreme ? realmObj.checkExtreme(gameState) : false;
+        if (canEnterTenth) {
+          gameState.layer = 10;
+          gameState.isTenthLayer = true;
+          gameState.exp -= gameState.maxExp;
+          gameState.maxExp = Math.floor(gameState.maxExp * 1.6);
+          gameState.combat = Math.floor(gameState.combat * 1.55);
+          gameState.sense = Math.floor(gameState.sense * 1.4);
+          gameState.daoHeart = Math.min(100, gameState.daoHeart + 8);
+          addLog('極境突破', 'tribulation', `✦ 打破古今常規！你引動天地道韻共鳴，一舉踏入傳說中的【${realmObj.name}第十層・極境圓滿】，同階之中再無敵手！`);
+          showToast(`達成極境：【${realmObj.name}十層】！`);
+          renderAll();
+          saveGameToStorage();
+          return;
+        }
+      }
+
+      // 情況三：突破大境界（9層或10層 -> 下一大境界初期）
+      if (gameState.realmIdx >= REALM_CONFIG.length - 1) {
+        showToast('你已登臨大羅金仙絕巔，萬劫不磨！');
+        return;
+      }
+
+      const wasTenth = gameState.isTenthLayer;
+      const oldRealmName = realmObj.name;
+      gameState.realmIdx += 1;
+      const nextRealm = REALM_CONFIG[gameState.realmIdx];
+
+      gameState.layer = 1;
+      gameState.isTenthLayer = false;
+      gameState.exp = 0;
+      gameState.maxExp = nextRealm.baseExp;
+      gameState.maxAge = Math.max(gameState.maxAge + 100, nextRealm.baseLifespan);
+
+      const extremeBonus = wasTenth ? 1.35 : 1.0;
+      gameState.combat = Math.floor(Math.max(gameState.combat * 1.8, nextRealm.combatBase) * extremeBonus);
+      gameState.sense = Math.floor(Math.max(gameState.sense * 1.6, nextRealm.senseBase) * extremeBonus);
+
+      const ascendNote = (oldRealmName === '化神' || oldRealmName === '大乘')
+        ? `引動九天接引仙光，成功橫渡界壁飛昇至【${nextRealm.plane}】！`
+        : `歲月流速隨之劇變（每跳跨越 ${nextRealm.tickYears} 年）！`;
+
+      addLog('大境界突破', 'tribulation', `★ 歷經生死玄關，你自${oldRealmName}${wasTenth ? '十層極境' : '九層圓滿'}一舉突破至【${nextRealm.name}初期】！壽元大增至 ${gameState.maxAge} 歲，${ascendNote}`);
+      showToast(`恭喜晉升【${nextRealm.name}】！`);
+
+      // 檢查是否觸發「每兩到三個大境界出現一位強大宿敵」機制
+      handleRivalProgressionOnRealmUp(gameState.realmIdx);
+
+      renderAll();
+      saveGameToStorage();
+    }
+
+    /*************************************************************************
+     * 八之二、因果宿敵系統（跨階誕生、動態競速、推演動向、超越結算）
+     *************************************************************************/
+    function handleRivalProgressionOnRealmUp(newRealmIdx) {
+      // 1. 若已有宿敵，且主角大境界已領先該宿敵 2 個大境界以上，則判定徹底超越並了結此段因果
+      if (gameState.currentRival && (newRealmIdx - gameState.currentRival.spawnRealmIdx >= 2)) {
+        const oldRival = gameState.currentRival;
+        const winBonus = oldRival.score >= 0;
+        gameState.rivalHistory.unshift({
+          ...oldRival,
+          status: winBonus ? '道途超越・壓勝一籌' : '跨階遠遁・因果了結',
+          endYear: gameState.year
+        });
+        gameState.cheatEnergy = Math.min(gameState.cheatMaxEnergy, gameState.cheatEnergy + 30);
+        gameState.daoHeart = Math.min(100, gameState.daoHeart + 5);
+        addLog('因果了結', 'opportunity', `隨著你踏入【${REALM_CONFIG[newRealmIdx].name}】，昔日處處與你爭鋒的宿敵「${oldRival.name}」已被你遠遠甩在身後，塵緣因果就此了結（底牌本源 +30）！`);
+        gameState.currentRival = null;
+      }
+
+      // 2. 若當前無宿敵，且抵達每 2~3 個大境界的宿敵節點 (築基/元嬰/煉虛/地仙/金仙)，誕生一位全新強大宿敵
+      if (!gameState.currentRival && RIVAL_SPAWN_REALMS.includes(newRealmIdx)) {
+        spawnNewRival(newRealmIdx);
+      }
+    }
+
+    function spawnNewRival(realmIdx) {
+      const usedNames = new Set([
+        ...gameState.rivalHistory.map(r => r.name),
+        gameState.currentRival ? gameState.currentRival.name : ''
+      ]);
+      const candidates = WORD_BANK.rivalPool.filter(r => !usedNames.has(r.name));
+      const template = candidates.length ? pickRandom(candidates) : pickRandom(WORD_BANK.rivalPool);
+      const realmObj = REALM_CONFIG[realmIdx];
+
+      // 宿敵初登場時往往比剛突破的主角高出一兩層，形成壓迫感與追趕目標
+      const startLayer = Math.min(realmObj.maxNormal, 2 + Math.floor(Math.random() * 2));
+
+      gameState.currentRival = {
+        name: template.name,
+        sect: template.sect,
+        specialty: template.specialty,
+        focusArt: template.focusArt,
+        intro: template.intro,
+        spawnRealmIdx: realmIdx,
+        realmIdx: realmIdx,
+        layer: startLayer,
+        progress: 0,
+        score: 0, // >0 主角領先, 0 均勢, <0 宿敵占優
+        spawnYear: gameState.year
+      };
+
+      addLog('因果宿敵', 'tribulation', `⚔ 氣機牽引！你初入${realmObj.name}，便聽聞【${template.sect}】的「${template.name}」早已修至${realmObj.name}${toChineseNum(startLayer)}層，在${template.specialty}上處處與你形成正面競爭之勢！`);
+      showToast(`當世宿敵現身：【${template.name}】`);
+    }
+
+    function advanceRivalProgress() {
+      const r = gameState.currentRival;
+      if (!r) return;
+      r.progress += 14 + Math.floor(Math.random() * 12);
+      if (r.progress >= 100) {
+        r.progress -= 100;
+        const rRealm = REALM_CONFIG[r.realmIdx];
+        if (r.layer < rRealm.maxNormal) {
+          r.layer += 1;
+        } else if (r.realmIdx < gameState.realmIdx) {
+          r.realmIdx += 1;
+          r.layer = 1;
+        }
+      }
+    }
+
+    function divineRivalMovement() {
+      if (!gameState || gameState.isDead) return;
+      if (!gameState.currentRival) {
+        showToast('當前因果線清明，暫無同階宿敵與你爭鋒（突破至下一階段節點將引動新因果）。');
+        return;
+      }
+
+      if (gameState.cheatEnergy >= 10) {
+        gameState.cheatEnergy -= 10;
+      } else if (gameState.stones >= 30) {
+        gameState.stones -= 30;
+      } else {
+        return showToast('推演因果需消耗 10 點底牌本源或 30 枚下品靈石！');
+      }
+
+      const r = gameState.currentRival;
+      const rRealmName = REALM_CONFIG[r.realmIdx].name;
+      const hints = [
+        `你動用因果秘術推演，得知「${r.name}」目前正於${pickRandom(WORD_BANK.locations)}籌備一場大型丹藥交易，短期內必與你的商路有所交集。`,
+        `氣運盤顯示「${r.name}」目前修為已達【${rRealmName}${toChineseNum(r.layer)}層】，其專精的「${r.specialty}」正是下一場機緣爭奪的關鍵。`,
+        `你自天機閣情報網獲悉，「${r.name}」近期正四處高價收購${pickRandom(WORD_BANK.herbs)}，似在為衝擊更高層次做準備。`
+      ];
+      addLog('推演宿敵', 'opportunity', pickRandom(hints));
+      renderAll();
+      saveGameToStorage();
+    }
+
+    function openRivalHistoryModal() {
+      const listEl = document.getElementById('rivalHistoryList');
+      const items = [];
+
+      if (gameState && gameState.currentRival) {
+        const r = gameState.currentRival;
+        const rRealm = REALM_CONFIG[r.realmIdx].name;
+        const scoreLabel = r.score > 0 ? `你領先 (+${r.score})` : (r.score < 0 ? `宿敵占優 (${r.score})` : '勢均力敵 (0)');
+        items.push(`
+          <div class="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/50">
+            <div class="flex items-center justify-between">
+              <span class="font-dao font-bold text-base text-rose-300">【當世宿敵】${r.name}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-rose-900/60 text-rose-200 font-mono">${rRealm}${toChineseNum(r.layer)}層 · ${scoreLabel}</span>
+            </div>
+            <div class="text-slate-300 mt-1">${r.sect} ｜ 競爭領域：<span class="text-amberx-300">${r.specialty}</span></div>
+            <p class="text-slate-400 mt-1 leading-relaxed">${r.intro}</p>
+          </div>
+        `);
+      }
+
+      if (gameState && gameState.rivalHistory.length) {
+        gameState.rivalHistory.forEach(h => {
+          items.push(`
+            <div class="p-3 rounded-xl bg-ink-950/80 border border-ink-800">
+              <div class="flex items-center justify-between">
+                <span class="font-dao font-bold text-slate-200">${h.name} <span class="text-xs font-normal text-slate-400">(${h.sect})</span></span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-jade-900/50 text-jade-300">${h.status}</span>
+              </div>
+              <div class="text-slate-400 mt-1">結緣於第 ${h.spawnYear} 年 · 交鋒淨勝分：${h.score >= 0 ? '+' + h.score : h.score}</div>
+            </div>
+          `);
+        });
+      }
+
+      if (!items.length) {
+        items.push(`<div class="p-6 text-center text-slate-400">你目前尚處仙途起步階段，尚未引動同階天驕宿敵的氣機牽引。突破至【築基期】後將迎來第一位宿敵！</div>`);
+      }
+
+      listEl.innerHTML = items.join('');
+      document.getElementById('rivalHistoryModal').classList.remove('hidden');
+    }
+
+    function closeRivalHistoryModal() {
+      document.getElementById('rivalHistoryModal').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 九、核心底牌（金手指）主動干預系統
+     *************************************************************************/
+    function useCheatSkill(skillType) {
+      if (!gameState || gameState.isDead) return;
+
+      if (skillType === 'ripen_herbs') {
+        if (gameState.cheatEnergy < 20) return showToast(`${gameState.cheatResourceName}不足（需 20 點）！`);
+        gameState.cheatEnergy -= 20;
+        const gainedHerbs = 5 + gameState.estates.spiritField * 2;
+        gameState.herbs += gainedHerbs;
+        addLog('至寶催熟', 'economy', `你催動【時光殘片】，灑下一縷歲月清輝籠罩靈田，靈草瞬間跨越數十年藥齡，收穫 ${gainedHerbs} 株高年份靈草！`);
+      } else if (skillType === 'time_cultivate') {
+        if (gameState.cheatEnergy < 30) return showToast(`${gameState.cheatResourceName}不足（需 30 點）！`);
+        gameState.cheatEnergy -= 30;
+        const bonusExp = Math.floor(gameState.maxExp * 0.35);
+        gameState.exp = Math.min(gameState.maxExp * 1.25, gameState.exp + bonusExp);
+        addLog('時光加速', 'all', `你置身於【時光殘片】演化的十倍流速光暈中苦修，外界僅過一瞬，修為卻暴漲 ${bonusExp} 點！`);
+      } else if (skillType === 'karma_treasure') {
+        if (gameState.cheatEnergy < 25) return showToast(`${gameState.cheatResourceName}不足（需 25 點）！`);
+        gameState.cheatEnergy -= 25;
+        gameState.treasures += 1;
+        gameState.stones += 120 * (gameState.realmIdx + 1);
+        addLog('因果鎖定', 'opportunity', `你撥動【因果命格盤】的氣運金線，循著冥冥指引在一處荒僻地脈尋獲一份奇珍靈物與靈石！`);
+      } else if (skillType === 'karma_daoheart') {
+        if (gameState.cheatEnergy < 20) return showToast(`${gameState.cheatResourceName}不足（需 20 點）！`);
+        gameState.cheatEnergy -= 20;
+        gameState.daoHeart = Math.min(100, gameState.daoHeart + 15);
+        gameState.sense += 15 * (gameState.realmIdx + 1);
+        addLog('推演避劫', 'tribulation', `你以【因果命格盤】推演未來三載吉凶，抹平心魔漣漪，道心與神識大幅凝練！`);
+      } else if (skillType === 'furnace_purify') {
+        if (gameState.cheatEnergy < 25) return showToast(`${gameState.cheatResourceName}不足（需 25 點）！`);
+        gameState.cheatEnergy -= 25;
+        gameState.treasuresConsumed += 1;
+        gameState.sense += 25 * (gameState.realmIdx + 1);
+        gameState.combat += 40 * (gameState.realmIdx + 1);
+        addLog('道爐淬基', 'tribulation', `你祭出【萬化道爐】，引真火洗鍊自身經脈與道基（極限十層淬鍊度 +1），戰力與神識大幅精進！`);
+      } else if (skillType === 'furnace_transmute') {
+        if (gameState.cheatEnergy < 20 || gameState.herbs < 3) return showToast('需 20 點道爐真火與 3 株靈草！');
+        gameState.cheatEnergy -= 20;
+        gameState.herbs -= 3;
+        gameState.pills += 3;
+        addLog('萬化丹成', 'economy', `你將靈草投入【萬化道爐】一鍵煉化，頃刻間三枚晶瑩剔透的無瑕靈丹飛出爐口！`);
+      }
+
+      renderAll();
+      saveGameToStorage();
+    }
+
+    /*************************************************************************
+     * 十、動態詞庫替換與隨機事件抽取引擎
+     *************************************************************************/
+    function getAllEvents() {
+      return [...DEFAULT_EVENT_DB, ...customEvents];
+    }
+
+    function checkEventConditions(ev) {
+      const c = ev.conditions;
+      if (!c) return true;
+      if (c.minRealmIdx !== undefined && gameState.realmIdx < c.minRealmIdx) return false;
+      if (c.maxRealmIdx !== undefined && gameState.realmIdx > c.maxRealmIdx) return false;
+      if (c.hasRival === true && !gameState.currentRival) return false;
+      if (c.hasRival === false && gameState.currentRival) return false;
+      if (c.reqFlag && !gameState.flags[c.reqFlag]) return false;
+      if (c.notFlag && gameState.flags[c.notFlag]) return false;
+      if (c.minArt) {
+        for (const [k, v] of Object.entries(c.minArt)) {
+          if ((gameState.arts[k] || 0) < v) return false;
+        }
+      }
+      return true;
+    }
+
+    function fillTemplateVariables(str) {
+      if (!str) return '';
+      const season = SEASONS[gameState.seasonIdx];
+      const realm = REALM_CONFIG[gameState.realmIdx].name;
+      const art = WORD_BANK.artsMap[gameState.artFocus] || '煉丹術';
+      const herb = pickRandom(WORD_BANK.herbs);
+      const artifact = pickRandom(WORD_BANK.artifacts);
+      const location = pickRandom(WORD_BANK.locations);
+      const companion = gameState.companions[0] ? gameState.companions[0].name : '道友';
+      const rival = gameState.currentRival ? gameState.currentRival.name : '神秘天驕';
+      const enemy = pickRandom(WORD_BANK.enemies);
+      const technique = gameState.technique;
+
+      return str
+        .replace(/\{season\}/g, season)
+        .replace(/\{realm\}/g, realm)
+        .replace(/\{art\}/g, art)
+        .replace(/\{herb\}/g, herb)
+        .replace(/\{artifact\}/g, artifact)
+        .replace(/\{location\}/g, location)
+        .replace(/\{companion\}/g, companion)
+        .replace(/\{rival\}/g, rival)
+        .replace(/\{enemy\}/g, enemy)
+        .replace(/\{technique\}/g, technique);
+    }
+
+    function triggerRandomEvent(isSecluded) {
+      const pool = getAllEvents().filter(ev => {
+        if (isSecluded && ev.type === 'choice') return false;
+        return checkEventConditions(ev);
+      });
+      if (!pool.length) return false;
+
+      // 加權隨機抽取
+      const totalWeight = pool.reduce((sum, ev) => sum + (ev.weight || 10), 0);
+      let roll = Math.random() * totalWeight;
+      let picked = pool[0];
+      for (const ev of pool) {
+        roll -= (ev.weight || 10);
+        if (roll <= 0) {
+          picked = ev;
+          break;
+        }
+      }
+
+      if (picked.type === 'choice') {
+        openChoiceModal(picked);
+        return true;
+      } else {
+        const renderedText = fillTemplateVariables(picked.text);
+        const badgeText = applyEffects(picked.effects || {});
+        addLog('歲月流水', picked.category || 'all', renderedText, badgeText);
+        return false;
+      }
+    }
+
+    function applyEffects(eff) {
+      if (!eff || !gameState) return '';
+      const realmScale = Math.max(1, REALM_CONFIG[gameState.realmIdx].tickYears * 1.8);
+      const badges = [];
+
+      if (eff.exp) {
+        const v = Math.floor(eff.exp * realmScale);
+        gameState.exp = Math.min(gameState.maxExp * 1.25, gameState.exp + v);
+        badges.push(`修為+${formatNum(v)}`);
+      }
+      if (eff.stones) {
+        const v = eff.stones > 0 ? Math.floor(eff.stones * Math.sqrt(realmScale)) : eff.stones;
+        gameState.stones = Math.max(0, gameState.stones + v);
+        badges.push(`靈石${v >= 0 ? '+' + v : v}`);
+      }
+      if (eff.herbs) {
+        gameState.herbs = Math.max(0, gameState.herbs + eff.herbs);
+        badges.push(`靈草${eff.herbs >= 0 ? '+' + eff.herbs : eff.herbs}`);
+      }
+      if (eff.pills) {
+        gameState.pills = Math.max(0, gameState.pills + eff.pills);
+        badges.push(`成丹${eff.pills >= 0 ? '+' + eff.pills : eff.pills}`);
+      }
+      if (eff.treasures) {
+        gameState.treasures = Math.max(0, gameState.treasures + eff.treasures);
+        badges.push(`奇珍+${eff.treasures}`);
+      }
+      if (eff.combat) {
+        const v = Math.floor(eff.combat * Math.sqrt(realmScale));
+        gameState.combat += v;
+        badges.push(`戰力+${v}`);
+      }
+      if (eff.sense) {
+        const v = Math.floor(eff.sense * Math.sqrt(realmScale));
+        gameState.sense += v;
+        badges.push(`神識+${v}`);
+      }
+      if (eff.daoHeart) {
+        gameState.daoHeart = Math.max(10, Math.min(100, gameState.daoHeart + eff.daoHeart));
+        badges.push(`道心${eff.daoHeart >= 0 ? '+' + eff.daoHeart : eff.daoHeart}%`);
+      }
+      if (eff.tribulationCount) {
+        gameState.tribulationsSurvived += eff.tribulationCount;
+      }
+      if (eff.rivalScore !== undefined && gameState.currentRival) {
+        gameState.currentRival.score += eff.rivalScore;
+        if (eff.rivalScore > 0) badges.push(`宿敵交鋒 +${eff.rivalScore}`);
+        if (eff.rivalScore < 0) badges.push(`宿敵占優 ${eff.rivalScore}`);
+      }
+      if (eff.artExp) {
+        for (const [k, v] of Object.entries(eff.artExp)) {
+          gainArtExp(k, v);
+          badges.push(`${WORD_BANK.artsMap[k]}+${v}`);
+        }
+      }
+      if (eff.setFlag) {
+        gameState.flags[eff.setFlag] = true;
+      }
+      return badges.join(' · ');
+    }
+
+    function openChoiceModal(ev) {
+      setGameSpeed(0);
+      document.getElementById('modalEventTag').textContent = ev.tag || '因果抉擇';
+      document.getElementById('modalEventDate').textContent = `第 ${gameState.year} 年・${SEASONS[gameState.seasonIdx]}`;
+      document.getElementById('modalEventTitle').textContent = fillTemplateVariables(ev.title);
+      document.getElementById('modalEventDesc').textContent = fillTemplateVariables(ev.desc);
+
+      const choicesBox = document.getElementById('modalEventChoices');
+      choicesBox.innerHTML = ev.choices.map((ch, idx) => {
+        let disabled = false;
+        let reason = '';
+        if (ch.reqStones && gameState.stones < ch.reqStones) { disabled = true; reason = '靈石不足'; }
+        if (ch.reqHerbs && gameState.herbs < ch.reqHerbs) { disabled = true; reason = '靈草不足'; }
+        if (ch.reqPills && gameState.pills < ch.reqPills) { disabled = true; reason = '成丹不足'; }
+        if (ch.reqSense && gameState.sense < ch.reqSense) { disabled = true; reason = '神識不足'; }
+        if (ch.reqArtAny && Math.max(...Object.values(gameState.arts)) < ch.reqArtAny) { disabled = true; reason = '百藝階位不足'; }
+        if (ch.reqArt) {
+          for (const [k, v] of Object.entries(ch.reqArt)) {
+            if ((gameState.arts[k] || 0) < v) { disabled = true; reason = `${WORD_BANK.artsMap[k]}不足`; }
+          }
+        }
+
+        return `
+          <button ${disabled ? 'disabled' : ''} onclick="resolveChoice(${idx})"
+            class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${disabled
+              ? 'bg-ink-950/50 border-ink-800 text-slate-500 cursor-not-allowed'
+              : 'bg-ink-950 hover:bg-jade-950/40 border-ink-700 hover:border-jade-500/60 text-slate-200'}">
+            <span class="text-xs sm:text-sm font-medium">${fillTemplateVariables(ch.label)}</span>
+            ${disabled ? `<span class="text-[11px] px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 shrink-0">${reason}</span>` : `<span class="text-xs text-jade-400 shrink-0">抉擇 ➔</span>`}
+          </button>
+        `;
+      }).join('');
+
+      window._activeChoiceEvent = ev;
+      document.getElementById('eventModal').classList.remove('hidden');
+    }
+
+    function resolveChoice(choiceIdx) {
+      const ev = window._activeChoiceEvent;
+      if (!ev || !ev.choices[choiceIdx]) return;
+      const ch = ev.choices[choiceIdx];
+
+      const resText = fillTemplateVariables(ch.resultText);
+      const badge = applyEffects(ch.effects || {});
+      addLog(ev.tag || '因果抉擇', ev.category || 'opportunity', resText, badge);
+
+      document.getElementById('eventModal').classList.add('hidden');
+      window._activeChoiceEvent = null;
+      renderAll();
+      saveGameToStorage();
+      setGameSpeed(1);
+    }
+
+    /*************************************************************************
+     * 十一、百藝培養、洞府升級與儲物戒互動
+     *************************************************************************/
+    function changeArtFocus(artKey) {
+      if (!gameState) return;
+      gameState.artFocus = artKey;
+      showToast(`主研百藝已切換為【${WORD_BANK.artsMap[artKey]}】`);
+      saveGameToStorage();
+    }
+
+    function gainArtExp(artKey, amount) {
+      if (!gameState || !gameState.arts.hasOwnProperty(artKey)) return;
+      gameState.artExp[artKey] = (gameState.artExp[artKey] || 0) + amount;
+      const req = (gameState.arts[artKey] + 1) * 100;
+      if (gameState.artExp[artKey] >= req) {
+        gameState.artExp[artKey] -= req;
+        gameState.arts[artKey] += 1;
+        addLog('百藝突破', 'economy', `經年累月鑽研下，你的【${WORD_BANK.artsMap[artKey]}】造詣正式晉升至 ${gameState.arts[artKey]} 階！`);
+      }
+    }
+
+    function consumePill() {
+      if (!gameState || gameState.isDead) return;
+      if (gameState.pills <= 0) return showToast('儲物戒中已無成丹儲備！');
+      gameState.pills -= 1;
+      const gain = Math.floor(gameState.maxExp * 0.25);
+      gameState.exp = Math.min(gameState.maxExp * 1.25, gameState.exp + gain);
+      addLog('服丹煉化', 'all', `你吞服一枚靈丹並運功化開藥力，法力修為精進 ${formatNum(gain)} 點！`);
+      renderAll();
+      saveGameToStorage();
+    }
+
+    function refineBatchPills() {
+      if (!gameState || gameState.isDead) return;
+      if (gameState.herbs < 3) return showToast('開爐煉丹至少需要 3 株年份靈草！');
+      gameState.herbs -= 3;
+      const yieldPills = 1 + Math.floor(gameState.arts.alchemy / 2);
+      gameState.pills += yieldPills;
+      gainArtExp('alchemy', 25);
+      addLog('開爐成丹', 'economy', `你引動地火開爐煉丹，耗費 3 株靈草成功凝練出 ${yieldPills} 枚靈丹！`);
+      renderAll();
+      saveGameToStorage();
+    }
+
+    function upgradeEstate(key) {
+      if (!gameState || gameState.isDead) return;
+      const lv = gameState.estates[key];
+      const cost = lv * 120;
+      if (gameState.stones < cost) return showToast(`擴建產業需要 ${cost} 枚下品靈石！`);
+      gameState.stones -= cost;
+      gameState.estates[key] += 1;
+      const names = { spiritField: '洞府靈田', marketShop: '坊市商鋪', caveArray: '聚靈護山陣' };
+      addLog('產業擴建', 'economy', `你耗費 ${cost} 靈石擴建【${names[key]}】至第 ${gameState.estates[key]} 階，洞府底蘊愈發深厚。`);
+      renderAll();
+      saveGameToStorage();
+    }
+
+    function toggleCompanionTask(idx) {
+      if (!gameState || !gameState.companions[idx]) return;
+      const tasks = ['護道隨行', '照料靈田', '駐守商鋪', '閉關輔修'];
+      const cur = gameState.companions[idx].task;
+      const next = tasks[(tasks.indexOf(cur) + 1) % tasks.length];
+      gameState.companions[idx].task = next;
+      showToast(`已委派【${gameState.companions[idx].name}】轉為：${next}`);
+      renderAll();
+      saveGameToStorage();
+    }
+
+    /*************************************************************************
+     * 十二、介面渲染總控 (UI Render)
+     *************************************************************************/
+    function renderAll() {
+      if (!gameState) return;
+      const realmObj = REALM_CONFIG[gameState.realmIdx];
+
+      // 頂部紀年
+      document.getElementById('uiDateDisplay').textContent = `太初紀元 第 ${gameState.year} 年・${SEASONS[gameState.seasonIdx]}`;
+
+      // 左欄道號與境界
+      document.getElementById('uiName').textContent = gameState.name;
+      document.getElementById('uiOriginTag').textContent = gameState.originName;
+      document.getElementById('uiRoot').textContent = `${gameState.rootName}・隱匿道韻`;
+      document.getElementById('uiPlaneTag').textContent = realmObj.plane;
+      document.getElementById('uiTimeScale').textContent = realmObj.tickYears < 1 ? '1 季 / 跳' : `${realmObj.tickYears} 年 / 跳`;
+
+      const layerLabel = gameState.isTenthLayer ? '十層・極境' : `${toChineseNum(gameState.layer)}層`;
+      document.getElementById('uiRealm').textContent = `${realmObj.name} ${layerLabel}`;
+
+      const expPct = Math.min(100, Math.floor((gameState.exp / gameState.maxExp) * 100));
+      document.getElementById('uiExpText').textContent = `${formatNum(gameState.exp)} / ${formatNum(gameState.maxExp)}`;
+      document.getElementById('uiExpBar').style.width = `${expPct}%`;
+
+      const agePct = Math.min(100, Math.floor((gameState.age / gameState.maxAge) * 100));
+      document.getElementById('uiAgeText').textContent = `${gameState.age.toFixed(1)} / ${formatNum(gameState.maxAge)} 歲`;
+      document.getElementById('uiAgeBar').style.width = `${agePct}%`;
+
+      document.getElementById('uiCombat').textContent = formatNum(gameState.combat);
+      document.getElementById('uiSense').textContent = `${formatNum(gameState.sense)} 丈`;
+      document.getElementById('uiDaoHeart').textContent = `${gameState.daoHeart}%`;
+      document.getElementById('uiTechnique').textContent = gameState.technique;
+
+      // 極限第十層條件檢視
+      const extremeBox = document.getElementById('extremeLayerBox');
+      if (realmObj.hasTenth) {
+        extremeBox.classList.remove('hidden');
+        document.getElementById('uiExtremeDesc').textContent = realmObj.extremeDesc;
+        const statusEl = document.getElementById('uiExtremeStatus');
+        if (gameState.isTenthLayer) {
+          statusEl.textContent = '已登極境';
+          statusEl.className = 'text-[11px] px-1.5 py-0.5 rounded bg-amberx-500/20 text-amberx-300 border border-amberx-500/40';
+        } else if (realmObj.checkExtreme && realmObj.checkExtreme(gameState)) {
+          statusEl.textContent = '契機已成';
+          statusEl.className = 'text-[11px] px-1.5 py-0.5 rounded bg-jade-900/70 text-jade-300 border border-jade-500/40';
+        } else {
+          statusEl.textContent = '條件未滿';
+          statusEl.className = 'text-[11px] px-1.5 py-0.5 rounded bg-ink-800 text-slate-400';
+        }
+      } else {
+        extremeBox.classList.add('hidden');
+      }
+
+      // 破境按鈕狀態
+      const btnBreak = document.getElementById('btnBreakthrough');
+      if (gameState.exp >= gameState.maxExp && !gameState.isDead) {
+        btnBreak.disabled = false;
+        btnBreak.className = 'mt-3 w-full py-2 px-3 rounded-lg font-dao font-bold text-sm bg-gradient-to-r from-amberx-600 to-amberx-500 hover:from-amberx-500 hover:to-amberx-400 text-ink-950 shadow-lg cursor-pointer transition';
+        btnBreak.textContent = (gameState.layer >= realmObj.maxNormal) ? '✦ 法力圓滿・衝擊大關 ✦' : '✦ 法力圓滿・突破瓶頸 ✦';
+      } else {
+        btnBreak.disabled = true;
+        btnBreak.className = 'mt-3 w-full py-2 px-3 rounded-lg font-dao font-bold text-sm bg-ink-800 text-slate-500 border border-ink-700 cursor-not-allowed transition';
+        btnBreak.textContent = gameState.isDead ? '道途已終' : '修為未滿，尚不可破境';
+      }
+
+      // 底牌面板
+      document.getElementById('uiCheatTitle').textContent = `❖ 核心底牌：${gameState.cheatName}`;
+      document.getElementById('uiCheatEnergy').textContent = `${gameState.cheatEnergy} / ${gameState.cheatMaxEnergy}`;
+      const cheatBtnsBox = document.getElementById('uiCheatButtons');
+      if (gameState.cheatId === 'time_fragment') {
+        document.getElementById('uiCheatSub').textContent = '吞吐歲月清輝，催熟靈藥或加速閉關';
+        cheatBtnsBox.innerHTML = `
+          <button onclick="useCheatSkill('ripen_herbs')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>🌱 歲月催熟靈田</span><span class="font-mono text-[11px] text-amberx-400">-20 本源</span>
+          </button>
+          <button onclick="useCheatSkill('time_cultivate')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>⏳ 十倍時光閉關</span><span class="font-mono text-[11px] text-amberx-400">-30 本源</span>
+          </button>
+        `;
+      } else if (gameState.cheatId === 'karma_grid') {
+        document.getElementById('uiCheatSub').textContent = '撥動因果金線，鎖定奇珍或抹平心魔';
+        cheatBtnsBox.innerHTML = `
+          <button onclick="useCheatSkill('karma_treasure')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>🧭 因果鎖定奇珍</span><span class="font-mono text-[11px] text-amberx-400">-25 氣運</span>
+          </button>
+          <button onclick="useCheatSkill('karma_daoheart')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>☯ 推演避劫凝神</span><span class="font-mono text-[11px] text-amberx-400">-20 氣運</span>
+          </button>
+        `;
+      } else {
+        document.getElementById('uiCheatSub').textContent = '引動道爐真火，淬鍊極境道基或一鍵成丹';
+        cheatBtnsBox.innerHTML = `
+          <button onclick="useCheatSkill('furnace_purify')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>🔥 真火淬鍊極境道基</span><span class="font-mono text-[11px] text-amberx-400">-25 真火</span>
+          </button>
+          <button onclick="useCheatSkill('furnace_transmute')" class="w-full py-1.5 px-3 rounded-lg bg-ink-950 hover:bg-ink-800 border border-amberx-500/40 text-amberx-200 text-xs flex justify-between items-center transition">
+            <span>⚗ 萬化道爐一鍵成丹</span><span class="font-mono text-[11px] text-amberx-400">-20 真火 / 3草</span>
+          </button>
+        `;
+      }
+
+      // 右欄資源
+      const scaleFactor = Math.max(1, realmObj.tickYears * 2.2);
+      const rivalMarketPenalty = (gameState.currentRival && gameState.currentRival.score < 0) ? 0.85 : 1.0;
+      const estIncome = Math.floor((gameState.estates.marketShop * 14 + gameState.arts.alchemy * 6 + gameState.arts.refining * 6) * scaleFactor * rivalMarketPenalty);
+      document.getElementById('uiNetIncome').textContent = `+${formatNum(estIncome)} 靈石/跳${rivalMarketPenalty < 1 ? ' (商戰受壓)' : ''}`;
+      document.getElementById('resStones').textContent = formatNum(gameState.stones);
+      document.getElementById('resHerbs').textContent = formatNum(gameState.herbs);
+      document.getElementById('resPills').textContent = formatNum(gameState.pills);
+      document.getElementById('resTreasures').textContent = formatNum(gameState.treasures);
+
+      // 百藝列表
+      document.getElementById('artFocusSelect').value = gameState.artFocus;
+      document.getElementById('uiArtsList').innerHTML = Object.entries(WORD_BANK.artsMap).map(([k, label]) => {
+        const lv = gameState.arts[k] || 0;
+        const curExp = gameState.artExp[k] || 0;
+        const reqExp = (lv + 1) * 100;
+        const pct = Math.min(100, Math.floor((curExp / reqExp) * 100));
+        return `
+          <div class="bg-ink-950/70 p-2 rounded-lg border border-ink-800">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">${label}</span>
+              <span class="font-mono text-amberx-300">${lv} 階 (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-ink-900 rounded-full overflow-hidden">
+              <div class="h-full bg-amberx-500/80" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 洞府與坊市產業
+      const estateItems = [
+        { key: 'spiritField', name: '洞府靈田', desc: '每跳產出年份靈草' },
+        { key: 'marketShop', name: '坊市商鋪', desc: '每跳穩定賺取靈石' },
+        { key: 'caveArray', name: '聚靈護山陣', desc: '提升閉關修煉速度' }
+      ];
+      document.getElementById('uiEstatesList').innerHTML = estateItems.map(item => {
+        const lv = gameState.estates[item.key];
+        const cost = lv * 120;
+        return `
+          <div class="bg-ink-950/70 p-2 rounded-lg border border-ink-800 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-slate-200 font-medium">${item.name} <span class="text-jade-400 font-mono">Lv.${lv}</span></div>
+              <div class="text-[10px] text-slate-400">${item.desc}</div>
+            </div>
+            <button onclick="upgradeEstate('${item.key}')" class="px-2 py-1 rounded bg-ink-800 hover:bg-ink-700 border border-ink-700 text-amberx-300 text-[11px] shrink-0 transition">
+              擴建 (${cost}石)
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      renderCompanions();
+      renderRivalCard();
+      updateScriptBadge();
+    }
+
+    function renderRivalCard() {
+      const box = document.getElementById('uiRivalCard');
+      const badge = document.getElementById('rivalArchiveCount');
+      if (badge) {
+        badge.textContent = (gameState.currentRival ? 1 : 0) + gameState.rivalHistory.length;
+      }
+
+      if (!gameState.currentRival) {
+        box.innerHTML = `
+          <div class="bg-ink-950/70 p-2.5 rounded-lg border border-ink-800 text-slate-400 leading-relaxed">
+            當前境界因果平穩，暫無同階宿敵與你爭鋒。<br/>
+            <span class="text-[11px] text-rose-300/80">※ 每跨越 2~3 個大境界（築基、元嬰、煉虛、地仙、金仙）將引動一位當世宿敵現身。</span>
+          </div>
+        `;
+        return;
+      }
+
+      const r = gameState.currentRival;
+      const rRealmName = REALM_CONFIG[r.realmIdx].name;
+      let statusBadge = `<span class="px-1.5 py-0.5 rounded bg-ink-800 text-slate-300 font-mono">勢均力敵 (0)</span>`;
+      if (r.score > 0) statusBadge = `<span class="px-1.5 py-0.5 rounded bg-jade-900/60 text-jade-300 font-mono">交鋒領先 (+${r.score})</span>`;
+      if (r.score < 0) statusBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 font-mono">商路受壓 (${r.score})</span>`;
+
+      box.innerHTML = `
+        <div class="bg-ink-950/80 p-2.5 rounded-lg border border-rose-500/30 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-dao font-bold text-sm text-rose-300">${r.name}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded bg-rose-950/80 text-rose-200 border border-rose-500/30">${rRealmName}${toChineseNum(r.layer)}層</span>
+          </div>
+          <div class="text-[11px] text-slate-300">${r.sect}</div>
+          <div class="flex items-center justify-between text-[11px] pt-1 border-t border-ink-800/80">
+            <span class="text-amberx-300/90">焦點：${r.specialty}</span>
+            ${statusBadge}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCompanions() {
+      const box = document.getElementById('uiCompanionsList');
+      box.innerHTML = gameState.companions.map((c, idx) => `
+        <div class="bg-ink-950/70 p-2.5 rounded-lg border border-ink-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-dao font-bold text-slate-200">${c.name}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded bg-ink-800 text-jade-300">${c.realm}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${c.role} · 契合度 ${c.affinity}%</div>
+          </div>
+          <button onclick="toggleCompanionTask(${idx})" class="px-2 py-1 rounded bg-ink-800 hover:bg-ink-700 border border-jade-700/40 text-jade-300 text-[11px] shrink-0 transition" title="點擊切換委派職責">
+            ${c.task}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addLog(tag, category, text, badge = '') {
+      if (!gameState) return;
+      const entry = {
+        id: Date.now() + Math.random(),
+        dateStr: `第 ${gameState.year} 年・${SEASONS[gameState.seasonIdx]} | ${Math.floor(gameState.age)} 歲`,
+        tag,
+        category,
+        text,
+        badge
+      };
+      gameState.logs.unshift(entry);
+      if (gameState.logs.length > 150) gameState.logs.pop();
+      renderLogs();
+    }
+
+    function setLogFilter(cat) {
+      currentFilter = cat;
+      ['all', 'opportunity', 'economy', 'tribulation'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (!btn) return;
+        btn.className = (f === cat)
+          ? 'px-2.5 py-1 rounded-md bg-jade-700/40 text-jade-200 font-medium transition'
+          : 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition';
+      });
+      renderLogs();
+    }
+
+    function renderLogs() {
+      if (!gameState) return;
+      const container = document.getElementById('chronicleContainer');
+      const filtered = currentFilter === 'all'
+        ? gameState.logs
+        : gameState.logs.filter(l => l.category === currentFilter);
+
+      container.innerHTML = filtered.map(l => {
+        let tagColor = 'bg-ink-800 text-slate-300 border-ink-700';
+        if (l.category === 'opportunity') tagColor = 'bg-jade-900/60 text-jade-300 border-jade-600/40';
+        if (l.category === 'economy') tagColor = 'bg-emerald-900/50 text-emerald-300 border-emerald-600/40';
+        if (l.category === 'tribulation') tagColor = 'bg-amberx-900/50 text-amberx-300 border-amberx-500/40';
+
+        return `
+          <div class="log-entry-anim p-3 rounded-xl bg-ink-950/75 border border-ink-800/90 hover:border-ink-700 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] px-2 py-0.5 rounded border ${tagColor}">${l.tag}</span>
+                <span class="text-[11px] font-mono text-slate-400">${l.dateStr}</span>
+              </div>
+              ${l.badge ? `<span class="text-[11px] font-mono text-amberx-300/90 bg-amberx-500/10 px-2 py-0.5 rounded">${l.badge}</span>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${l.text}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 十三、開局命格抽選彈窗邏輯 (氣運點計算)
+     *************************************************************************/
+    function openNewGameModal() {
+      setGameSpeed(0);
+      renderNewGameOptions();
+      document.getElementById('newGameModal').classList.remove('hidden');
+    }
+
+    function closeNewGameModal() {
+      document.getElementById('newGameModal').classList.add('hidden');
+    }
+
+    function randomDaoName() {
+      const picked = pickRandom(WORD_BANK.daoNames);
+      document.getElementById('ngNameInput').value = picked;
+      creationDraft.name = picked;
+    }
+
+    function calcUsedLuckPoints() {
+      const r = CREATION_DATA.roots.find(x => x.id === creationDraft.rootId)?.cost || 0;
+      const o = CREATION_DATA.origins.find(x => x.id === creationDraft.originId)?.cost || 0;
+      const c = CREATION_DATA.cheats.find(x => x.id === creationDraft.cheatId)?.cost || 0;
+      const a = Object.values(creationDraft.arts).reduce((sum, v) => sum + v, 0);
+      return r + o + c + a;
+    }
+
+    function renderNewGameOptions() {
+      const left = 15 - calcUsedLuckPoints();
+      const leftEl = document.getElementById('ngPointsLeft');
+      leftEl.textContent = left;
+      leftEl.className = left < 0 ? 'font-mono font-bold text-lg text-rose-400' : 'font-mono font-bold text-lg text-amberx-400';
+
+      // 靈根
+      document.getElementById('ngRootOptions').innerHTML = CREATION_DATA.roots.map(r => {
+        const active = creationDraft.rootId === r.id;
+        return `
+          <div onclick="selectDraftOption('rootId', '${r.id}')" class="p-2.5 rounded-xl border cursor-pointer transition ${active ? 'bg-jade-900/40 border-jade-400 text-white' : 'bg-ink-950/70 border-ink-800 text-slate-400 hover:border-ink-700'}">
+            <div class="flex justify-between font-bold">
+              <span>${r.name}</span><span class="font-mono text-amberx-300">${r.cost} 點</span>
+            </div>
+            <p class="text-[11px] mt-1 opacity-85">${r.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // 出身
+      document.getElementById('ngOriginOptions').innerHTML = CREATION_DATA.origins.map(o => {
+        const active = creationDraft.originId === o.id;
+        return `
+          <div onclick="selectDraftOption('originId', '${o.id}')" class="p-2.5 rounded-xl border cursor-pointer transition ${active ? 'bg-jade-900/40 border-jade-400 text-white' : 'bg-ink-950/70 border-ink-800 text-slate-400 hover:border-ink-700'}">
+            <div class="flex justify-between font-bold">
+              <span>${o.name}</span><span class="font-mono text-amberx-300">${o.cost} 點</span>
+            </div>
+            <p class="text-[11px] mt-1 opacity-85">${o.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // 底牌
+      document.getElementById('ngCheatOptions').innerHTML = CREATION_DATA.cheats.map(c => {
+        const active = creationDraft.cheatId === c.id;
+        return `
+          <div onclick="selectDraftOption('cheatId', '${c.id}')" class="p-2.5 rounded-xl border cursor-pointer transition ${active ? 'bg-amberx-900/30 border-amberx-400 text-white' : 'bg-ink-950/70 border-ink-800 text-slate-400 hover:border-ink-700'}">
+            <div class="flex justify-between font-bold">
+              <span>${c.name}</span><span class="font-mono text-amberx-300">${c.cost} 點</span>
+            </div>
+            <p class="text-[11px] mt-1 opacity-85">${c.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // 百藝加點
+      document.getElementById('ngArtAllocators').innerHTML = Object.entries(WORD_BANK.artsMap).map(([k, label]) => `
+        <div class="bg-ink-900 border border-ink-800 rounded-lg p-2 flex items-center justify-between">
+          <span class="text-slate-300">${label}</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="adjustDraftArt('${k}', -1)" class="w-5 h-5 rounded bg-ink-800 hover:bg-ink-700 text-slate-200">-</button>
+            <span class="font-mono font-bold text-amberx-300 w-3 text-center">${creationDraft.arts[k]}</span>
+            <button onclick="adjustDraftArt('${k}', 1)" class="w-5 h-5 rounded bg-ink-800 hover:bg-ink-700 text-slate-200">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectDraftOption(field, val) {
+      creationDraft[field] = val;
+      renderNewGameOptions();
+    }
+
+    function adjustDraftArt(artKey, delta) {
+      const next = creationDraft.arts[artKey] + delta;
+      if (next < 0 || next > 4) return;
+      creationDraft.arts[artKey] = next;
+      renderNewGameOptions();
+    }
+
+    function confirmStartNewGame() {
+      const left = 15 - calcUsedLuckPoints();
+      if (left < 0) {
+        showToast('氣運點數超支！請重新調整命格詞條。');
+        return;
+      }
+      creationDraft.name = document.getElementById('ngNameInput').value;
+      closeNewGameModal();
+      initNewGameFromDraft();
+      setGameSpeed(1);
+    }
+
+    /*************************************************************************
+     * 十四、外部 JSON 劇本庫檢視與擴充編輯器 + 存檔匯出匯入
+     *************************************************************************/
+    function loadCustomScriptsFromStorage() {
+      const raw = localStorage.getItem('taichu_custom_scripts_v1');
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) customEvents = parsed;
+        } catch (e) {
+          console.warn('自訂劇本解析失敗', e);
+        }
+      }
+      updateScriptBadge();
+    }
+
+    function updateScriptBadge() {
+      const total = DEFAULT_EVENT_DB.length + customEvents.length;
+      const badge = document.getElementById('scriptCountBadge');
+      if (badge) badge.textContent = total;
+    }
+
+    function openScriptModal() {
+      setGameSpeed(0);
+      const ta = document.getElementById('customScriptTextarea');
+      ta.value = JSON.stringify(customEvents.length ? customEvents : [
+        {
+          id: "custom_demo_1",
+          type: "daily",
+          category: "opportunity",
+          weight: 10,
+          text: "{season}深夜，你在{location}打坐時，意外捕獲一縷無主的地肺陰火，{art}感悟大增！",
+          effects: { exp: 30, artExp: { refining: 25 } }
+        }
+      ], null, 2);
+      document.getElementById('scriptValidationMsg').textContent = `內建預設劇本 ${DEFAULT_EVENT_DB.length} 條 ＋ 自訂擴充劇本 ${customEvents.length} 條`;
+      document.getElementById('scriptModal').classList.remove('hidden');
+    }
+
+    function closeScriptModal() {
+      document.getElementById('scriptModal').classList.add('hidden');
+    }
+
+    function insertSampleTemplate() {
+      const ta = document.getElementById('customScriptTextarea');
+      try {
+        const arr = JSON.parse(ta.value || '[]');
+        arr.push({
+          id: "custom_" + Date.now(),
+          type: "daily",
+          category: "economy",
+          weight: 10,
+          text: "你在坊市拍賣會尾聲低價撿漏一枚殘破玉簡，內藏一味偏門古丹方與幾株{herb}。",
+          effects: { herbs: 2, stones: 30, artExp: { alchemy: 20 } }
+        });
+        ta.value = JSON.stringify(arr, null, 2);
+      } catch (e) {
+        showToast('目前文字區 JSON 格式有誤，請先修正括號與逗號！');
+      }
+    }
+
+    function saveCustomScripts() {
+      const ta = document.getElementById('customScriptTextarea');
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (!Array.isArray(parsed)) throw new Error('根節點必須為 JSON 陣列 [...]');
+        customEvents = parsed;
+        localStorage.setItem('taichu_custom_scripts_v1', JSON.stringify(customEvents));
+        updateScriptBadge();
+        closeScriptModal();
+        showToast(`成功載入 ${customEvents.length} 條自訂劇本！`);
+      } catch (err) {
+        document.getElementById('scriptValidationMsg').textContent = `❌ JSON 格式錯誤：${err.message}`;
+        showToast('JSON 格式有誤，請檢查引號與逗號！');
+      }
+    }
+
+    function exportSaveFile() {
+      if (!gameState) return;
+      const dataStr = JSON.stringify({ version: '1.0', gameState, customEvents }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `太初長生錄_${gameState.name}_第${gameState.year}年.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 存檔檔，可納入 Git 備份！');
+    }
+
+    function importSaveFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.gameState) {
+            gameState = data.gameState;
+            if (Array.isArray(data.customEvents)) customEvents = data.customEvents;
+            saveGameToStorage();
+            renderAll();
+            renderLogs();
+            showToast(`成功讀取道友【${gameState.name}】的因果存檔！`);
+          }
+        } catch (err) {
+          showToast('存檔文件損毀或格式不符！');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /*************************************************************************
+     * 十五、工具輔助函數
+     *************************************************************************/
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function toChineseNum(num) {
+      const chars = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+      return chars[num] || num;
+    }
+
+    function formatNum(n) {
+      if (n >= 100000000) return (n / 100000000).toFixed(2) + ' 億';
+      if (n >= 100000) return (n / 10000).toFixed(1) + ' 萬';
+      return Math.floor(n).toLocaleString();
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'bg-ink-900/95 border border-jade-500/60 text-jade-200 text-xs px-4 py-2.5 rounded-xl shadow-xl backdrop-blur log-entry-anim';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
