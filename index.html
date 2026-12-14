@@ -1585,6 +1585,19 @@
         listEl.innerHTML = items.map((eq, idx) => {
           const isEquipped = Object.values(state.equipment).some(cur => cur && cur.name === eq.name);
           const isNatal = eq.isNatal || eq.slot === 'natal1' || eq.slot === 'natal2';
+          let actionHtml = '';
+          if (isEquipped) {
+            actionHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold shrink-0">裝備中</span>`;
+          } else if (isNatal) {
+            actionHtml = `
+              <div class="flex flex-col gap-1 shrink-0">
+                <button onclick="equipArchivedItem(${idx}, 'natal1')" class="px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/45 text-amber-200 border border-amber-400/40 text-[10px] font-semibold">🔄 換入本命(一)</button>
+                <button onclick="equipArchivedItem(${idx}, 'natal2')" class="px-2 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/45 text-sky-200 border border-sky-400/40 text-[10px] font-semibold">🔄 換入本命(二)</button>
+              </div>
+            `;
+          } else {
+            actionHtml = `<button onclick="equipArchivedItem(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/45 text-amber-200 border border-amber-400/40 text-[11px] font-semibold shrink-0">🔄 換回裝備</button>`;
+          }
           return `
             <div class="bg-slate-900/90 border ${isEquipped ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
               <div>
@@ -1592,10 +1605,7 @@
                 <div class="font-bold text-slate-100 mt-0.5">${eq.name}</div>
                 <div class="text-[11px] text-rose-300">戰力 +${eq.power}</div>
               </div>
-              ${isEquipped
-                ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">裝備中</span>`
-                : `<button onclick="equipArchivedItem(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/45 text-amber-200 border border-amber-400/40 text-[11px] font-semibold">🔄 換回裝備</button>`
-              }
+              ${actionHtml}
             </div>
           `;
         }).join('');
@@ -1610,6 +1620,41 @@
       delete state.skills[item.slotKey].slotKey;
       addLog(`📚 自道藏閣中重新換回運轉【${item.name}（Lv.${item.level || 1}）】！`, 'text-purple-300');
       renderVaultContent('skill');
+      renderAll();
+    }
+
+    function equipArchivedItem(idx, forcedSlot = null) {
+      const item = state.ownedEquipsArchive[idx];
+      if (!item) return;
+      syncArchiveRecords();
+      const isNatal = item.isNatal || item.slot === 'natal1' || item.slot === 'natal2';
+      let targetSlot = forcedSlot || item.slot || 'weapon';
+      if (isNatal && !forcedSlot) {
+        if (!state.equipment.natal1) targetSlot = 'natal1';
+        else if (!state.equipment.natal2) targetSlot = 'natal2';
+        else targetSlot = (state.equipment.natal1.power <= state.equipment.natal2.power) ? 'natal1' : 'natal2';
+      }
+      const nextEquip = JSON.parse(JSON.stringify(item));
+      nextEquip.slot = targetSlot;
+      state.equipment[targetSlot] = nextEquip;
+      const slotTitle = targetSlot === 'natal2' ? '本命法寶（二）' : targetSlot === 'natal1' ? '本命法寶（一）' : '';
+      addLog(`🗡️ 自神兵寶庫中將【${item.name}】換入${slotTitle ? `【${slotTitle}】` : '身上'}裝備！`, 'text-amber-300');
+      renderVaultContent('equip');
+      renderAll();
+    }
+
+    function swapNatalArtifacts() {
+      if (!state) return;
+      const n1 = state.equipment.natal1;
+      const n2 = state.equipment.natal2;
+      if (!n1 && !n2) {
+        showToast('目前尚無裝備本命法寶可進行互換！', 'warn');
+        return;
+      }
+      state.equipment.natal1 = n2 ? { ...n2, slot: 'natal1' } : null;
+      state.equipment.natal2 = n1 ? { ...n1, slot: 'natal2' } : null;
+      syncArchiveRecords();
+      addLog('🔄 已將【本命法寶（一）】與【本命法寶（二）】槽位互換調整！', 'text-amber-300');
       renderAll();
     }
 
@@ -2685,7 +2730,12 @@
               <div class="font-semibold text-amber-200">${item.name} ${item.refineLv ? `+${item.refineLv}` : ''}</div>
               <div class="text-[11px] text-rose-300">戰力 +${item.power}</div>
             </div>
-            ${isNatal ? `<button onclick="refineNatalArtifact('${sl.key}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 text-[11px] shrink-0">🔨 祭煉</button>` : ''}
+            ${isNatal ? `
+              <div class="flex flex-col gap-1 shrink-0">
+                <button onclick="refineNatalArtifact('${sl.key}')" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 text-[10px]">🔨 祭煉</button>
+                <button onclick="openVaultModal('equip')" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/40 text-[10px]">🔄 更換</button>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
