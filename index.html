@@ -1444,19 +1444,28 @@
         return;
       }
       const realm = REALMS[state.realmId];
-      const cost = Math.round((30 + sk.power * 1.2) * curLv);
+      // 道法神通研習所需金錢隨等級大幅變大，且同時耗費修為（法力）
+      const cost = Math.round((45 + sk.power * 2.2) * Math.pow(1.65, curLv - 1) * (1 + state.stageIdx * 0.65));
+      const manaCost = Math.max(15, Math.round(state.maxMana * (0.08 + curLv * 0.04)));
+
       if (state.wealth < cost) {
         showToast(`${realm.currency}不足！研習【${sk.name}】至 Lv.${curLv + 1} 需要 ${cost} ${realm.currency}。`, 'warn');
         return;
       }
+      if (state.mana < manaCost) {
+        showToast(`修為（法力）不足！研習【${sk.name}】至 Lv.${curLv + 1} 需耗費 ${manaCost} 點法力（目前僅有 ${state.mana}）。`, 'warn');
+        return;
+      }
+
       state.wealth -= cost;
+      state.mana -= manaCost;
       sk.level = curLv + 1;
-      const addPow = Math.max(3, Math.round(sk.power * 0.25));
+      const addPow = Math.max(5, Math.round(sk.power * 0.32));
       sk.power += addPow;
       state.power += addPow;
       syncArchiveRecords();
       const masteryTitle = SKILL_MASTERY_LABELS[sk.level] || `Lv.${sk.level}`;
-      addLog(`📖 耗費 ${cost} ${realm.currency}潛心研習【${sk.name}】，熟練度晉升至 Lv.${sk.level}（${masteryTitle}），威能提升 +${addPow}！`, 'text-sky-300 font-semibold');
+      addLog(`📖 耗費 ${cost} ${realm.currency}與 ${manaCost} 點修為法力參悟【${sk.name}】，熟練度晉升至 Lv.${sk.level}（${masteryTitle}），威能提升 +${addPow}！`, 'text-sky-300 font-semibold');
       showToast(`【${sk.name}】研習至 Lv.${sk.level}・${masteryTitle}！`, 'success');
       renderAll();
     }
@@ -1630,7 +1639,8 @@
         const pickEquip = unobtainedEquips[(state.turn * 2 + curTier) % unobtainedEquips.length];
         // 不同階層的法寶武器價差大幅拉開（隨修為大階層呈 3.6 倍指數跨度躍升）
         const equipPrice = Math.round(pickEquip.baseCost * Math.pow(3.6, curTier));
-        const equipPower = Math.round(pickEquip.basePower * (1 + curTier * 1.15));
+        // 裝備每個階層提升之後戰力提升差距大幅拉大
+        const equipPower = Math.round(pickEquip.basePower * Math.pow(1.95, curTier));
         const isNatalSlot = pickEquip.slot === 'natal1';
 
         options.push({
@@ -1792,7 +1802,7 @@
           const availEquips = realmLootEquips.filter(e => !state.obtainedEquipNames.includes(e.name));
           if (availEquips.length > 0 && (isSecretRealm || Math.random() < 0.65)) {
             const pickedEq = availEquips[state.turn % availEquips.length];
-            const eqPower = Math.round(pickedEq.basePower * (1 + curTier * 1.1));
+            const eqPower = Math.round(pickedEq.basePower * Math.pow(1.95, curTier));
             let targetSlot = pickedEq.slot;
             if (pickedEq.isNatal) {
               if (!state.equipment.natal1) targetSlot = 'natal1';
@@ -1947,7 +1957,7 @@
       if (!state || !state.equipment[slot]) return;
       const item = state.equipment[slot];
       const realm = REALMS[state.realmId];
-      const cost = Math.round(50 * Math.pow(1.45, item.refineLv || 0));
+      const cost = Math.round(50 * Math.pow(1.45, item.refineLv || 0) * (1 + state.stageIdx * 0.8));
       if (state.wealth < cost) {
         showToast(`${realm.currency}不足！祭煉本命法寶需要 ${cost} ${realm.currency}。`, 'warn');
         return;
@@ -1955,7 +1965,7 @@
       state.wealth -= cost;
       item.refineLv = (item.refineLv || 0) + 1;
       const forgeMult = 1 + (state.arts.forging || 0) * 0.25;
-      const addPow = Math.round((18 + state.stageIdx * 16) * forgeMult);
+      const addPow = Math.round((20 * Math.pow(1.85, state.stageIdx)) * forgeMult);
       item.power += addPow;
       syncArchiveRecords();
       addLog(`🔨 消耗 ${cost} ${realm.currency}祭煉本命法寶【${item.name}】至 +${item.refineLv} 重，法寶威能暴增 +${addPow}！`, 'text-amber-300 font-semibold');
@@ -2606,7 +2616,8 @@
         }
         const lv = sk.level || 1;
         const mTitle = SKILL_MASTERY_LABELS[lv] || `Lv.${lv}`;
-        const studyCost = Math.round((30 + sk.power * 1.2) * lv);
+        const studyCost = Math.round((45 + sk.power * 2.2) * Math.pow(1.65, lv - 1) * (1 + state.stageIdx * 0.65));
+        const studyManaCost = Math.max(15, Math.round(state.maxMana * (0.08 + lv * 0.04)));
         return `
           <div class="bg-slate-900/90 px-3 py-2 rounded-xl border border-purple-500/30 flex items-center justify-between gap-2">
             <div>
@@ -2615,7 +2626,7 @@
               <div class="text-[11px] text-sky-300">威能 +${sk.power}</div>
             </div>
             ${lv < 10
-              ? `<button onclick="studySkill('${sl.key}')" title="花費 ${studyCost} ${realm.currency}研習升級" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/40 text-[11px] shrink-0">📖 研習(${studyCost})</button>`
+              ? `<button onclick="studySkill('${sl.key}')" title="花費 ${studyCost} ${realm.currency}與 ${studyManaCost} 法力研習升級" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/40 text-[11px] shrink-0 text-right leading-tight">📖 研習<br><span class="text-[10px] text-amber-300">${studyCost}石/${studyManaCost}法</span></button>`
               : `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">圓滿</span>`
             }
           </div>
