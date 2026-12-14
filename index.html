@@ -59,7 +59,7 @@
         <span class="text-2xl">☯️</span>
         <div>
           <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-400 gold-glow tracking-wider">太初長生錄：因果編年史</h1>
-          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・道藏寶庫隨時換回</p>
+          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・八藝主修煉製自用變現</p>
         </div>
       </div>
 
@@ -257,7 +257,7 @@
       </div>
     </section>
 
-    <!-- 右側固定常駐欄位：先天八藝、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
+    <!-- 右側固定常駐欄位：先天八藝（含主修、專心修煉、產生符籙藥丹自用／變現）、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
     <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto pr-1">
       <!-- 快捷錨點列 -->
       <div class="flex flex-wrap gap-1.5 bg-slate-900/90 p-2 rounded-xl border border-slate-800 text-[11px]">
@@ -266,11 +266,11 @@
         <a href="#right-market-panel" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">🏺 坊市耗材・藥草・洞府</a>
       </div>
 
-      <!-- 固定面板 1：先天八藝（全面聯動） -->
+      <!-- 固定面板 1：先天八藝（主修選擇、專心修煉、產生符籙藥丹奇珍自用或賣掉收益） -->
       <div id="right-arts-panel" class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（全面聯動）</h3>
-          <span class="text-[11px] text-slate-400">未點則無・遇特殊機緣方可研習</span>
+          <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（主修煉製・自用變現）</h3>
+          <span class="text-[11px] text-slate-400">可設主修專心修煉・產出可自用或售賣</span>
         </div>
         <div id="eight-arts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
@@ -423,11 +423,14 @@
         </div>
       </div>
 
-      <!-- 起始頁面：先天八藝起始悟性配置 -->
+      <!-- 起始頁面：先天八藝起始悟性與【主修八藝】設定 -->
       <div class="bg-slate-900/75 border border-amber-500/30 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性（每級消耗 1 氣運・未點則開局為 Lv.0 需靠特殊機緣習得）</span>
-          <button type="button" onclick="resetInitArts()" class="text-[11px] text-slate-400 hover:text-amber-200">歸零重置</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性與【主修八藝】設定（每級消耗 1 氣運・主修可額外獲得專精加成）</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-emerald-300">當前主修：<strong id="init-primary-art-label">無（可點選設為主修）</strong></span>
+            <button type="button" onclick="resetInitArts()" class="text-[11px] text-slate-400 hover:text-amber-200">歸零重置</button>
+          </div>
         </div>
         <div id="init-arts-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
       </div>
@@ -801,6 +804,7 @@
     let initSelectedRootId = null;
     let initSelectedPhysiqueId = 1;
     let initSelectedTreasureId = 'none';
+    let initPrimaryArt = null;
     let initCandidateBgs = [];
     let initCandidateRoots = [];
     let initCandidatePhysiques = [];
@@ -946,6 +950,7 @@
 
     function resetInitArts() {
       Object.keys(initArtsAlloc).forEach(k => initArtsAlloc[k] = 0);
+      initPrimaryArt = null;
       renderInitArtsSelector();
       recalcLuckPoints();
     }
@@ -954,28 +959,46 @@
       const next = (initArtsAlloc[key] || 0) + delta;
       if (next < 0 || next > 2) return;
       initArtsAlloc[key] = next;
+      if (next > 0 && !initPrimaryArt) {
+        initPrimaryArt = key;
+      }
       renderInitArtsSelector();
       recalcLuckPoints();
+    }
+
+    function setInitPrimaryArt(key) {
+      initPrimaryArt = (initPrimaryArt === key) ? null : key;
+      renderInitArtsSelector();
     }
 
     function renderInitArtsSelector() {
       const box = document.getElementById('init-arts-selector');
       if (!box) return;
       const bg = initCandidateBgs.find(b => b.id === initSelectedBgId);
+      const primaryMeta = EIGHT_ARTS_META.find(m => m.key === initPrimaryArt);
+      const lbl = document.getElementById('init-primary-art-label');
+      if (lbl) lbl.textContent = primaryMeta ? `${primaryMeta.icon} ${primaryMeta.name}` : '無（可點擊「設主修」）';
+
       box.innerHTML = EIGHT_ARTS_META.map(meta => {
         const alloc = initArtsAlloc[meta.key] || 0;
         const bgLv = (bg && bg.arts && bg.arts[meta.key]) ? bg.arts[meta.key] : 0;
         const totalLv = alloc + bgLv;
+        const isPrimary = initPrimaryArt === meta.key;
         return `
-          <div class="bg-slate-950/90 border ${totalLv > 0 ? 'border-amber-500/45' : 'border-slate-800'} rounded-lg p-2 flex items-center justify-between">
-            <div>
-              <div class="font-semibold text-slate-200">${meta.icon} ${meta.name}</div>
-              <div class="text-[10px] ${totalLv > 0 ? 'text-amber-300' : 'text-slate-500'}">開局 Lv.${totalLv} ${bgLv > 0 ? `(含出身+${bgLv})` : ''}</div>
+          <div class="bg-slate-950/90 border ${isPrimary ? 'border-emerald-400 bg-emerald-950/25' : totalLv > 0 ? 'border-amber-500/45' : 'border-slate-800'} rounded-lg p-2 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-200">${meta.icon} ${meta.name}</span>
+              <button type="button" onclick="setInitPrimaryArt('${meta.key}')" class="px-1.5 py-0.2 rounded text-[10px] ${isPrimary ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-emerald-300'}">${isPrimary ? '★主修' : '設主修'}</button>
             </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="adjustInitArt('${meta.key}', -1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
-              <span class="w-3 text-center text-amber-300 font-bold">${alloc}</span>
-              <button type="button" onclick="adjustInitArt('${meta.key}', 1)" class="w-5 h-5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 font-bold">+</button>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[10px] ${totalLv > 0 ? 'text-amber-300' : 'text-slate-500'}">開局 Lv.${totalLv} ${bgLv > 0 ? `(含出身+${bgLv})` : ''}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="adjustInitArt('${meta.key}', -1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+                <span class="w-3 text-center text-amber-300 font-bold">${alloc}</span>
+                <button type="button" onclick="adjustInitArt('${meta.key}', 1)" class="w-5 h-5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 font-bold">+</button>
+              </div>
             </div>
           </div>
         `;
@@ -1066,6 +1089,7 @@
       EIGHT_ARTS_META.forEach(m => {
         artsState[m.key] = (initArtsAlloc[m.key] || 0) + (bgObj.arts[m.key] || 0);
       });
+      const autoPrimary = initPrimaryArt || EIGHT_ARTS_META.find(m => artsState[m.key] > 0)?.key || null;
 
       const s = {
         name: nameVal,
@@ -1103,9 +1127,16 @@
           mount: null
         },
         arts: artsState,
+        primaryArt: autoPrimary,
+        artExp: 0,
         caveLv: 0,
         shopLv: 0,
         pills: 2,
+        craftedGoods: {
+          talismans: 0,
+          artifacts: 0,
+          elixirs: 0
+        },
         herbs: { common: 2, spirit: 0, earth: 0, heaven: 0 },
         companion: null,
         disciples: [],
@@ -1760,7 +1791,7 @@
       renderAll();
     }
 
-    // ==================== 本命法寶強化、八藝研習、坊市、藥草與道侶弟子 ====================
+    // ==================== 本命法寶強化、八藝主修煉製、坊市、藥草與道侶弟子 ====================
     function refineNatalArtifact(slot) {
       if (!state || !state.equipment[slot]) return;
       const item = state.equipment[slot];
@@ -1785,14 +1816,161 @@
       const meta = EIGHT_ARTS_META.find(m => m.key === key);
       const cur = state.arts[key] || 0;
       const realm = REALMS[state.realmId];
-      const cost = 80 * (cur + 1);
+      const isPrimary = state.primaryArt === key;
+      const cost = Math.round(80 * (cur + 1) * (isPrimary ? 0.8 : 1.0));
       if (state.wealth < cost) {
         showToast(`${realm.currency}不足！參悟【${meta.name}】需購置典籍靈材共 ${cost} ${realm.currency}。`, 'warn');
         return;
       }
       state.wealth -= cost;
       state.arts[key] = cur + 1;
-      addLog(`🔮 耗費 ${cost} ${realm.currency}研習【${meta.name}】，造詣晉升至 Lv.${state.arts[key]}！`, 'text-amber-200');
+      if (!state.primaryArt) state.primaryArt = key;
+      addLog(`🔮 耗費 ${cost} ${realm.currency}研習【${meta.name}】${isPrimary ? '（主修八折優惠）' : ''}，造詣晉升至 Lv.${state.arts[key]}！`, 'text-amber-200');
+      renderAll();
+    }
+
+    function setPrimaryEightArt(key) {
+      if (!state) return;
+      state.primaryArt = key;
+      const meta = EIGHT_ARTS_META.find(m => m.key === key);
+      addLog(`⭐ 將【${meta?.name || key}】確立為當前主修八藝，專心修煉與煉製產出大幅提升！`, 'text-emerald-300 font-semibold');
+      showToast(`已將【${meta?.name}】設為主修八藝！`, 'success');
+      renderAll();
+    }
+
+    function focusTrainPrimaryArt() {
+      if (!state) return;
+      const key = state.primaryArt;
+      if (!key) {
+        showToast('請先在下方八藝卡片中點擊「設主修」選定一門主修技藝！', 'warn');
+        return;
+      }
+      const meta = EIGHT_ARTS_META.find(m => m.key === key);
+      const curLv = state.arts[key] || 0;
+      if (curLv <= 0) {
+        showToast(`【${meta.name}】目前為 Lv.0，請先研習入門至 Lv.1 後方可專心修煉產出！`, 'warn');
+        return;
+      }
+      advanceTime(1);
+      state.artExp = (state.artExp || 0) + 1;
+      const needExp = curLv + 1;
+      let levelUpMsg = '';
+      if (state.artExp >= needExp) {
+        state.artExp = 0;
+        state.arts[key] = curLv + 1;
+        levelUpMsg = `，且積累圓滿突破至 Lv.${state.arts[key]}！`;
+      } else {
+        levelUpMsg = `（熟練進度 ${state.artExp}/${needExp}）。`;
+      }
+
+      // 依主修八藝類型產出對應符籙、藥丹或百藝造物（可自用亦可出售）
+      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      const yieldCount = 1 + Math.floor(state.arts[key] / 2);
+      let yieldText = '';
+      if (key === 'alchemy') {
+        state.pills += yieldCount;
+        state.craftedGoods.elixirs += yieldCount;
+        yieldText = `開爐煉成【培元靈丹】${yieldCount} 顆（可自用增法力或出售換靈石）`;
+      } else if (key === 'talisman' || key === 'divination') {
+        state.craftedGoods.talismans += yieldCount;
+        yieldText = `繪製成【紫霄靈符】${yieldCount} 張（可催動增戰力或出售換靈石）`;
+      } else {
+        state.craftedGoods.artifacts += yieldCount;
+        yieldText = `煉製／採獲【百藝奇珍】${yieldCount} 件（可自用淬體或出售換靈石）`;
+      }
+
+      addLog(`🧘 專心修煉主修【${meta.name}】一季，${yieldText}${levelUpMsg}`, 'text-amber-300 font-semibold');
+      showToast(`專心修煉【${meta.name}】完成！獲得${yieldText}`, 'success');
+      generateEncounter(false);
+      renderAll();
+    }
+
+    function craftArtProduct(kind) {
+      if (!state) return;
+      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      const realm = REALMS[state.realmId];
+      if (kind === 'pill') {
+        const lv = state.arts.alchemy || 0;
+        if (lv <= 0) return showToast('需先將【丹道】研習至 Lv.1 以上方可開爐煉丹！', 'warn');
+        if ((state.herbs.common || 0) <= 0 && (state.herbs.spirit || 0) <= 0) {
+          return showToast('煉丹需消耗至少 1 株凡階或靈階藥草，目前藥草不足！', 'warn');
+        }
+        if (state.herbs.common > 0) state.herbs.common -= 1;
+        else state.herbs.spirit -= 1;
+        const qty = 1 + Math.floor(lv / 2) + (state.primaryArt === 'alchemy' ? 1 : 0);
+        state.pills += qty;
+        state.craftedGoods.elixirs += qty;
+        addLog(`🔥 施展丹道消耗 1 株藥草開爐煉丹，成功煉出【培元靈丹】${qty} 顆！`, 'text-emerald-300 font-semibold');
+      } else if (kind === 'talisman') {
+        const lv = state.arts.talisman || 0;
+        if (lv <= 0) return showToast('需先將【符籙】研習至 Lv.1 以上方可繪製靈符！', 'warn');
+        const cost = 20 * (1 + state.stageIdx);
+        if (state.wealth < cost) return showToast(`繪製靈符需靈墨符紙費 ${cost} ${realm.currency}！`, 'warn');
+        state.wealth -= cost;
+        const qty = 1 + Math.floor(lv / 2) + (state.primaryArt === 'talisman' ? 1 : 0);
+        state.craftedGoods.talismans += qty;
+        addLog(`📜 耗費 ${cost} ${realm.currency}朱砂靈紙，成功繪製【攻伐護身靈符】${qty} 張！`, 'text-sky-300 font-semibold');
+      } else if (kind === 'artifact') {
+        const lv = Math.max(state.arts.forging || 0, state.arts.puppet || 0, state.arts.array || 0, state.arts.mining || 0);
+        if (lv <= 0) return showToast('需先將【器道／傀儡／陣道／尋脈】任一藝研習至 Lv.1 以上！', 'warn');
+        const cost = 25 * (1 + state.stageIdx);
+        if (state.wealth < cost) return showToast(`煉製百藝造物需材料費 ${cost} ${realm.currency}！`, 'warn');
+        state.wealth -= cost;
+        const qty = 1 + Math.floor(lv / 2) + (['forging', 'puppet', 'array', 'mining'].includes(state.primaryArt) ? 1 : 0);
+        state.craftedGoods.artifacts += qty;
+        addLog(`⚒️ 耗費 ${cost} ${realm.currency}靈材淬鍊，製成【陣盤傀儡奇珍】${qty} 件！`, 'text-amber-300 font-semibold');
+      }
+      renderAll();
+    }
+
+    function useCraftedGood(kind) {
+      if (!state) return;
+      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      if (kind === 'talisman') {
+        if ((state.craftedGoods.talismans || 0) <= 0) return showToast('目前沒有庫存靈符可供自用！', 'warn');
+        state.craftedGoods.talismans -= 1;
+        const powGain = 12 + state.stageIdx * 10 + (state.arts.talisman || 0) * 5;
+        state.power += powGain;
+        addLog(`📜 激發一張自製【靈符】護體淬鋒，綜合戰力永久提升 +${powGain}！`, 'text-sky-300 font-semibold');
+      } else if (kind === 'artifact') {
+        if ((state.craftedGoods.artifacts || 0) <= 0) return showToast('目前沒有庫存百藝奇珍可供自用！', 'warn');
+        state.craftedGoods.artifacts -= 1;
+        const manaGain = Math.round(state.maxMana * 0.28);
+        const powGain = 10 + state.stageIdx * 8;
+        gainMana(manaGain);
+        state.power += powGain;
+        addLog(`⚒️ 煉化一件自製【百藝奇珍】，法力暴增 +${manaGain}、戰力提升 +${powGain}！`, 'text-amber-300 font-semibold');
+      }
+      renderAll();
+    }
+
+    function sellCraftedGoods(kind) {
+      if (!state) return;
+      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      const realm = REALMS[state.realmId];
+      const mult = 1 + state.stageIdx * 0.8;
+      if (kind === 'pill') {
+        if (state.pills <= 0) return showToast('目前無庫存丹藥可出售！', 'warn');
+        const qty = state.pills;
+        const gain = Math.round(qty * 55 * mult);
+        state.pills = 0;
+        state.wealth += gain;
+        addLog(`💰 將 ${qty} 顆庫存靈丹售予萬寶樓，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
+      } else if (kind === 'talisman') {
+        const qty = state.craftedGoods.talismans || 0;
+        if (qty <= 0) return showToast('目前無庫存靈符可出售！', 'warn');
+        const gain = Math.round(qty * 48 * mult);
+        state.craftedGoods.talismans = 0;
+        state.wealth += gain;
+        addLog(`💰 將 ${qty} 張自製靈符售予仙市商會，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
+      } else if (kind === 'artifact') {
+        const qty = state.craftedGoods.artifacts || 0;
+        if (qty <= 0) return showToast('目前無庫存百藝奇珍可出售！', 'warn');
+        const gain = Math.round(qty * 62 * mult);
+        state.craftedGoods.artifacts = 0;
+        state.wealth += gain;
+        addLog(`💰 將 ${qty} 件自製陣盤傀儡奇珍拍賣售出，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
+      }
       renderAll();
     }
 
@@ -2002,6 +2180,7 @@
         if (!Array.isArray(state.obtainedEquipNames)) {
           state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
+        if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
         syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
@@ -2039,6 +2218,7 @@
         if (!Array.isArray(state.obtainedEquipNames)) {
           state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
+        if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
         syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
@@ -2268,21 +2448,79 @@
         </div>
       `).join('');
 
-      // 右側固定面板 1：先天八藝
-      document.getElementById('eight-arts-grid').innerHTML = EIGHT_ARTS_META.map(m => {
+      // 右側固定面板 1：先天八藝（含主修選擇、專心修煉、產生符籙藥丹與自用／出售）
+      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      const primaryMeta = EIGHT_ARTS_META.find(m => m.key === state.primaryArt);
+      const primaryLv = state.primaryArt ? (state.arts[state.primaryArt] || 0) : 0;
+
+      const workshopHtml = `
+        <div class="col-span-1 sm:col-span-2 bg-slate-950/90 border border-amber-500/35 rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <span class="text-slate-400">當前主修八藝：</span>
+              <strong class="text-emerald-300">${primaryMeta ? `${primaryMeta.icon} ${primaryMeta.name} (Lv.${primaryLv})` : '尚未選定（請點下方「設主修」）'}</strong>
+            </div>
+            <button onclick="focusTrainPrimaryArt()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-[11px] hover:brightness-110 transition">
+              🧘 專心修煉主修（1季產出）
+            </button>
+          </div>
+          <!-- 八藝煉製與產出庫存（可自用亦可賣掉賺靈石） -->
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-1 border-t border-slate-800/80">
+            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
+              <div class="flex justify-between">
+                <span class="text-emerald-300 font-semibold">💊 靈丹</span>
+                <span class="text-slate-200 font-bold">${state.pills} 顆</span>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="craftArtProduct('pill')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">煉丹</button>
+                <button onclick="buyMarketItem('consume_pill')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
+                <button onclick="sellCraftedGoods('pill')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
+              </div>
+            </div>
+            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
+              <div class="flex justify-between">
+                <span class="text-sky-300 font-semibold">📜 符籙</span>
+                <span class="text-slate-200 font-bold">${state.craftedGoods.talismans || 0} 張</span>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="craftArtProduct('talisman')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">畫符</button>
+                <button onclick="useCraftedGood('talisman')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
+                <button onclick="sellCraftedGoods('talisman')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
+              </div>
+            </div>
+            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
+              <div class="flex justify-between">
+                <span class="text-amber-300 font-semibold">⚒️ 奇珍</span>
+                <span class="text-slate-200 font-bold">${state.craftedGoods.artifacts || 0} 件</span>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="craftArtProduct('artifact')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">煉製</button>
+                <button onclick="useCraftedGood('artifact')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
+                <button onclick="sellCraftedGoods('artifact')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('eight-arts-grid').innerHTML = workshopHtml + EIGHT_ARTS_META.map(m => {
         const lv = state.arts[m.key] || 0;
-        const cost = 80 * (lv + 1);
+        const isPrimary = state.primaryArt === m.key;
+        const cost = Math.round(80 * (lv + 1) * (isPrimary ? 0.8 : 1.0));
         return `
-          <div class="bg-slate-900/85 p-2.5 rounded-xl border ${lv > 0 ? 'border-amber-500/35' : 'border-slate-800'} flex flex-col justify-between gap-1.5">
+          <div class="bg-slate-900/85 p-2.5 rounded-xl border ${isPrimary ? 'border-emerald-400 bg-emerald-950/20' : lv > 0 ? 'border-amber-500/35' : 'border-slate-800'} flex flex-col justify-between gap-1.5">
             <div>
               <div class="flex items-center justify-between">
                 <span class="font-bold text-slate-200">${m.icon} ${m.name}</span>
-                <span class="px-1.5 py-0.2 rounded text-[10px] ${lv > 0 ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-slate-500'}">Lv.${lv}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="setPrimaryEightArt('${m.key}')" class="px-1.5 py-0.2 rounded text-[10px] ${isPrimary ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-emerald-300'}">${isPrimary ? '★主修' : '設主修'}</button>
+                  <span class="px-1.5 py-0.2 rounded text-[10px] ${lv > 0 ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-slate-500'}">Lv.${lv}</span>
+                </div>
               </div>
               <p class="text-[10px] text-slate-400 mt-1 leading-snug">${m.desc}</p>
             </div>
             <button onclick="trainEightArt('${m.key}')" class="w-full py-1 rounded-lg bg-slate-800 hover:bg-amber-500/25 text-amber-200 border border-slate-700 hover:border-amber-500/40 text-[11px] transition">
-              研習升級 (${cost} ${realm.currency})
+              研習升級 (${cost} ${realm.currency}${isPrimary ? '・主修8折' : ''})
             </button>
           </div>
         `;
