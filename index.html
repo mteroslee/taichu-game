@@ -59,7 +59,7 @@
         <span class="text-2xl">☯️</span>
         <div>
           <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-400 gold-glow tracking-wider">太初長生錄：因果編年史</h1>
-          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・八藝主修煉製自用變現</p>
+          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・八藝主修煉製自用隨階升價變現</p>
         </div>
       </div>
 
@@ -257,7 +257,7 @@
       </div>
     </section>
 
-    <!-- 右側固定常駐欄位：先天八藝（含主修、專心修煉、產生符籙藥丹自用／變現）、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
+    <!-- 右側固定常駐欄位：先天八藝（主修、專心修煉、八大產出隨修為階層升價）、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
     <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto pr-1">
       <!-- 快捷錨點列 -->
       <div class="flex flex-wrap gap-1.5 bg-slate-900/90 p-2 rounded-xl border border-slate-800 text-[11px]">
@@ -266,11 +266,11 @@
         <a href="#right-market-panel" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">🏺 坊市耗材・藥草・洞府</a>
       </div>
 
-      <!-- 固定面板 1：先天八藝（主修選擇、專心修煉、產生符籙藥丹奇珍自用或賣掉收益） -->
+      <!-- 固定面板 1：先天八藝（主修選擇、專心修煉、八大產物靈丹／奇珍／符籙／靈獸／問卦／機關／陣法／尋脈及隨階層升價） -->
       <div id="right-arts-panel" class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（主修煉製・自用變現）</h3>
-          <span class="text-[11px] text-slate-400">可設主修專心修煉・產出可自用或售賣</span>
+          <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（八大產出・隨階層升價）</h3>
+          <span class="text-[11px] text-slate-400">境界越高・賣價越豐</span>
         </div>
         <div id="eight-arts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
@@ -727,14 +727,26 @@
     ];
 
     const EIGHT_ARTS_META = [
-      { key: 'alchemy', name: '丹道', icon: '🔥', desc: '開爐煉丹、提升丹藥藥效與突破輔助' },
-      { key: 'forging', name: '器道', icon: '⚒️', desc: '淬鍊本命法寶與神兵，大幅增強攻防' },
-      { key: 'array', name: '陣道', icon: '🔯', desc: '洞府聚靈陣加成、破除古修遺府禁制' },
-      { key: 'puppet', name: '傀儡', icon: '🤖', desc: '煉製護法傀儡助戰、降低歷練負傷率' },
-      { key: 'divination', name: '占卜', icon: '☯️', desc: '趨吉避凶、推演高階奇遇與殘破位面' },
-      { key: 'mining', name: '尋脈採礦', icon: '⛏️', desc: '探勘靈脈仙礦、採集高階藥草與靈材' },
-      { key: 'talisman', name: '符籙', icon: '📜', desc: '繪製攻伐與遁逃靈符、坊市穩定創收' },
-      { key: 'spiritBeast', name: '靈獸靈禽', icon: '🦅', desc: '馴服靈獸坐騎、探索秘境尋寶機率提升' }
+      { key: 'alchemy', name: '丹道', icon: '🔥', desc: '產出【靈丹】・開爐煉丹、提升藥效與突破輔助' },
+      { key: 'forging', name: '器道', icon: '⚒️', desc: '產出【奇珍】・淬鍊神兵寶器，大幅增強攻防' },
+      { key: 'talisman', name: '符籙', icon: '📜', desc: '產出【符籙】・繪製攻伐與護身靈符、坊市創收' },
+      { key: 'spiritBeast', name: '靈獸靈禽', icon: '🦅', desc: '產出【靈獸】・馴服靈獸靈禽、延壽助戰尋寶' },
+      { key: 'divination', name: '占卜', icon: '☯️', desc: '產出【問卦】・推演天機卦象、增悟性穩道心' },
+      { key: 'puppet', name: '傀儡', icon: '🤖', desc: '產出【機關】・打造護法機關傀儡、威能驚人' },
+      { key: 'array', name: '陣道', icon: '🔯', desc: '產出【陣法】・刻畫隨身聚靈陣盤、洞府聚靈加成' },
+      { key: 'mining', name: '尋脈採礦', icon: '⛏️', desc: '產出【尋脈】・勘探靈脈仙晶、採集高階靈材' }
+    ];
+
+    // 先天八藝八大專屬產物（靈丹、奇珍、符籙、靈獸、問卦、機關、陣法、尋脈），每提升一個階層賣價相對大幅變高
+    const ART_PRODUCT_META = [
+      { key: 'pill', artKey: 'alchemy', name: '靈丹', icon: '💊', actionLabel: '煉丹', basePrice: 55, selfDesc: '法力暴增' },
+      { key: 'treasure', artKey: 'forging', name: '奇珍', icon: '⚔️', actionLabel: '煉器', basePrice: 65, selfDesc: '戰力+法力' },
+      { key: 'talisman', artKey: 'talisman', name: '符籙', icon: '📜', actionLabel: '畫符', basePrice: 50, selfDesc: '戰力提升' },
+      { key: 'beast', artKey: 'spiritBeast', name: '靈獸', icon: '🐉', actionLabel: '馴獸', basePrice: 70, selfDesc: '戰力+壽元' },
+      { key: 'divination', artKey: 'divination', name: '問卦', icon: '🔮', actionLabel: '起卦', basePrice: 52, selfDesc: '悟性+道心' },
+      { key: 'mechanism', artKey: 'puppet', name: '機關', icon: '⚙️', actionLabel: '造物', basePrice: 62, selfDesc: '護法戰力' },
+      { key: 'array', artKey: 'array', name: '陣法', icon: '🧭', actionLabel: '刻陣', basePrice: 60, selfDesc: '聚靈法力' },
+      { key: 'vein', artKey: 'mining', name: '尋脈', icon: '💎', actionLabel: '探脈', basePrice: 58, selfDesc: '靈晶淬體' }
     ];
 
     // 遭遇到手之無重複道法神通庫（涵蓋五類）
@@ -1132,10 +1144,15 @@
         caveLv: 0,
         shopLv: 0,
         pills: 2,
-        craftedGoods: {
-          talismans: 0,
-          artifacts: 0,
-          elixirs: 0
+        artProducts: {
+          pill: 2,
+          treasure: 0,
+          talisman: 0,
+          beast: 0,
+          divination: 0,
+          mechanism: 0,
+          array: 0,
+          vein: 0
         },
         herbs: { common: 2, spirit: 0, earth: 0, heaven: 0 },
         companion: null,
@@ -1315,7 +1332,7 @@
       state.power += 40 * nextIdx;
       state.comprehension += 2;
       addLog(`⚡ 雷劫洗禮成功！你正式踏入【${nextStage.name} 第 1 層】，壽元上限暴漲至 ${state.maxLifespan} 歲！`, 'text-amber-300 font-bold');
-      showToast(`恭喜成功突破至【${nextStage.name}】！`, 'success');
+      showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物市價同步大幅升值！`, 'success');
       generateEncounter(false);
       renderAll();
     }
@@ -1732,6 +1749,7 @@
             state.comprehension += 2;
             state.daoHeart = Math.min(100, state.daoHeart + 8);
             state.pills += 1;
+            ensureArtProducts();
             const bonusMana = Math.round(state.maxMana * 0.18);
             gainMana(bonusMana);
             addLog(`赴紅塵仙坊與諸修論道一季，悟性 +2、法力 +${bonusMana}，並獲同道贈予靈丹 1 顆！`, 'text-sky-300 font-semibold');
@@ -1791,7 +1809,7 @@
       renderAll();
     }
 
-    // ==================== 本命法寶強化、八藝主修煉製、坊市、藥草與道侶弟子 ====================
+    // ==================== 本命法寶強化、先天八藝八大產出（隨階層升價）、坊市與道侶弟子 ====================
     function refineNatalArtifact(slot) {
       if (!state || !state.equipment[slot]) return;
       const item = state.equipment[slot];
@@ -1809,6 +1827,20 @@
       syncArchiveRecords();
       addLog(`🔨 消耗 ${cost} ${realm.currency}祭煉本命法寶【${item.name}】至 +${item.refineLv} 重，法寶威能暴增 +${addPow}！`, 'text-amber-300 font-semibold');
       renderAll();
+    }
+
+    function ensureArtProducts() {
+      if (!state) return;
+      if (!state.artProducts) {
+        state.artProducts = { pill: state.pills || 0, treasure: 0, talisman: 0, beast: 0, divination: 0, mechanism: 0, array: 0, vein: 0 };
+      }
+      state.artProducts.pill = state.pills;
+    }
+
+    function getArtProductUnitPrice(prodMeta) {
+      // 每提升一個修為大階層，賣出的價格相對大幅變高（階級倍增）
+      const stageMult = Math.pow(1.85, state.stageIdx || 0);
+      return Math.round(prodMeta.basePrice * stageMult);
     }
 
     function trainEightArt(key) {
@@ -1833,7 +1865,7 @@
       if (!state) return;
       state.primaryArt = key;
       const meta = EIGHT_ARTS_META.find(m => m.key === key);
-      addLog(`⭐ 將【${meta?.name || key}】確立為當前主修八藝，專心修煉與煉製產出大幅提升！`, 'text-emerald-300 font-semibold');
+      addLog(`⭐ 將【${meta?.name || key}】確立為當前主修八藝，專心修煉與產出大幅提升！`, 'text-emerald-300 font-semibold');
       showToast(`已將【${meta?.name}】設為主修八藝！`, 'success');
       renderAll();
     }
@@ -1863,114 +1895,105 @@
         levelUpMsg = `（熟練進度 ${state.artExp}/${needExp}）。`;
       }
 
-      // 依主修八藝類型產出對應符籙、藥丹或百藝造物（可自用亦可出售）
-      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      ensureArtProducts();
+      const prodMeta = ART_PRODUCT_META.find(p => p.artKey === key) || ART_PRODUCT_META[0];
       const yieldCount = 1 + Math.floor(state.arts[key] / 2);
-      let yieldText = '';
-      if (key === 'alchemy') {
+      if (prodMeta.key === 'pill') {
         state.pills += yieldCount;
-        state.craftedGoods.elixirs += yieldCount;
-        yieldText = `開爐煉成【培元靈丹】${yieldCount} 顆（可自用增法力或出售換靈石）`;
-      } else if (key === 'talisman' || key === 'divination') {
-        state.craftedGoods.talismans += yieldCount;
-        yieldText = `繪製成【紫霄靈符】${yieldCount} 張（可催動增戰力或出售換靈石）`;
+        state.artProducts.pill = state.pills;
       } else {
-        state.craftedGoods.artifacts += yieldCount;
-        yieldText = `煉製／採獲【百藝奇珍】${yieldCount} 件（可自用淬體或出售換靈石）`;
+        state.artProducts[prodMeta.key] = (state.artProducts[prodMeta.key] || 0) + yieldCount;
       }
 
+      const yieldText = `產出【${prodMeta.icon} ${prodMeta.name}】${yieldCount} 份（可自用或按當前【${STAGES[state.stageIdx].name}】高價賣出）`;
       addLog(`🧘 專心修煉主修【${meta.name}】一季，${yieldText}${levelUpMsg}`, 'text-amber-300 font-semibold');
-      showToast(`專心修煉【${meta.name}】完成！獲得${yieldText}`, 'success');
+      showToast(`專心修煉【${meta.name}】完成！${yieldText}`, 'success');
       generateEncounter(false);
       renderAll();
     }
 
-    function craftArtProduct(kind) {
+    function craftArtProduct(prodKey) {
       if (!state) return;
-      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      ensureArtProducts();
+      const prodMeta = ART_PRODUCT_META.find(p => p.key === prodKey);
+      const artMeta = EIGHT_ARTS_META.find(m => m.key === prodMeta.artKey);
       const realm = REALMS[state.realmId];
-      if (kind === 'pill') {
-        const lv = state.arts.alchemy || 0;
-        if (lv <= 0) return showToast('需先將【丹道】研習至 Lv.1 以上方可開爐煉丹！', 'warn');
+      const lv = state.arts[prodMeta.artKey] || 0;
+      if (lv <= 0) {
+        return showToast(`需先將【${artMeta.name}】研習至 Lv.1 以上方可產出【${prodMeta.name}】！`, 'warn');
+      }
+
+      const qty = 1 + Math.floor(lv / 2) + (state.primaryArt === prodMeta.artKey ? 1 : 0);
+      if (prodKey === 'pill') {
         if ((state.herbs.common || 0) <= 0 && (state.herbs.spirit || 0) <= 0) {
           return showToast('煉丹需消耗至少 1 株凡階或靈階藥草，目前藥草不足！', 'warn');
         }
         if (state.herbs.common > 0) state.herbs.common -= 1;
         else state.herbs.spirit -= 1;
-        const qty = 1 + Math.floor(lv / 2) + (state.primaryArt === 'alchemy' ? 1 : 0);
         state.pills += qty;
-        state.craftedGoods.elixirs += qty;
-        addLog(`🔥 施展丹道消耗 1 株藥草開爐煉丹，成功煉出【培元靈丹】${qty} 顆！`, 'text-emerald-300 font-semibold');
-      } else if (kind === 'talisman') {
-        const lv = state.arts.talisman || 0;
-        if (lv <= 0) return showToast('需先將【符籙】研習至 Lv.1 以上方可繪製靈符！', 'warn');
+        state.artProducts.pill = state.pills;
+        addLog(`💊 施展【丹道】消耗 1 株藥草，成功煉成【靈丹】${qty} 份！`, 'text-emerald-300 font-semibold');
+      } else {
         const cost = 20 * (1 + state.stageIdx);
-        if (state.wealth < cost) return showToast(`繪製靈符需靈墨符紙費 ${cost} ${realm.currency}！`, 'warn');
+        if (state.wealth < cost) return showToast(`產出【${prodMeta.name}】需靈材消耗 ${cost} ${realm.currency}！`, 'warn');
         state.wealth -= cost;
-        const qty = 1 + Math.floor(lv / 2) + (state.primaryArt === 'talisman' ? 1 : 0);
-        state.craftedGoods.talismans += qty;
-        addLog(`📜 耗費 ${cost} ${realm.currency}朱砂靈紙，成功繪製【攻伐護身靈符】${qty} 張！`, 'text-sky-300 font-semibold');
-      } else if (kind === 'artifact') {
-        const lv = Math.max(state.arts.forging || 0, state.arts.puppet || 0, state.arts.array || 0, state.arts.mining || 0);
-        if (lv <= 0) return showToast('需先將【器道／傀儡／陣道／尋脈】任一藝研習至 Lv.1 以上！', 'warn');
-        const cost = 25 * (1 + state.stageIdx);
-        if (state.wealth < cost) return showToast(`煉製百藝造物需材料費 ${cost} ${realm.currency}！`, 'warn');
-        state.wealth -= cost;
-        const qty = 1 + Math.floor(lv / 2) + (['forging', 'puppet', 'array', 'mining'].includes(state.primaryArt) ? 1 : 0);
-        state.craftedGoods.artifacts += qty;
-        addLog(`⚒️ 耗費 ${cost} ${realm.currency}靈材淬鍊，製成【陣盤傀儡奇珍】${qty} 件！`, 'text-amber-300 font-semibold');
+        state.artProducts[prodKey] = (state.artProducts[prodKey] || 0) + qty;
+        addLog(`${prodMeta.icon} 施展【${artMeta.name}】耗費 ${cost} ${realm.currency}，成功產出【${prodMeta.name}】${qty} 份！`, 'text-sky-300 font-semibold');
       }
       renderAll();
     }
 
-    function useCraftedGood(kind) {
+    function useCraftedGood(prodKey) {
       if (!state) return;
-      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
-      if (kind === 'talisman') {
-        if ((state.craftedGoods.talismans || 0) <= 0) return showToast('目前沒有庫存靈符可供自用！', 'warn');
-        state.craftedGoods.talismans -= 1;
-        const powGain = 12 + state.stageIdx * 10 + (state.arts.talisman || 0) * 5;
+      ensureArtProducts();
+      if (prodKey === 'pill') return buyMarketItem('consume_pill');
+      const count = state.artProducts[prodKey] || 0;
+      const prodMeta = ART_PRODUCT_META.find(p => p.key === prodKey);
+      if (count <= 0) return showToast(`目前沒有庫存【${prodMeta.name}】可供自用！`, 'warn');
+      state.artProducts[prodKey] -= 1;
+
+      const lv = state.arts[prodMeta.artKey] || 1;
+      if (prodKey === 'treasure' || prodKey === 'mechanism') {
+        const powGain = 14 + state.stageIdx * 12 + lv * 5;
         state.power += powGain;
-        addLog(`📜 激發一張自製【靈符】護體淬鋒，綜合戰力永久提升 +${powGain}！`, 'text-sky-300 font-semibold');
-      } else if (kind === 'artifact') {
-        if ((state.craftedGoods.artifacts || 0) <= 0) return showToast('目前沒有庫存百藝奇珍可供自用！', 'warn');
-        state.craftedGoods.artifacts -= 1;
-        const manaGain = Math.round(state.maxMana * 0.28);
-        const powGain = 10 + state.stageIdx * 8;
+        addLog(`${prodMeta.icon} 煉化自製【${prodMeta.name}】護道，綜合戰力永久提升 +${powGain}！`, 'text-amber-300 font-semibold');
+      } else if (prodKey === 'talisman') {
+        const powGain = 10 + state.stageIdx * 10 + lv * 4;
+        const manaGain = Math.round(state.maxMana * 0.15);
+        state.power += powGain;
         gainMana(manaGain);
+        addLog(`📜 激發自製【符籙】，戰力 +${powGain}、法力精進 +${manaGain}！`, 'text-sky-300 font-semibold');
+      } else if (prodKey === 'beast') {
+        const powGain = 12 + state.stageIdx * 11 + lv * 5;
         state.power += powGain;
-        addLog(`⚒️ 煉化一件自製【百藝奇珍】，法力暴增 +${manaGain}、戰力提升 +${powGain}！`, 'text-amber-300 font-semibold');
+        state.maxLifespan += 10;
+        addLog(`🐉 契約馴養【靈獸】助陣，戰力 +${powGain}、壽元上限 +10 載！`, 'text-emerald-300 font-semibold');
+      } else if (prodKey === 'divination') {
+        state.comprehension += 2;
+        state.daoHeart = Math.min(100, state.daoHeart + 10);
+        addLog(`🔮 參悟【問卦】天機卦象，悟性 +2、道心回復至 ${state.daoHeart}！`, 'text-purple-300 font-semibold');
+      } else if (prodKey === 'array' || prodKey === 'vein') {
+        const manaGain = Math.round(state.maxMana * (0.26 + lv * 0.03));
+        gainMana(manaGain);
+        addLog(`${prodMeta.icon} 布設／煉化【${prodMeta.name}】匯聚天地靈氣，法力暴增 +${manaGain}！`, 'text-teal-300 font-semibold');
       }
       renderAll();
     }
 
-    function sellCraftedGoods(kind) {
+    function sellCraftedGoods(prodKey) {
       if (!state) return;
-      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      ensureArtProducts();
       const realm = REALMS[state.realmId];
-      const mult = 1 + state.stageIdx * 0.8;
-      if (kind === 'pill') {
-        if (state.pills <= 0) return showToast('目前無庫存丹藥可出售！', 'warn');
-        const qty = state.pills;
-        const gain = Math.round(qty * 55 * mult);
-        state.pills = 0;
-        state.wealth += gain;
-        addLog(`💰 將 ${qty} 顆庫存靈丹售予萬寶樓，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
-      } else if (kind === 'talisman') {
-        const qty = state.craftedGoods.talismans || 0;
-        if (qty <= 0) return showToast('目前無庫存靈符可出售！', 'warn');
-        const gain = Math.round(qty * 48 * mult);
-        state.craftedGoods.talismans = 0;
-        state.wealth += gain;
-        addLog(`💰 將 ${qty} 張自製靈符售予仙市商會，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
-      } else if (kind === 'artifact') {
-        const qty = state.craftedGoods.artifacts || 0;
-        if (qty <= 0) return showToast('目前無庫存百藝奇珍可出售！', 'warn');
-        const gain = Math.round(qty * 62 * mult);
-        state.craftedGoods.artifacts = 0;
-        state.wealth += gain;
-        addLog(`💰 將 ${qty} 件自製陣盤傀儡奇珍拍賣售出，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
-      }
+      const prodMeta = ART_PRODUCT_META.find(p => p.key === prodKey);
+      const qty = prodKey === 'pill' ? state.pills : (state.artProducts[prodKey] || 0);
+      if (qty <= 0) return showToast(`目前無庫存【${prodMeta.name}】可出售！`, 'warn');
+
+      const unitPrice = getArtProductUnitPrice(prodMeta);
+      const gain = qty * unitPrice;
+      if (prodKey === 'pill') state.pills = 0;
+      state.artProducts[prodKey] = 0;
+      state.wealth += gain;
+      addLog(`💰 以【${STAGES[state.stageIdx].name}】高階市價（單價 ${unitPrice}）售出 ${qty} 份【${prodMeta.icon} ${prodMeta.name}】，賺取 ${gain} ${realm.currency}！`, 'text-emerald-300 font-semibold');
       renderAll();
     }
 
@@ -2002,10 +2025,12 @@
         if (state.wealth < cost) return showToast(`${realm.currency}不足（需 ${cost}）！`, 'warn');
         state.wealth -= cost;
         state.pills += 1;
+        ensureArtProducts();
         addLog(`購得【培元凝氣丹】1 顆（庫存 ${state.pills} 顆）。`, 'text-emerald-300');
       } else if (type === 'consume_pill') {
         if (state.pills <= 0) return showToast('目前無庫存丹藥可服食！', 'warn');
         state.pills -= 1;
+        ensureArtProducts();
         const alchMult = 1 + (state.arts.alchemy || 0) * 0.25 + (state.innateTreasure?.id === 'cauldron' ? 0.3 : 0);
         const gain = Math.round(state.maxMana * 0.35 * alchMult);
         gainMana(gain);
@@ -2099,6 +2124,7 @@
         if (state.pills <= 0) return showToast('目前無庫存丹藥可分配！', 'warn');
         const used = state.pills;
         state.pills = 0;
+        ensureArtProducts();
         if (state.companion && ratio > 0) {
           state.companion.level += Math.max(1, Math.round(used * ratio * royalMult));
           state.companion.intimacy = Math.min(100, state.companion.intimacy + 10);
@@ -2180,7 +2206,7 @@
         if (!Array.isArray(state.obtainedEquipNames)) {
           state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
-        if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+        ensureArtProducts();
         syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
@@ -2218,7 +2244,7 @@
         if (!Array.isArray(state.obtainedEquipNames)) {
           state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
-        if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+        ensureArtProducts();
         syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
@@ -2448,8 +2474,8 @@
         </div>
       `).join('');
 
-      // 右側固定面板 1：先天八藝（含主修選擇、專心修煉、產生符籙藥丹與自用／出售）
-      if (!state.craftedGoods) state.craftedGoods = { talismans: 0, artifacts: 0, elixirs: 0 };
+      // 右側固定面板 1：先天八藝（含主修選擇、專心修煉、八大專屬產出靈丹／奇珍／符籙／靈獸／問卦／機關／陣法／尋脈及隨階層升價）
+      ensureArtProducts();
       const primaryMeta = EIGHT_ARTS_META.find(m => m.key === state.primaryArt);
       const primaryLv = state.primaryArt ? (state.arts[state.primaryArt] || 0) : 0;
 
@@ -2464,41 +2490,29 @@
               🧘 專心修煉主修（1季產出）
             </button>
           </div>
-          <!-- 八藝煉製與產出庫存（可自用亦可賣掉賺靈石） -->
-          <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-1 border-t border-slate-800/80">
-            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
-              <div class="flex justify-between">
-                <span class="text-emerald-300 font-semibold">💊 靈丹</span>
-                <span class="text-slate-200 font-bold">${state.pills} 顆</span>
-              </div>
-              <div class="flex gap-1">
-                <button onclick="craftArtProduct('pill')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">煉丹</button>
-                <button onclick="buyMarketItem('consume_pill')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
-                <button onclick="sellCraftedGoods('pill')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
-              </div>
-            </div>
-            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
-              <div class="flex justify-between">
-                <span class="text-sky-300 font-semibold">📜 符籙</span>
-                <span class="text-slate-200 font-bold">${state.craftedGoods.talismans || 0} 張</span>
-              </div>
-              <div class="flex gap-1">
-                <button onclick="craftArtProduct('talisman')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">畫符</button>
-                <button onclick="useCraftedGood('talisman')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
-                <button onclick="sellCraftedGoods('talisman')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
-              </div>
-            </div>
-            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 space-y-1">
-              <div class="flex justify-between">
-                <span class="text-amber-300 font-semibold">⚒️ 奇珍</span>
-                <span class="text-slate-200 font-bold">${state.craftedGoods.artifacts || 0} 件</span>
-              </div>
-              <div class="flex gap-1">
-                <button onclick="craftArtProduct('artifact')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">煉製</button>
-                <button onclick="useCraftedGood('artifact')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
-                <button onclick="sellCraftedGoods('artifact')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣掉</button>
-              </div>
-            </div>
+          <div class="text-[11px] text-amber-200/90 flex flex-wrap items-center justify-between gap-1 border-t border-slate-800/80 pt-1.5">
+            <span>八藝產出（靈丹・奇珍・符籙・靈獸・問卦・機關・陣法・尋脈）</span>
+            <span class="text-emerald-300 font-semibold">【${stage.name}】市價倍率 ×${Math.pow(1.85, state.stageIdx).toFixed(2)}</span>
+          </div>
+          <!-- 八藝八大專屬產出庫存（每提升一個修為大階層，賣的錢相對大幅變高） -->
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            ${ART_PRODUCT_META.map(p => {
+              const qty = p.key === 'pill' ? state.pills : (state.artProducts[p.key] || 0);
+              const unitPrice = getArtProductUnitPrice(p);
+              return `
+                <div class="bg-slate-900/95 p-2 rounded-lg border border-slate-800 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-amber-200 font-bold">${p.icon} ${p.name} <span class="text-slate-400 font-normal">(${qty})</span></span>
+                    <span class="text-[10px] text-emerald-300">單價 ${unitPrice}</span>
+                  </div>
+                  <div class="flex gap-1">
+                    <button onclick="craftArtProduct('${p.key}')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">${p.actionLabel}</button>
+                    <button onclick="useCraftedGood('${p.key}')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
+                    <button onclick="sellCraftedGoods('${p.key}')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣(${qty * unitPrice})</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
