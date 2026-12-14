@@ -504,15 +504,21 @@
     ];
 
     const STAGES = [
-      { name: '練氣期', baseMana: 100, lifespan: 120 },
-      { name: '築基期', baseMana: 350, lifespan: 260 },
-      { name: '金丹期', baseMana: 1100, lifespan: 600 },
-      { name: '元嬰期', baseMana: 3500, lifespan: 1500 },
-      { name: '化神期', baseMana: 10000, lifespan: 3500 },
-      { name: '煉虛期', baseMana: 30000, lifespan: 8000 },
-      { name: '合體期', baseMana: 90000, lifespan: 18000 },
-      { name: '大乘期', baseMana: 260000, lifespan: 40000 },
-      { name: '真仙境', baseMana: 800000, lifespan: 120000 }
+      { name: '練氣', baseMana: 100, lifespan: 120 },
+      { name: '築基', baseMana: 3500, lifespan: 260 },
+      { name: '金丹', baseMana: 28000, lifespan: 600 },
+      { name: '元嬰', baseMana: 145000, lifespan: 1500 },
+      { name: '化神', baseMana: 720000, lifespan: 3500 },
+      { name: '鍊虛', baseMana: 3600000, lifespan: 8000 },
+      { name: '合體', baseMana: 18000000, lifespan: 18000 },
+      { name: '大乘', baseMana: 92000000, lifespan: 40000 },
+      { name: '人仙', baseMana: 480000000, lifespan: 100000 },
+      { name: '地仙', baseMana: 2600000000, lifespan: 250000 },
+      { name: '真仙', baseMana: 14000000000, lifespan: 600000 },
+      { name: '金仙', baseMana: 75000000000, lifespan: 1500000 },
+      { name: '太乙玉仙', baseMana: 400000000000, lifespan: 4000000 },
+      { name: '大羅', baseMana: 2200000000000, lifespan: 12000000 },
+      { name: '合道', baseMana: 12000000000000, lifespan: 50000000 }
     ];
 
     const SEASONS = [
@@ -1318,11 +1324,20 @@
     function confirmMajorBreakthrough() {
       if (!state || !state.pendingBreakthrough) return;
       if (state.stageIdx >= STAGES.length - 1) {
-        showToast('你已登臨真仙絕巔，可感應飛昇天門！', 'success');
+        state.pendingBreakthrough = false;
+        state.mana = 0;
+        addLog(`☯️ 你已登臨【合道】圓滿之境，身合大道、萬劫不磨！可隨時選擇「轉世下一輪遊戲」開啟新輪迴。`, 'text-amber-300 font-bold');
+        showToast('已圓滿合道！可隨時重開仙途轉世下一輪！', 'success');
+        renderAll();
         return;
       }
+
       const nextIdx = state.stageIdx + 1;
       const nextStage = STAGES[nextIdx];
+      const hasBodyArt = !!state.skills?.body;
+      const bodyPower = state.skills?.body?.power || 0;
+      const canXuanXian = (nextIdx >= 8) && (hasBodyArt || bodyPower >= 60 || state.physique.powerBonus >= 35);
+
       state.stageIdx = nextIdx;
       state.subLayer = 1;
       state.mana = 0;
@@ -1331,8 +1346,16 @@
       state.maxLifespan = Math.max(state.maxLifespan, Math.round(nextStage.lifespan * (state.physique.id === 2 || state.physique.id === 47 ? 1.25 : 1.0)));
       state.power += 40 * nextIdx;
       state.comprehension += 2;
-      addLog(`⚡ 雷劫洗禮成功！你正式踏入【${nextStage.name} 第 1 層】，壽元上限暴漲至 ${state.maxLifespan} 歲！`, 'text-amber-300 font-bold');
-      showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物市價同步大幅升值！`, 'success');
+
+      if (canXuanXian && nextIdx >= 8 && nextIdx <= 13) {
+        state.xuanXianPath = true;
+        state.power += Math.round(nextStage.baseMana * 0.0000001) + 120;
+        addLog(`⚡ 破境【${nextStage.name}】！你以純體修底蘊走上「玄仙」直指大羅之路，肉身氣血直逼大羅之境！`, 'text-purple-300 font-bold');
+        showToast(`踏入【${nextStage.name}】・玄仙純體修直指大羅！`, 'success');
+      } else {
+        addLog(`⚡ 破境成功！你正式踏入【${nextStage.name} 第 1 層】，壽元上限提升至 ${state.maxLifespan} 歲！`, 'text-amber-300 font-bold');
+        showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物市價同步大幅升值！`, 'success');
+      }
       generateEncounter(false);
       renderAll();
     }
@@ -2355,7 +2378,8 @@
       }
 
       // 境界與法力
-      document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層`;
+      const xuanTag = state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13 ? '・玄仙體修直指大羅' : '';
+      document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層${xuanTag}`;
       const manaPct = Math.min(100, Math.round((state.mana / state.maxMana) * 100));
       document.getElementById('mana-bar').style.width = `${manaPct}%`;
       document.getElementById('char-mana').textContent = state.mana;
