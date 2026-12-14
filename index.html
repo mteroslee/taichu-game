@@ -390,25 +390,25 @@
 
       <div class="bg-slate-900/75 border border-amber-500/35 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300">✨ 1. 先天至寶特權（20寶庫隨機顯化 6 樣・無品階・不佔裝備欄・%加成）</span>
-          <button type="button" onclick="rerollTreasuresOnly()" class="text-[11px] text-amber-300 hover:underline">🎲 重抽六至寶</button>
+          <span class="text-xs font-bold text-amber-300">✨ 1. 先天至寶特權（無品階至寶隨機跳出 6 樣・不佔裝備欄・%加成）</span>
+          <button type="button" onclick="rerollTreasuresOnly()" class="text-xs text-sky-400 hover:underline">🎲 重抽六寶</button>
         </div>
         <div id="treasure-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="bg-slate-900/75 border border-purple-500/35 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-purple-300">🧬 2. 先天體質（凡胎＋隨機顯化 5 道體）</span>
-            <button type="button" onclick="rerollPhysiquesOnly()" class="text-[11px] text-purple-300 hover:underline">🎲 重抽五道體</button>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-purple-300">🧬 2. 先天體質（凡胎道體＋隨機跳出 5 種道體共 6 項）</span>
+            <button type="button" onclick="rerollPhysiquesOnly()" class="text-xs text-sky-400 hover:underline">🎲 重抽體質</button>
           </div>
           <div id="physique-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
         <div class="bg-slate-900/75 border border-emerald-500/35 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-300">🌿 3. 先天靈根（本局隨機顯化 6 種）</span>
-            <button type="button" onclick="rerollRootsOnly()" class="text-[11px] text-emerald-300 hover:underline">🎲 重抽六靈根</button>
+            <span class="text-xs font-bold text-emerald-300">🌿 3. 先天靈根（隨機跳出 6 種靈根）</span>
+            <button type="button" onclick="rerollRootsOnly()" class="text-xs text-sky-400 hover:underline">🎲 重抽靈根</button>
           </div>
           <div id="root-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
@@ -416,7 +416,7 @@
 
       <div class="bg-slate-900/75 border border-amber-500/30 rounded-xl p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性與【主修八藝】設定（每級消耗 1 氣運・主修可額外獲得專精加成）</span>
+          <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性與【主修八藝】設定（全部 8 藝・每級消耗 1 氣運）</span>
           <div class="flex items-center gap-2">
             <span class="text-[11px] text-emerald-300">當前主修：<strong id="init-primary-art-label">無（可點選設為主修）</strong></span>
             <button type="button" onclick="resetInitArts()" class="text-[11px] text-slate-400 hover:text-amber-200">歸零重置</button>
@@ -427,10 +427,12 @@
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-amber-300">5. 擇一出身背景（每局隨機六樣・草根開局可能無初始功法或護身）</span>
-          <button type="button" onclick="rollSixBackgrounds()" class="text-xs text-sky-400 hover:underline">🎲 重洗全部開局機緣</button>
+          <span class="text-xs font-semibold text-amber-300">5. 擇一出身背景（隨機跳出 6 種背景・草根開局可能無初始功法或護身）</span>
+          <button type="button" onclick="rollSixBackgrounds()" class="text-xs text-sky-400 hover:underline">🎲 全部重抽六項</button>
         </div>
         <div id="bg-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+        <div id="bg-choices-grid" class="max-h-60 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-slate-800">
@@ -843,10 +845,20 @@
       rollSixBackgrounds();
     }
 
+    function pickRandomItems(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
     function rerollRootsOnly() {
-      const shuffled = [...ALL_SPIRIT_ROOTS].sort(() => Math.random() - 0.5);
-      initCandidateRoots = shuffled.slice(0, 6);
-      initSelectedRootId = initCandidateRoots[0].id;
+      initCandidateRoots = pickRandomItems(ALL_SPIRIT_ROOTS, 6);
+      if (!initSelectedRootId || !initCandidateRoots.some(r => r.id === initSelectedRootId)) {
+        initSelectedRootId = initCandidateRoots[0].id;
+      }
       renderRootChoices();
       recalcLuckPoints();
     }
@@ -876,10 +888,12 @@
     }
 
     function rerollPhysiquesOnly() {
-      const mortal = ALL_51_PHYSIQUES[0];
-      const specials = ALL_51_PHYSIQUES.slice(1).sort(() => Math.random() - 0.5).slice(0, 5);
-      initCandidatePhysiques = [mortal, ...specials];
-      initSelectedPhysiqueId = mortal.id;
+      const commonBody = ALL_51_PHYSIQUES[0];
+      const specials = pickRandomItems(ALL_51_PHYSIQUES.slice(1), 5);
+      initCandidatePhysiques = [commonBody, ...specials];
+      if (!initSelectedPhysiqueId || !initCandidatePhysiques.some(p => Number(p.id) === Number(initSelectedPhysiqueId))) {
+        initSelectedPhysiqueId = initCandidatePhysiques[0].id;
+      }
       renderPhysiqueChoices();
       recalcLuckPoints();
     }
@@ -909,9 +923,10 @@
     }
 
     function rerollTreasuresOnly() {
-      const shuffled = [...ALL_INNATE_TREASURES].sort(() => Math.random() - 0.5);
-      initCandidateTreasures = shuffled.slice(0, 6);
-      initSelectedTreasureId = 'none';
+      initCandidateTreasures = pickRandomItems(ALL_INNATE_TREASURES, 6);
+      if (initSelectedTreasureId !== 'none' && !initCandidateTreasures.some(t => t.id === initSelectedTreasureId)) {
+        initSelectedTreasureId = 'none';
+      }
       renderTreasureChoices();
       recalcLuckPoints();
     }
@@ -1008,8 +1023,10 @@
     }
 
     function rollSixBackgrounds() {
-      initCandidateBgs = [...ALL_BACKGROUNDS].sort(() => Math.random() - 0.5).slice(0, 6);
-      initSelectedBgId = initCandidateBgs[0].id;
+      initCandidateBgs = pickRandomItems(ALL_BACKGROUNDS, 6);
+      if (!initSelectedBgId || !initCandidateBgs.some(b => b.id === initSelectedBgId)) {
+        initSelectedBgId = initCandidateBgs[0].id;
+      }
       rerollRootsOnly();
       rerollPhysiquesOnly();
       rerollTreasuresOnly();
@@ -2007,6 +2024,19 @@
       const maxP = Math.max(minP * 5, Math.round(base * 2.5));
       return { minP, maxP };
     }
+
+    function trainEightArt(key) {
+      if (!state) return;
+      const meta = EIGHT_ARTS_META.find(m => m.key === key);
+      if (!meta) return;
+      const realm = REALMS[state.realmId];
+      const cur = state.arts[key] || 0;
+      const isPrimary = state.primaryArt === key;
+      const cost = Math.round(80 * (cur + 1) * (isPrimary ? 0.8 : 1.0));
+      if (state.wealth < cost) {
+        showToast(`${realm.currency}不足！研習【${meta.name}】需要 ${cost} ${realm.currency}。`, 'warn');
+        return;
+      }
       state.wealth -= cost;
       state.arts[key] = cur + 1;
       if (!state.primaryArt) state.primaryArt = key;
