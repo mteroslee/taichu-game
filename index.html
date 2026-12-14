@@ -791,10 +791,10 @@
     const QI_OVERCOMES = { '金': '木', '木': '土', '土': '水', '水': '火', '火': '金' };
 
     const HERB_TIERS = [
-      { key: 'common', name: '凡階靈草', price: 8 },
-      { key: 'spirit', name: '靈階仙草', price: 35 },
-      { key: 'earth', name: '地階靈芝', price: 140 },
-      { key: 'heaven', name: '天階神藥', price: 600 }
+      { key: 'common', name: '凡階靈草', price: 10 },
+      { key: 'spirit', name: '靈階仙草', price: 100 },
+      { key: 'earth', name: '地階靈芝', price: 1000 },
+      { key: 'heaven', name: '天階神藥', price: 10000 }
     ];
 
     const SKILL_MASTERY_LABELS = [
@@ -1924,13 +1924,13 @@
         }
       });
 
-      // 選項 6：雲遊鬥爭提升戰力（以生死搏殺與實戰磨礪大幅提升綜合戰力為主軸）
+      // 選項 6：雲遊鬥爭提升戰力（以生死搏殺與實戰磨礪大幅提升綜合戰力為主軸，戰力提升幅度擴大 5 倍）
       const duelFoes = ['劫修惡霸', '荒古大妖', '宗門天驕', '魔道散修', '古戰場英靈', '跨界巡察使'];
       const foeName = duelFoes[(state.turn + curTier) % duelFoes.length];
-      const basePowerGain = Math.round((22 + curTier * 28) * Math.pow(1.22, curTier));
+      const basePowerGain = Math.round((22 + curTier * 28) * Math.pow(1.38, curTier) * 5);
       options.push({
         title: `雲遊鬥爭提升戰力・激戰【${curTierName}境・${foeName}】`,
-        desc: `主動雲遊四方與強敵搏殺磨礪殺伐之術，以大幅提升綜合戰力（預計戰力 +${basePowerGain} 以上）為主軸，並繳獲戰利品。`,
+        desc: `主動雲遊四方與強敵搏殺磨礪殺伐之術，以大幅提升綜合戰力（預計戰力 +${basePowerGain} 以上，高低階差距大幅拉開）為主軸，並繳獲戰利品。`,
         action: () => {
           advanceTime(1);
           const combatBonus = Math.round(basePowerGain * (1 + (state.comprehension || 10) * 0.01));
@@ -2001,17 +2001,12 @@
       return Math.round(prodMeta.basePrice * stageMult);
     }
 
-    function trainEightArt(key) {
-      if (!state) return;
-      const meta = EIGHT_ARTS_META.find(m => m.key === key);
-      const cur = state.arts[key] || 0;
-      const realm = REALMS[state.realmId];
-      const isPrimary = state.primaryArt === key;
-      const cost = Math.round(80 * (cur + 1) * (isPrimary ? 0.8 : 1.0));
-      if (state.wealth < cost) {
-        showToast(`${realm.currency}不足！參悟【${meta.name}】需購置典籍靈材共 ${cost} ${realm.currency}。`, 'warn');
-        return;
-      }
+    function getDivinationPriceRange(prodMeta) {
+      const base = getArtProductUnitPrice(prodMeta);
+      const minP = Math.max(1, Math.round(base * 0.5));
+      const maxP = Math.max(minP * 5, Math.round(base * 2.5));
+      return { minP, maxP };
+    }
       state.wealth -= cost;
       state.arts[key] = cur + 1;
       if (!state.primaryArt) state.primaryArt = key;
@@ -2171,6 +2166,20 @@
       const qty = prodKey === 'pill' ? state.pills : (state.artProducts[prodKey] || 0);
       if (qty <= 0) return showToast(`目前無庫存【${prodMeta.name}】可出售！`, 'warn');
 
+      if (prodKey === 'divination') {
+        const { minP, maxP } = getDivinationPriceRange(prodMeta);
+        let gain = 0;
+        for (let i = 0; i < qty; i++) {
+          gain += minP + Math.floor(Math.random() * (maxP - minP + 1));
+        }
+        state.artProducts[prodKey] = 0;
+        state.wealth += gain;
+        const fortuneTag = gain >= qty * ((minP + maxP) * 0.65) ? '【上上大吉卦・豪客重金酬謝】' : '【平卦／小吉・隨緣結算】';
+        addLog(`🔮 擺攤開卦結算 ${qty} 份【問卦】（單卦區間 ${minP}～${maxP}），應驗${fortuneTag}，共獲酬金 ${gain} ${realm.currency}！`, 'text-amber-300 font-semibold');
+        renderAll();
+        return;
+      }
+
       const unitPrice = getArtProductUnitPrice(prodMeta);
       const gain = qty * unitPrice;
       if (prodKey === 'pill') state.pills = 0;
@@ -2319,14 +2328,21 @@
         addLog(`💊 將 ${used} 顆庫存丹藥按比例分配給道侶與弟子，眾人修為齊齊大進！`, 'text-emerald-300 font-semibold');
       } else {
         let totalHerbs = 0;
+        let herbPowerScore = 0;
+        const tierWeights = { common: 1, spirit: 10, earth: 100, heaven: 1000 };
         HERB_TIERS.forEach(h => {
-          totalHerbs += state.herbs[h.key] || 0;
+          const qty = state.herbs[h.key] || 0;
+          totalHerbs += qty;
+          herbPowerScore += qty * (tierWeights[h.key] || 1);
           state.herbs[h.key] = 0;
         });
         if (totalHerbs <= 0) return showToast('目前無藥草庫存可分配！', 'warn');
-        if (state.companion && ratio > 0) state.companion.level += Math.round(1 * royalMult);
-        if (state.disciples.length > 0 && ratio < 1) state.disciples.forEach(d => d.level += Math.round(1 * royalMult));
-        addLog(`🌱 將 ${totalHerbs} 株藥草按比例賞賜給道侶與弟子煉化，門下底蘊大幅提升！`, 'text-teal-300 font-semibold');
+        const levelGain = Math.max(1, Math.round(Math.log10(herbPowerScore + 1) * 1.5 * royalMult));
+        if (state.companion && ratio > 0) state.companion.level += Math.max(1, Math.round(levelGain * ratio));
+        if (state.disciples.length > 0 && ratio < 1) {
+          state.disciples.forEach(d => d.level += Math.max(1, Math.round((levelGain * (1 - ratio)) / state.disciples.length)));
+        }
+        addLog(`🌱 將 ${totalHerbs} 株各階藥草（總藥力 ${herbPowerScore}）按比例賞賜給道侶與弟子煉化，眾人等級大幅提升！`, 'text-teal-300 font-semibold');
       }
       renderAll();
     }
@@ -2687,16 +2703,20 @@
             ${ART_PRODUCT_META.map(p => {
               const qty = p.key === 'pill' ? state.pills : (state.artProducts[p.key] || 0);
               const unitPrice = getArtProductUnitPrice(p);
+              const isDiv = p.key === 'divination';
+              const divRange = isDiv ? getDivinationPriceRange(p) : null;
+              const priceLabel = isDiv ? `區間 ${divRange.minP}~${divRange.maxP}` : `單價 ${unitPrice}`;
+              const sellBtnLabel = isDiv ? (qty > 0 ? `賣(${qty * divRange.minP}~${qty * divRange.maxP})` : '賣(0)') : `賣(${qty * unitPrice})`;
               return `
                 <div class="bg-slate-900/95 p-2 rounded-lg border border-slate-800 space-y-1">
                   <div class="flex items-center justify-between">
                     <span class="text-amber-200 font-bold">${p.icon} ${p.name} <span class="text-slate-400 font-normal">(${qty})</span></span>
-                    <span class="text-[10px] text-emerald-300">單價 ${unitPrice}</span>
+                    <span class="text-[10px] text-emerald-300">${priceLabel}</span>
                   </div>
                   <div class="flex gap-1">
                     <button onclick="craftArtProduct('${p.key}')" class="flex-1 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/30">${p.actionLabel}</button>
                     <button onclick="useCraftedGood('${p.key}')" class="flex-1 py-0.5 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/30">自用</button>
-                    <button onclick="sellCraftedGoods('${p.key}')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">賣(${qty * unitPrice})</button>
+                    <button onclick="sellCraftedGoods('${p.key}')" class="flex-1 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/30">${sellBtnLabel}</button>
                   </div>
                 </div>
               `;
