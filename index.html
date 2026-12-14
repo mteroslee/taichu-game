@@ -736,17 +736,17 @@
       { key: 'array', name: '陣道', icon: '🔯', desc: '產出【陣法】・刻畫隨身聚靈陣盤、洞府聚靈加成' },
       { key: 'mining', name: '尋脈採礦', icon: '⛏️', desc: '產出【尋脈】・勘探靈脈仙晶、採集高階靈材' }
     ];
-
-    // 先天八藝八大專屬產物（靈丹、奇珍、符籙、靈獸、問卦、機關、陣法、尋脈），每提升一個階層賣價相對大幅變高
+    // 先天八藝八大專屬產物（靈丹、奇珍、符籙、靈獸、問卦、機關、陣法、尋脈）
+    // 依修仙界真實行情拉開各藝單價與成本落差，且每提升一個修為大階層賣價相對大幅變高
     const ART_PRODUCT_META = [
-      { key: 'pill', artKey: 'alchemy', name: '靈丹', icon: '💊', actionLabel: '煉丹', basePrice: 55, selfDesc: '法力暴增' },
-      { key: 'treasure', artKey: 'forging', name: '奇珍', icon: '⚔️', actionLabel: '煉器', basePrice: 65, selfDesc: '戰力+法力' },
-      { key: 'talisman', artKey: 'talisman', name: '符籙', icon: '📜', actionLabel: '畫符', basePrice: 50, selfDesc: '戰力提升' },
-      { key: 'beast', artKey: 'spiritBeast', name: '靈獸', icon: '🐉', actionLabel: '馴獸', basePrice: 70, selfDesc: '戰力+壽元' },
-      { key: 'divination', artKey: 'divination', name: '問卦', icon: '🔮', actionLabel: '起卦', basePrice: 52, selfDesc: '悟性+道心' },
-      { key: 'mechanism', artKey: 'puppet', name: '機關', icon: '⚙️', actionLabel: '造物', basePrice: 62, selfDesc: '護法戰力' },
-      { key: 'array', artKey: 'array', name: '陣法', icon: '🧭', actionLabel: '刻陣', basePrice: 60, selfDesc: '聚靈法力' },
-      { key: 'vein', artKey: 'mining', name: '尋脈', icon: '💎', actionLabel: '探脈', basePrice: 58, selfDesc: '靈晶淬體' }
+      { key: 'divination', artKey: 'divination', name: '問卦', icon: '🔮', actionLabel: '起卦', craftCost: 5, basePrice: 18, selfDesc: '悟性+道心' },
+      { key: 'talisman', artKey: 'talisman', name: '符籙', icon: '📜', actionLabel: '畫符', craftCost: 12, basePrice: 35, selfDesc: '戰力提升' },
+      { key: 'vein', artKey: 'mining', name: '尋脈', icon: '💎', actionLabel: '探脈', craftCost: 18, basePrice: 55, selfDesc: '靈晶淬體' },
+      { key: 'pill', artKey: 'alchemy', name: '靈丹', icon: '💊', actionLabel: '煉丹', craftCost: 0, basePrice: 95, selfDesc: '法力暴增' },
+      { key: 'array', artKey: 'array', name: '陣法', icon: '🧭', actionLabel: '刻陣', craftCost: 35, basePrice: 130, selfDesc: '聚靈法力' },
+      { key: 'mechanism', artKey: 'puppet', name: '機關', icon: '⚙️', actionLabel: '造物', craftCost: 45, basePrice: 165, selfDesc: '護法戰力' },
+      { key: 'treasure', artKey: 'forging', name: '奇珍', icon: '⚔️', actionLabel: '煉器', craftCost: 55, basePrice: 210, selfDesc: '戰力+法力' },
+      { key: 'beast', artKey: 'spiritBeast', name: '靈獸', icon: '🐉', actionLabel: '馴獸', craftCost: 70, basePrice: 280, selfDesc: '戰力+壽元' }
     ];
 
     // 遭遇到手之無重複道法神通庫（涵蓋五類）
@@ -1934,7 +1934,7 @@
         state.artProducts.pill = state.pills;
         addLog(`💊 施展【丹道】消耗 1 株藥草，成功煉成【靈丹】${qty} 份！`, 'text-emerald-300 font-semibold');
       } else {
-        const cost = 20 * (1 + state.stageIdx);
+        const cost = (prodMeta.craftCost || 20) * (1 + state.stageIdx);
         if (state.wealth < cost) return showToast(`產出【${prodMeta.name}】需靈材消耗 ${cost} ${realm.currency}！`, 'warn');
         state.wealth -= cost;
         state.artProducts[prodKey] = (state.artProducts[prodKey] || 0) + qty;
