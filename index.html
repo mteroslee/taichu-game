@@ -608,6 +608,48 @@
         skills: { main: null, sub: null, movement: null, attack: null, body: null }
       },
       {
+        id: 'bg_beggar',
+        name: '破廟小乞兒（草根開局）',
+        cost: 0,
+        desc: '自幼流落街頭、忍飢挨餓，雖無任何功法傳承，卻練就一身機靈與求生意志。',
+        wealth: 15,
+        comp: 9,
+        arts: {},
+        skills: { main: null, sub: null, movement: null, attack: null, body: null }
+      },
+      {
+        id: 'bg_woodcutter',
+        name: '深山樵夫後人（草根開局）',
+        cost: 1,
+        desc: '常年劈柴負重穿梭峭壁，筋骨結實，僅憑祖傳粗淺呼吸法踏入仙途。',
+        wealth: 30,
+        comp: 8,
+        arts: { mining: 1 },
+        skills: {
+          main: { name: '山野吐納訣', tier: 0, power: 5, level: 1 },
+          sub: null,
+          movement: null,
+          attack: null,
+          body: { name: '粗石淬體法', tier: 0, power: 5, level: 1 }
+        }
+      },
+      {
+        id: 'bg_fisher',
+        name: '寒江漁家子弟（草根開局）',
+        cost: 1,
+        desc: '日夜觀潮聽濤，心境平和澄澈，自悟一套水性基礎行氣與身法。',
+        wealth: 35,
+        comp: 10,
+        arts: { divination: 1 },
+        skills: {
+          main: { name: '碧波導引術', tier: 0, power: 5, level: 1 },
+          sub: null,
+          movement: { name: '踏浪輕身步', tier: 0, power: 5, level: 1 },
+          attack: null,
+          body: null
+        }
+      },
+      {
         id: 'bg_hunter',
         name: '山野獵戶之子（草根開局）',
         cost: 1,
@@ -619,6 +661,38 @@
           main: { name: '長春吐納訣', tier: 0, power: 5, level: 1 },
           sub: null,
           movement: { name: '踏雪無痕步', tier: 0, power: 4, level: 1 },
+          attack: null,
+          body: null
+        }
+      },
+      {
+        id: 'bg_blacksmith_apprentice',
+        name: '鐵匠鋪打鐵學徒',
+        cost: 1,
+        desc: '日夜揮錘鍛鐵，雙臂氣力驚人，器道入門並略懂剛猛拳腳。',
+        wealth: 45,
+        comp: 9,
+        arts: { forging: 1 },
+        skills: {
+          main: { name: '爐火引氣訣', tier: 0, power: 6, level: 1 },
+          sub: null,
+          movement: null,
+          attack: { name: '開山鐵拳', tier: 0, power: 6, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_book_boy',
+        name: '古寺掃地書僮',
+        cost: 1,
+        desc: '自幼伴隨經卷古籍成長，神識清淨、悟性不俗，略通靜心養神之法。',
+        wealth: 40,
+        comp: 13,
+        arts: { talisman: 1 },
+        skills: {
+          main: { name: '清心養氣訣', tier: 0, power: 6, level: 1 },
+          sub: { name: '靜神觀息法', tier: 0, power: 5, level: 1 },
+          movement: null,
           attack: null,
           body: null
         }
@@ -640,6 +714,70 @@
         }
       },
       {
+        id: 'bg_fortuneteller',
+        name: '江湖算命先生傳人',
+        cost: 2,
+        desc: '走遍大江南北推演吉凶，占卜與陣道略有心得，善於趨吉避凶。',
+        wealth: 75,
+        comp: 13,
+        arts: { divination: 1, array: 1 },
+        skills: {
+          main: { name: '先天演卦心法', tier: 0, power: 7, level: 1 },
+          sub: null,
+          movement: { name: '九宮挪移步', tier: 0, power: 6, level: 1 },
+          attack: null,
+          body: null
+        }
+      },
+      {
+        id: 'bg_carpenter',
+        name: '魯班門機關木匠',
+        cost: 2,
+        desc: '精於榫卯機關與奇巧造物，傀儡與陣道頗有基礎。',
+        wealth: 85,
+        comp: 12,
+        arts: { puppet: 1, array: 1 },
+        skills: {
+          main: { name: '天工納靈訣', tier: 0, power: 7, level: 1 },
+          sub: null,
+          movement: null,
+          attack: { name: '千機暗器訣', tier: 0, power: 7, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_escort_guard',
+        name: '威遠鏢局少鏢頭',
+        cost: 2,
+        desc: '自幼習武走鏢，實戰經驗豐富，身法與刀劍攻伐皆有扎實根基。',
+        wealth: 95,
+        comp: 10,
+        arts: { spiritBeast: 1 },
+        skills: {
+          main: { name: '烈陽內勁訣', tier: 0, power: 8, level: 1 },
+          sub: null,
+          movement: { name: '追風趕月步', tier: 0, power: 7, level: 1 },
+          attack: { name: '斷嶽快刀訣', tier: 0, power: 8, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_merchant_son',
+        name: '修真坊市商賈之子',
+        cost: 2,
+        desc: '家中經營靈材商鋪，財力頗豐，略通符籙與鑒寶尋脈之道。',
+        wealth: 180,
+        comp: 11,
+        arts: { talisman: 1, mining: 1 },
+        skills: {
+          main: { name: '聚財養氣功', tier: 0, power: 7, level: 1 },
+          sub: { name: '安神守意訣', tier: 0, power: 5, level: 1 },
+          movement: null,
+          attack: null,
+          body: null
+        }
+      },
+      {
         id: 'bg_sect_outer',
         name: '青雲宗外門弟子',
         cost: 2,
@@ -653,6 +791,54 @@
           movement: { name: '御風輕身術', tier: 0, power: 6, level: 1 },
           attack: { name: '青鋒劍氣訣', tier: 0, power: 8, level: 1 },
           body: { name: '銅皮鐵骨功', tier: 0, power: 7, level: 1 }
+        }
+      },
+      {
+        id: 'bg_taoist_priest',
+        name: '茅山畫符小道士',
+        cost: 2,
+        desc: '師承道觀專修符籙與驅邪術法，靈力精純且畫符造詣不俗。',
+        wealth: 70,
+        comp: 13,
+        arts: { talisman: 2 },
+        skills: {
+          main: { name: '太清引氣訣', tier: 0, power: 8, level: 1 },
+          sub: null,
+          movement: { name: '禹步踏罡術', tier: 0, power: 6, level: 1 },
+          attack: { name: '五雷掌心符訣', tier: 0, power: 9, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_beast_tamer_clan',
+        name: '萬獸谷馴獸旁支',
+        cost: 2,
+        desc: '自幼與靈禽異獸為伴，精通獸語與血氣淬體之法。',
+        wealth: 85,
+        comp: 11,
+        arts: { spiritBeast: 2 },
+        skills: {
+          main: { name: '百獸歸元功', tier: 0, power: 8, level: 1 },
+          sub: null,
+          movement: { name: '靈猿縱躍身法', tier: 0, power: 7, level: 1 },
+          attack: null,
+          body: { name: '虎豹筋骨功', tier: 0, power: 9, level: 1 }
+        }
+      },
+      {
+        id: 'bg_mine_supervisor',
+        name: '靈石礦脈勘探傳人',
+        cost: 2,
+        desc: '世代追尋地脈龍氣，尋脈採礦造詣深厚，身家亦頗為殷實。',
+        wealth: 140,
+        comp: 11,
+        arts: { mining: 2 },
+        skills: {
+          main: { name: '厚土載物訣', tier: 0, power: 8, level: 1 },
+          sub: null,
+          movement: null,
+          attack: null,
+          body: { name: '戊土護身訣', tier: 0, power: 9, level: 1 }
         }
       },
       {
@@ -688,6 +874,70 @@
         }
       },
       {
+        id: 'bg_pill_valley',
+        name: '藥王谷記名弟子',
+        cost: 3,
+        desc: '承襲藥王谷真傳丹道，爐火純青，吐納靈氣綿長溫潤。',
+        wealth: 120,
+        comp: 14,
+        arts: { alchemy: 2 },
+        skills: {
+          main: { name: '神農木火真訣', tier: 0, power: 10, level: 1 },
+          sub: { name: '溫養經脈術', tier: 0, power: 8, level: 1 },
+          movement: null,
+          attack: null,
+          body: { name: '百草洗髓功', tier: 0, power: 8, level: 1 }
+        }
+      },
+      {
+        id: 'bg_sword_pavilion',
+        name: '藏劍閣洗劍童子',
+        cost: 3,
+        desc: '日夜擦拭名劍感悟劍意，攻伐劍訣凌厲非常，身法迅捷。',
+        wealth: 95,
+        comp: 13,
+        arts: { forging: 1 },
+        skills: {
+          main: { name: '養劍歸元心經', tier: 0, power: 10, level: 1 },
+          sub: null,
+          movement: { name: '流光劍影遁', tier: 0, power: 9, level: 1 },
+          attack: { name: '太白斬星劍訣', tier: 0, power: 12, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_body_temple',
+        name: '金剛寺俗家武僧',
+        cost: 3,
+        desc: '專修橫練硬功與氣血秘術，肉身強橫無匹，近戰搏殺極強。',
+        wealth: 80,
+        comp: 11,
+        arts: {},
+        skills: {
+          main: { name: '般若龍象心法', tier: 0, power: 10, level: 1 },
+          sub: null,
+          movement: { name: '一葦渡江步', tier: 0, power: 8, level: 1 },
+          attack: { name: '大慈大悲降魔掌', tier: 0, power: 10, level: 1 },
+          body: { name: '丈六金身訣', tier: 0, power: 13, level: 1 }
+        }
+      },
+      {
+        id: 'bg_rogue_inherit',
+        name: '偶得散修坐化洞府',
+        cost: 3,
+        desc: '誤入前輩散修遺府，繼承整套雜學心得與一筆不菲遺產。',
+        wealth: 190,
+        comp: 13,
+        arts: { alchemy: 1, talisman: 1, mining: 1 },
+        skills: {
+          main: { name: '混元一氣訣', tier: 0, power: 10, level: 1 },
+          sub: { name: '斂息龜息術', tier: 0, power: 7, level: 1 },
+          movement: { name: '御風行雲步', tier: 0, power: 8, level: 1 },
+          attack: { name: '庚金破甲指', tier: 0, power: 9, level: 1 },
+          body: null
+        }
+      },
+      {
         id: 'bg_fallen_noble',
         name: '沒落修真古族少主',
         cost: 4,
@@ -704,6 +954,70 @@
         }
       },
       {
+        id: 'bg_sect_inner',
+        name: '名門大派內門真傳',
+        cost: 4,
+        desc: '根正苗紅的修真大派真傳弟子，五系功法齊備，資源充沛。',
+        wealth: 200,
+        comp: 15,
+        arts: { alchemy: 1, forging: 1 },
+        skills: {
+          main: { name: '紫府正統心經', tier: 0, power: 12, level: 1 },
+          sub: { name: '凝神化氣訣', tier: 0, power: 9, level: 1 },
+          movement: { name: '九霄御風遁', tier: 0, power: 10, level: 1 },
+          attack: { name: '太乙神雷劍訣', tier: 0, power: 12, level: 1 },
+          body: { name: '玄玉護體神功', tier: 0, power: 11, level: 1 }
+        }
+      },
+      {
+        id: 'bg_puppet_master',
+        name: '千機閣少閣主',
+        cost: 4,
+        desc: '執掌百具靈傀秘術，機關與器道造詣冠絕同輩，財力雄厚。',
+        wealth: 240,
+        comp: 14,
+        arts: { puppet: 2, forging: 1 },
+        skills: {
+          main: { name: '神機百鍊真訣', tier: 0, power: 12, level: 1 },
+          sub: { name: '分神御傀術', tier: 0, power: 10, level: 1 },
+          movement: { name: '天羅地網步', tier: 0, power: 9, level: 1 },
+          attack: { name: '暴雨梨花神針訣', tier: 0, power: 12, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_star_observatory',
+        name: '欽天監星象傳人',
+        cost: 4,
+        desc: '夜觀周天星斗推演天地大勢，占卜、陣法與神識悟性皆為上上之選。',
+        wealth: 180,
+        comp: 17,
+        arts: { divination: 2, array: 1 },
+        skills: {
+          main: { name: '周天星辰引靈訣', tier: 0, power: 12, level: 1 },
+          sub: { name: '天機洞明神識術', tier: 0, power: 10, level: 1 },
+          movement: { name: '踏星逐月步', tier: 0, power: 10, level: 1 },
+          attack: { name: '星隕破天指', tier: 0, power: 11, level: 1 },
+          body: null
+        }
+      },
+      {
+        id: 'bg_imperial_prince',
+        name: '修真皇朝鎮國皇子',
+        cost: 4,
+        desc: '坐擁一國龍脈氣運與皇家寶庫供養，帝王功法威嚴厚重。',
+        wealth: 320,
+        comp: 14,
+        arts: { array: 1, spiritBeast: 1 },
+        skills: {
+          main: { name: '紫微帝皇真經', tier: 0, power: 13, level: 1 },
+          sub: { name: '人道龍氣訣', tier: 0, power: 9, level: 1 },
+          movement: { name: '真龍騰雲步', tier: 0, power: 10, level: 1 },
+          attack: { name: '皇道翻天印', tier: 0, power: 12, level: 1 },
+          body: { name: '玄黃龍鎧身', tier: 0, power: 12, level: 1 }
+        }
+      },
+      {
         id: 'bg_reincarnator',
         name: '大能轉世重修（殘魂覺醒）',
         cost: 5,
@@ -717,6 +1031,38 @@
           movement: { name: '九天鯤鵬翼（殘）', tier: 0, power: 12, level: 1 },
           attack: { name: '斬仙飛刀訣（殘）', tier: 0, power: 14, level: 1 },
           body: { name: '不滅金身（殘）', tier: 0, power: 13, level: 1 }
+        }
+      },
+      {
+        id: 'bg_ancient_sect_saint',
+        name: '隱世聖地神子聖女',
+        cost: 5,
+        desc: '萬古聖地傾盡資源培養的絕代天驕，功法底蘊與百藝根基俱臻化境。',
+        wealth: 280,
+        comp: 17,
+        arts: { alchemy: 1, array: 1, talisman: 1 },
+        skills: {
+          main: { name: '太上造化聖經', tier: 0, power: 14, level: 1 },
+          sub: { name: '三花聚頂秘典', tier: 0, power: 11, level: 1 },
+          movement: { name: '太虛縮地神通', tier: 0, power: 12, level: 1 },
+          attack: { name: '大荒寂滅神光', tier: 0, power: 14, level: 1 },
+          body: { name: '混沌不滅聖軀', tier: 0, power: 13, level: 1 }
+        }
+      },
+      {
+        id: 'bg_primordial_bloodline',
+        name: '太古神族遺脈傳人',
+        cost: 5,
+        desc: '體內流淌遠古神族血脈，天生親近天地法則，肉身與攻伐威能傲視群倫。',
+        wealth: 240,
+        comp: 16,
+        arts: { forging: 1, spiritBeast: 1, mining: 1 },
+        skills: {
+          main: { name: '太古神魔煉氣訣', tier: 0, power: 14, level: 1 },
+          sub: { name: '血脈覺醒秘法', tier: 0, power: 10, level: 1 },
+          movement: { name: '神霄雷翼遁', tier: 0, power: 12, level: 1 },
+          attack: { name: '開天裂地神拳', tier: 0, power: 15, level: 1 },
+          body: { name: '太古神魔戰體', tier: 0, power: 15, level: 1 }
         }
       }
     ];
