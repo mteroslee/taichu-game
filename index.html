@@ -450,13 +450,13 @@
     </div>
   </div>
 
-  <!-- 開局命格與氣運配置彈窗（世俗背景6樣 ＋ 先天至寶6樣 ＋ 靈根隨機6選1 ＋ 體質凡胎+隨機5道體 ＋ 剩餘氣運兌換） -->
+  <!-- 開局命格與氣運配置彈窗（世俗背景6樣 ＋ 先天至寶6樣 ＋ 靈根隨機6選1 ＋ 體質凡胎+隨機5道體 ＋ 先天八藝起始悟性 ＋ 剩餘氣運兌換） -->
   <div id="new-game-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-panel rounded-3xl max-w-3xl w-full p-5 sm:p-7 border border-amber-400/40 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="serif-title text-xl sm:text-2xl font-bold text-amber-300">✨ 太初命盤・開局氣運推演</h2>
-          <p class="text-xs text-slate-300 mt-1">每次開局隨機顯化 6 種靈根、凡胎＋5 種先天道體、6 種世俗背景與 6 件先天至寶，剩餘氣運自動凝為隨身寶物！</p>
+          <p class="text-xs text-slate-300 mt-1">每次開局隨機顯化 6 種靈根、凡胎＋5 種先天道體、6 種世俗背景與 6 件先天至寶，並可配置先天八藝悟性，剩餘氣運自動凝為隨身寶物！</p>
         </div>
         <div class="px-3.5 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-right">
           <span class="text-[11px] text-amber-200 block">剩餘先天氣運</span>
@@ -507,9 +507,18 @@
         <div id="modal-treasure-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
+      <!-- 先天八藝起始悟性配置（每提升 1 級消耗 1 氣運，上限 +2 級） -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-cyan-200">3. 先天八藝起始悟性（每 +1 級消耗 1 氣運，疊加背景加成）</h3>
+          <span class="text-[11px] text-slate-400">等級 &gt; 0 方會觸發專屬遭遇</span>
+        </div>
+        <div id="modal-eight-arts-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
       <!-- 剩餘氣運點轉化 -->
       <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3 mb-5">
-        <h3 class="text-xs font-bold text-amber-300 mb-1">3. 剩餘氣運轉化（自動結算為 1 件隨身寶物或家傳寶貝）</h3>
+        <h3 class="text-xs font-bold text-amber-300 mb-1">4. 剩餘氣運轉化（自動結算為 1 件隨身寶物或家傳寶貝）</h3>
         <p id="modal-leftover-preview" class="text-xs text-slate-300">剩餘氣運點將化為一件護身靈器或家傳古玉。</p>
       </div>
 
@@ -665,7 +674,7 @@
       { id: 'bg1', name: '寒門樵夫', cost: 0, wealth: 60, atk: 4, def: 2, heart: 3, artBonus: { mining: 1 }, startArts: { mainArt: { name: '長春基礎吐納訣', tier: 1 }, subArt: null, escapeArt: { name: '山林踏草步', tier: 1 }, attackArt: null, bodyArt: null }, desc: '自幼山林砍柴，體魄堅韌，初通尋脈採集' },
       { id: 'bg2', name: '藥鋪學徒', cost: 1, wealth: 120, atk: 1, def: 2, heart: 5, artBonus: { alchemy: 1 }, startArts: { mainArt: { name: '百草養氣訣', tier: 1 }, subArt: null, escapeArt: null, attackArt: null, bodyArt: null }, desc: '熟識百草藥性，丹道起步快人一步' },
       { id: 'bg3', name: '落魄世家子', cost: 2, wealth: 320, atk: 5, def: 5, heart: 4, artBonus: { talisman: 1 }, startArts: { mainArt: { name: '青陽心訣', tier: 1 }, subArt: { name: '小周天斂息術', tier: 1 }, escapeArt: { name: '流雲步', tier: 1 }, attackArt: { name: '庚金指', tier: 1 }, bodyArt: null }, desc: '家道中落仍藏殘卷與靈石，精通基礎符籙' },
-      { id: 4, name: '邊軍斥候', cost: 1, wealth: 90, atk: 8, def: 6, heart: 2, artBonus: { array: 1 }, startArts: { mainArt: { name: '鐵血引氣訣', tier: 1 }, subArt: null, escapeArt: { name: '疾風掠影', tier: 1 }, attackArt: { name: '破甲斬', tier: 1 }, bodyArt: { name: '軍陣鐵布衫', tier: 1 } }, desc: '沙場生死磨礪，攻伐犀利且略懂軍陣' },
+      { id: 'bg4', name: '邊軍斥候', cost: 1, wealth: 90, atk: 8, def: 6, heart: 2, artBonus: { array: 1 }, startArts: { mainArt: { name: '鐵血引氣訣', tier: 1 }, subArt: null, escapeArt: { name: '疾風掠影', tier: 1 }, attackArt: { name: '破甲斬', tier: 1 }, bodyArt: { name: '軍陣鐵布衫', tier: 1 } }, desc: '沙場生死磨礪，攻伐犀利且略懂軍陣' },
       { id: 'bg5', name: '天橋算命先生', cost: 1, wealth: 110, atk: 1, def: 1, heart: 8, artBonus: { divination: 1 }, startArts: { mainArt: { name: '龜甲觀氣訣', tier: 1 }, subArt: { name: '靈龜閉氣功', tier: 1 }, escapeArt: null, attackArt: null, bodyArt: null }, desc: '走南闖北察言觀色，占卜直覺敏銳' },
       { id: 'bg6', name: '鐵匠鋪傳人', cost: 1, wealth: 150, atk: 6, def: 5, heart: 2, artBonus: { artifact: 1 }, startArts: { mainArt: { name: '赤爐鍛氣訣', tier: 1 }, subArt: null, escapeArt: null, attackArt: { name: '烈火掌', tier: 1 }, bodyArt: { name: '百鍊銅身功', tier: 1 } }, desc: '千錘百鍊打鐵出身，器道天賦出眾' },
       { id: 'bg7', name: '山野獵戶', cost: 0, wealth: 75, atk: 5, def: 3, heart: 3, artBonus: { beast: 1 }, startArts: { mainArt: { name: '山野吐納訣', tier: 1 }, subArt: null, escapeArt: { name: '追風箭步', tier: 1 }, attackArt: { name: '穿雲箭術', tier: 1 }, bodyArt: null }, desc: '常年與山林猛獸打交道，通曉靈獸習性' },
@@ -735,7 +744,11 @@
       bgs: [],
       treasures: [],
       selectedBgId: null,
-      selectedTreasureId: null
+      selectedTreasureId: null,
+      artAlloc: {
+        alchemy: 0, artifact: 0, array: 0, puppet: 0,
+        divination: 0, mining: 0, talisman: 0, beast: 0
+      }
     };
 
     const SAVE_STORAGE_PREFIX = 'taichu_chronicle_save_slot_';
@@ -783,7 +796,7 @@
     }
 
     /*************************************************************************
-     * 三、開局命盤抽取與初始化
+     * 三、開局命盤抽取與初始化（含起始頁面先天八藝悟性配置）
      *************************************************************************/
     function rerollModalRoots() {
       modalChoices.roots = pickRandom(SPIRIT_ROOT_POOL, 6);
@@ -820,12 +833,71 @@
       modalChoices.treasures = pickRandom(TREASURE_POOL, 6);
       modalChoices.selectedBgId = modalChoices.bgs[0].id;
       modalChoices.selectedTreasureId = null;
+      EIGHT_ARTS_META.forEach(m => {
+        modalChoices.artAlloc[m.key] = 0;
+      });
       renderModalOptions();
     }
 
     function openNewGameModal() {
       rerollModalOptions();
       document.getElementById('new-game-modal').classList.remove('hidden');
+    }
+
+    function getModalUsedLuck() {
+      const rootObj = getSpiritRootObj(document.getElementById('select-spirit-root').value);
+      const physObj = getPhysiqueObj(document.getElementById('select-physique').value);
+      const bg = modalChoices.bgs.find(b => b.id === modalChoices.selectedBgId) || modalChoices.bgs[0];
+      const tr = modalChoices.treasures.find(t => t.id === modalChoices.selectedTreasureId);
+      const artSpent = Object.values(modalChoices.artAlloc).reduce((a, b) => a + b, 0);
+      return rootObj.cost + physObj.cost + (bg ? bg.cost : 0) + (tr ? tr.cost : 0) + artSpent;
+    }
+
+    function adjustModalArt(artKey, delta) {
+      const cur = modalChoices.artAlloc[artKey] || 0;
+      const next = cur + delta;
+      if (next < 0 || next > 2) return;
+      if (delta > 0) {
+        const remain = 10 - getModalUsedLuck();
+        if (remain <= 0) {
+          showToast('剩餘先天氣運不足，無法再分配至先天八藝！', 'warn');
+          return;
+        }
+      }
+      modalChoices.artAlloc[artKey] = next;
+      renderModalEightArts();
+      updateLuckPreview();
+    }
+
+    function renderModalEightArts() {
+      const container = document.getElementById('modal-eight-arts-options');
+      if (!container) return;
+      const bg = modalChoices.bgs.find(b => b.id === modalChoices.selectedBgId) || modalChoices.bgs[0];
+      const tr = modalChoices.treasures.find(t => t.id === modalChoices.selectedTreasureId);
+
+      container.innerHTML = EIGHT_ARTS_META.map(m => {
+        const alloc = modalChoices.artAlloc[m.key] || 0;
+        const bgLv = (bg && bg.artBonus && bg.artBonus[m.key]) ? bg.artBonus[m.key] : 0;
+        const trLv = (tr && tr.bonus && tr.bonus.artKey === m.key) ? 1 : 0;
+        const totalLv = alloc + bgLv + trLv;
+
+        return `
+          <div class="p-2 rounded-xl bg-slate-900/80 border ${totalLv > 0 ? 'border-cyan-400/50' : 'border-slate-700/80'} flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-100">${m.icon} ${m.name}</span>
+              <span class="${totalLv > 0 ? 'text-cyan-300' : 'text-slate-500'}">Lv.${totalLv}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">
+              ${bgLv + trLv > 0 ? `自帶 +${bgLv + trLv}｜` : ''}點數 +${alloc}
+            </div>
+            <div class="flex items-center justify-between gap-1 mt-1.5">
+              <button type="button" onclick="adjustModalArt('${m.key}', -1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">-</button>
+              <span class="text-[10px] text-amber-300">${alloc} 氣運</span>
+              <button type="button" onclick="adjustModalArt('${m.key}', 1)" class="px-2 py-0.5 rounded bg-cyan-600/80 hover:bg-cyan-500 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderModalOptions() {
@@ -879,6 +951,7 @@
         trContainer.appendChild(btn);
       });
 
+      renderModalEightArts();
       updateLuckPreview();
     }
 
@@ -886,15 +959,13 @@
       const totalLuck = 10;
       const rootObj = getSpiritRootObj(document.getElementById('select-spirit-root').value);
       const physObj = getPhysiqueObj(document.getElementById('select-physique').value);
-      const bg = modalChoices.bgs.find(b => b.id === modalChoices.selectedBgId) || modalChoices.bgs[0];
-      const tr = modalChoices.treasures.find(t => t.id === modalChoices.selectedTreasureId);
 
       document.getElementById('modal-root-preview').innerHTML =
         `<strong>🌿 ${rootObj.name}</strong>（屬性：${rootObj.elements.join('、')}）<br><span class="text-[11px] text-emerald-300/85">${rootObj.desc}</span>`;
       document.getElementById('modal-physique-preview').innerHTML =
         `<strong>🧬 ${physObj.id}. ${physObj.name}</strong> [${physObj.rank}]<br><span class="text-[11px] text-purple-200/85">${physObj.desc}</span>`;
 
-      const used = rootObj.cost + physObj.cost + (bg ? bg.cost : 0) + (tr ? tr.cost : 0);
+      const used = getModalUsedLuck();
       const remain = Math.max(0, totalLuck - used);
       document.getElementById('modal-luck-points').textContent = remain;
 
@@ -906,18 +977,23 @@
       } else if (remain >= 1) {
         previewEl.textContent = `剩餘 ${remain} 點氣運 ➔ 轉化為一件【隨身寶物・家傳平安玉符（練氣階）】並額外附贈 ${remain * 50} 靈石！`;
       } else {
-        previewEl.textContent = `氣運已盡數化入先天命格與至寶之中，無額外剩餘氣運轉化寶物。`;
+        previewEl.textContent = `氣運已盡數化入先天命格、至寶與八藝悟性之中，無額外剩餘氣運轉化寶物。`;
       }
     }
 
     function startGame() {
+      const used = getModalUsedLuck();
+      if (used > 10) {
+        showToast('所選項目消耗氣運超過 10 點上限，請調整後再踏入仙途！', 'warn');
+        return;
+      }
+
       const nameInput = document.getElementById('input-dao-name').value.trim();
       const rootObj = getSpiritRootObj(document.getElementById('select-spirit-root').value);
       const physObj = getPhysiqueObj(document.getElementById('select-physique').value);
       const bg = modalChoices.bgs.find(b => b.id === modalChoices.selectedBgId) || modalChoices.bgs[0];
       const tr = modalChoices.treasures.find(t => t.id === modalChoices.selectedTreasureId);
 
-      const used = rootObj.cost + physObj.cost + bg.cost + (tr ? tr.cost : 0);
       const remainLuck = Math.max(0, 10 - used);
 
       // 起始道法神通與護身（僅來自背景自帶）
@@ -952,7 +1028,9 @@
 
       const eightArts = {};
       EIGHT_ARTS_META.forEach(m => {
-        eightArts[m.key] = (bg.artBonus && bg.artBonus[m.key]) ? bg.artBonus[m.key] : 0;
+        const bgLv = (bg.artBonus && bg.artBonus[m.key]) ? bg.artBonus[m.key] : 0;
+        const allocLv = modalChoices.artAlloc[m.key] || 0;
+        eightArts[m.key] = bgLv + allocLv;
       });
       if (tr && tr.bonus && tr.bonus.artKey) {
         eightArts[tr.bonus.artKey] = (eightArts[tr.bonus.artKey] || 0) + 1;
@@ -1037,12 +1115,10 @@
       if (myEls.includes(aura)) {
         return { mult: 1.45, label: `同源契合 1.45x`, color: 'text-emerald-300' };
       }
-      // 任一靈根與天地靈氣相生
       const isGenerating = myEls.some(el => ELEMENT_GENERATION[aura] === el || ELEMENT_GENERATION[el] === aura);
       if (isGenerating) {
         return { mult: 1.25, label: `五行相生 1.25x`, color: 'text-cyan-300' };
       }
-      // 全部靈根皆被剋或主屬性相剋
       const isRestricted = myEls.every(el => ELEMENT_RESTRICTION[aura] === el || ELEMENT_RESTRICTION[el] === aura);
       if (isRestricted) {
         return { mult: 0.72, label: `屬性相剋 0.72x`, color: 'text-rose-300' };
@@ -1252,7 +1328,6 @@
       if (Math.random() < 0.70) {
         const keepCount = Math.random() < 0.5 ? 2 : 3;
         const slots = Object.keys(state.equipment).filter(k => state.equipment[k] !== null);
-        // 優先保留核心裝備
         slots.sort((a, b) => (state.equipment[b].isCore ? 1 : 0) - (state.equipment[a].isCore ? 1 : 0));
         const destroyedNames = [];
         slots.forEach((slotKey, idx) => {
@@ -1464,7 +1539,6 @@
     function actionRefineNatal() {
       const curTier = REALMS[state.realmIndex].tier;
       if (state.natalTreasures.length < 2) {
-        // 首次祭煉或新增第二件本命法寶
         const names = ['青竹蜂雲劍', '玄天斬靈劍', '太極兩儀鼎', '九霄紫金葫蘆', '混沌萬靈幡'];
         const chosen = names.find(n => !state.natalTreasures.some(t => t.name === n)) || names[0];
         state.natalTreasures.push({
@@ -1480,7 +1554,6 @@
         return;
       }
 
-      // 消耗奇木、奇鐵、靈血等高權重強化現有本命法寶
       const hasMat = (state.materials.m_wood || 0) > 0 || (state.materials.m_iron || 0) > 0 || (state.materials.m_spirit_blood || 0) > 0;
       const target = state.natalTreasures[0];
       let weightMult = 1.0;
@@ -1839,7 +1912,7 @@
               <div class="flex gap-1.5">
                 <button onclick="saveToSlot(${slot})" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs">覆蓋</button>
                 <button onclick="loadFromSlot(${slot})" class="px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-xs font-bold">讀取</button>
-                <button onclick="deleteSlot(${slot})" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs">刪</button>
+                <button onclick="deleteSlot(${slot})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs">刪</button>
               </div>
             </div>
           `;
