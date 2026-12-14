@@ -366,7 +366,7 @@
 
   <!-- 開局先天命盤配置視窗（先天氣運點數 25 點） -->
   <div id="new-game-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="xianxia-card rounded-2xl max-w-5xl w-full p-5 sm:p-6 space-y-4 my-auto">
+    <div class="xianxia-card rounded-2xl max-w-5xl w-full p-5 sm:p-6 space-y-4 my-auto flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 class="serif-title text-xl font-bold text-amber-300 gold-glow">✨ 太初命盤・轉世仙途推演</h2>
@@ -432,12 +432,11 @@
         </div>
         <div id="bg-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
-        <div id="bg-choices-grid" class="max-h-60 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-      </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+      <!-- 置於最下方的確認踏入仙途操作區 -->
+      <div class="sticky bottom-0 z-10 bg-slate-950/95 backdrop-blur flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 pb-1 px-3 -mx-3 rounded-b-xl border-t border-amber-500/30 mt-2">
         <span class="text-xs text-slate-400">💡 剩餘未用完的氣運點將自動轉化為隨身家傳寶貝（放入法寶槽位）</span>
-        <button onclick="startNewGame()" class="px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg hover:brightness-110 transition">
+        <button onclick="startNewGame()" class="w-full sm:w-auto px-8 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/25 hover:brightness-110 transition">
           踏入仙途 🚀
         </button>
       </div>
@@ -2343,19 +2342,33 @@
       }
       const ratio = (state.allocRatio ?? 50) / 100;
       const royalMult = state.innateTreasure?.id === 'xuanyuan_sword' ? 1.5 : 1.0;
+      const progressNotes = [];
+
       if (kind === 'pill') {
         if (state.pills <= 0) return showToast('目前無庫存丹藥可分配！', 'warn');
         const used = state.pills;
         state.pills = 0;
         ensureArtProducts();
         if (state.companion && ratio > 0) {
-          state.companion.level += Math.max(1, Math.round(used * ratio * royalMult));
+          const oldLv = state.companion.level;
+          const addLv = Math.max(1, Math.round(used * ratio * royalMult));
+          state.companion.level += addLv;
+          state.companion.lastGain = addLv;
           state.companion.intimacy = Math.min(100, state.companion.intimacy + 10);
+          progressNotes.push(`道侶【${state.companion.name}】Lv.${oldLv} ➔ Lv.${state.companion.level}（+${addLv}級）`);
         }
         if (state.disciples.length > 0 && ratio < 1) {
-          state.disciples.forEach(d => d.level += Math.max(1, Math.round(((used * (1 - ratio)) / state.disciples.length) * royalMult)));
+          state.disciples.forEach(d => {
+            const oldLv = d.level;
+            const addLv = Math.max(1, Math.round(((used * (1 - ratio)) / state.disciples.length) * royalMult));
+            d.level += addLv;
+            d.lastGain = addLv;
+            progressNotes.push(`弟子【${d.name}】Lv.${oldLv} ➔ Lv.${d.level}（+${addLv}級）`);
+          });
         }
-        addLog(`💊 將 ${used} 顆庫存丹藥按比例分配給道侶與弟子，眾人修為齊齊大進！`, 'text-emerald-300 font-semibold');
+        const summary = progressNotes.join('、');
+        addLog(`💊 將 ${used} 顆庫存丹藥按比例分配，修為顯著晉升：${summary}！`, 'text-emerald-300 font-semibold');
+        showToast(`丹藥分配完成！${summary}`, 'success');
       } else {
         let totalHerbs = 0;
         let herbPowerScore = 0;
@@ -2368,11 +2381,25 @@
         });
         if (totalHerbs <= 0) return showToast('目前無藥草庫存可分配！', 'warn');
         const levelGain = Math.max(1, Math.round(Math.log10(herbPowerScore + 1) * 1.5 * royalMult));
-        if (state.companion && ratio > 0) state.companion.level += Math.max(1, Math.round(levelGain * ratio));
-        if (state.disciples.length > 0 && ratio < 1) {
-          state.disciples.forEach(d => d.level += Math.max(1, Math.round((levelGain * (1 - ratio)) / state.disciples.length)));
+        if (state.companion && ratio > 0) {
+          const oldLv = state.companion.level;
+          const addLv = Math.max(1, Math.round(levelGain * ratio));
+          state.companion.level += addLv;
+          state.companion.lastGain = addLv;
+          progressNotes.push(`道侶【${state.companion.name}】Lv.${oldLv} ➔ Lv.${state.companion.level}（+${addLv}級）`);
         }
-        addLog(`🌱 將 ${totalHerbs} 株各階藥草（總藥力 ${herbPowerScore}）按比例賞賜給道侶與弟子煉化，眾人等級大幅提升！`, 'text-teal-300 font-semibold');
+        if (state.disciples.length > 0 && ratio < 1) {
+          state.disciples.forEach(d => {
+            const oldLv = d.level;
+            const addLv = Math.max(1, Math.round((levelGain * (1 - ratio)) / state.disciples.length));
+            d.level += addLv;
+            d.lastGain = addLv;
+            progressNotes.push(`弟子【${d.name}】Lv.${oldLv} ➔ Lv.${d.level}（+${addLv}級）`);
+          });
+        }
+        const summary = progressNotes.join('、');
+        addLog(`🌱 將 ${totalHerbs} 株各階藥草（總藥力 ${herbPowerScore}）按比例賞賜煉化，等級顯著提升：${summary}！`, 'text-teal-300 font-semibold');
+        showToast(`藥草分配完成！${summary}`, 'success');
       }
       renderAll();
     }
@@ -2780,10 +2807,13 @@
 
       const compBox = document.getElementById('companion-box');
       if (state.companion) {
+        const compGainBadge = state.companion.lastGain
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">⬆ +${state.companion.lastGain}級</span>`
+          : '';
         compBox.innerHTML = `
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-bold text-pink-300">💕 道侶：${state.companion.name}（Lv.${state.companion.level}）</div>
+              <div class="font-bold text-pink-300">💕 道侶：${state.companion.name}（Lv.${state.companion.level}）${compGainBadge}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">道心契合度：${state.companion.intimacy}%</div>
             </div>
             <button onclick="dualCultivate()" class="px-3 py-1.5 rounded-lg bg-pink-600/30 hover:bg-pink-600/45 text-pink-200 border border-pink-500/40 font-semibold">✨ 雙修一季</button>
@@ -2797,12 +2827,17 @@
       if (state.disciples.length === 0) {
         discBox.innerHTML = `<div class="text-slate-500 bg-slate-900/60 p-2 rounded-lg">尚無門下弟子（需金丹以上方可收徒）</div>`;
       } else {
-        discBox.innerHTML = state.disciples.map(d => `
-          <div class="bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
-            <span class="text-slate-200 font-semibold">弟子：${d.name}</span>
-            <span class="text-amber-300">修為 Lv.${d.level}</span>
-          </div>
-        `).join('');
+        discBox.innerHTML = state.disciples.map(d => {
+          const discGainBadge = d.lastGain
+            ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">⬆ +${d.lastGain}級</span>`
+            : '';
+          return `
+            <div class="bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-200 font-semibold">弟子：${d.name}</span>
+              <span class="text-amber-300 font-semibold">修為 Lv.${d.level}${discGainBadge}</span>
+            </div>
+          `;
+        }).join('');
       }
 
       document.getElementById('cave-level').textContent = state.caveLv > 0 ? `Lv.${state.caveLv} 聚靈洞府` : 'Lv.0 荒野露宿';
