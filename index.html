@@ -59,7 +59,7 @@
         <span class="text-2xl">☯️</span>
         <div>
           <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-400 gold-glow tracking-wider">太初長生錄：因果編年史</h1>
-          <p class="text-[11px] text-slate-400">一季一回合・五方因果抉擇・八藝主修煉製自用隨階升價變現</p>
+          <p class="text-[11px] text-slate-400">一季一回合・六方因果抉擇・八藝主修煉製自用隨階升價變現</p>
         </div>
       </div>
 
@@ -224,7 +224,7 @@
       <!-- 因果編年紀事日誌與遭遇事件互動 -->
       <div class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與五方奇遇</h3>
+          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與六方奇遇</h3>
           <div class="flex items-center gap-1.5">
             <button id="center-tab-story" onclick="switchCenterView('story')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">編年歷練</button>
             <button id="center-tab-physiques" onclick="switchCenterView('physiques')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-purple-200 border border-purple-500/40 hover:bg-slate-700 transition">🧬 五十一體質譜</button>
@@ -238,10 +238,10 @@
           <!-- 當前遭遇抉擇區 -->
           <div class="bg-slate-900/90 rounded-xl p-3.5 border border-amber-500/25 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="encounter-title" class="font-bold text-sm text-amber-200">【本季因果抉擇】五方機緣浮現（五選一）</span>
+              <span id="encounter-title" class="font-bold text-sm text-amber-200">【本季因果抉擇】六方機緣浮現（六選一）</span>
               <button onclick="generateEncounter(true)" class="text-xs text-amber-400 hover:underline">🔄 耗神推演新機緣</button>
             </div>
-            <p id="encounter-desc" class="text-xs text-slate-300">每季（每回合）可自五項因果機緣中擇一而行；已學過之法術與已拿過之法寶亦可隨時於左側切換換回。</p>
+            <p id="encounter-desc" class="text-xs text-slate-300">每季（每回合）可自六項因果機緣中擇一而行；已學過之法術與已拿過之法寶亦可隨時於左側切換換回。</p>
             <div id="encounter-options" class="grid grid-cols-1 gap-2 pt-1"></div>
           </div>
         </div>
@@ -1628,8 +1628,8 @@
 
       if (unobtainedEquips.length > 0) {
         const pickEquip = unobtainedEquips[(state.turn * 2 + curTier) % unobtainedEquips.length];
-        // 仙市奇貨隨修為大階層提升價格，且階級差距顯著拉大
-        const equipPrice = Math.round(pickEquip.baseCost * Math.pow(2.45, curTier));
+        // 不同階層的法寶武器價差大幅拉開（隨修為大階層呈 3.6 倍指數跨度躍升）
+        const equipPrice = Math.round(pickEquip.baseCost * Math.pow(3.6, curTier));
         const equipPower = Math.round(pickEquip.basePower * (1 + curTier * 1.15));
         const isNatalSlot = pickEquip.slot === 'natal1';
 
@@ -1667,7 +1667,7 @@
           }
         });
       } else {
-        const forgeBonusCost = Math.round(60 * Math.pow(2.45, curTier));
+        const forgeBonusCost = Math.round(60 * Math.pow(3.6, curTier));
         options.push({
           title: `仙市奇貨：聘請神匠淬鍊隨身神兵護甲（${forgeBonusCost} ${realm.currency}）`,
           desc: `諸天奇珍名器皆已收錄寶庫，可花費 ${forgeBonusCost} ${realm.currency}請煉器大宗師強化全身戰力。`,
@@ -1895,6 +1895,28 @@
         action: () => {
           advanceTime(1);
           pickFifth.run();
+        }
+      });
+
+      // 選項 6：雲遊鬥爭提升戰力（以生死搏殺與實戰磨礪大幅提升綜合戰力為主軸）
+      const duelFoes = ['劫修惡霸', '荒古大妖', '宗門天驕', '魔道散修', '古戰場英靈', '跨界巡察使'];
+      const foeName = duelFoes[(state.turn + curTier) % duelFoes.length];
+      const basePowerGain = Math.round((22 + curTier * 28) * Math.pow(1.22, curTier));
+      options.push({
+        title: `雲遊鬥爭提升戰力・激戰【${curTierName}境・${foeName}】`,
+        desc: `主動雲遊四方與強敵搏殺磨礪殺伐之術，以大幅提升綜合戰力（預計戰力 +${basePowerGain} 以上）為主軸，並繳獲戰利品。`,
+        action: () => {
+          advanceTime(1);
+          const combatBonus = Math.round(basePowerGain * (1 + (state.comprehension || 10) * 0.01));
+          state.power += combatBonus;
+          const spoilWealth = Math.round((30 + curTier * 40) * Math.pow(1.4, curTier));
+          state.wealth += spoilWealth;
+          const minorMana = Math.round(state.maxMana * 0.12);
+          gainMana(minorMana, true);
+          addLog(
+            `⚔️ 雲遊四方與【${curTierName}境・${foeName}】生死鬥爭一季！浴血磨礪殺伐之道，綜合戰力暴增 +${combatBonus}，並繳獲戰利品 ${spoilWealth} ${realm.currency}！`,
+            'text-rose-300 font-bold'
+          );
         }
       });
 
