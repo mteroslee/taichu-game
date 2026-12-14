@@ -141,6 +141,16 @@
             <div id="ui-physique-name" class="text-xs font-bold text-amber-200 mt-0.5">1. 凡胎道體</div>
             <div id="ui-physique-desc" class="text-[11px] text-purple-200/80 mt-0.5">無特殊天賦加成，凡心向道，一切全憑機緣與苦修。</div>
           </div>
+
+          <!-- 先天至寶特權卡片（無品階、不佔裝備欄） -->
+          <div id="ui-innate-treasure-box" class="hidden px-3 py-2 rounded-xl bg-amber-950/40 border border-amber-400/45">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-amber-200 font-semibold">✨ 先天至寶・本源特權</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 text-[10px] font-bold">超脫品階・永不損毀</span>
+            </div>
+            <div id="ui-innate-treasure-name" class="text-xs font-bold text-yellow-300 mt-0.5"></div>
+            <div id="ui-innate-treasure-desc" class="text-[11px] text-amber-100/85 mt-0.5"></div>
+          </div>
         </div>
 
         <!-- 法力累積進度條（同階層 1-10 層自動升級，跨階層需確認） -->
@@ -683,18 +693,18 @@
       { id: 'bg10', name: '修仙皇族旁支', cost: 3, wealth: 600, atk: 8, def: 8, heart: 6, artBonus: { alchemy: 1, artifact: 1 }, startArts: { mainArt: { name: '紫微帝皇訣', tier: 2 }, subArt: { name: '龍氣溫養功', tier: 1 }, escapeArt: { name: '御風遊龍步', tier: 1 }, attackArt: { name: '皇極驚世拳', tier: 1 }, bodyArt: { name: '金龍護體罡', tier: 1 } }, desc: '出身修仙世家旁系，起步資源與功法豐厚' }
     ];
 
-    // 先天至寶池（每次開局隨機抽6樣）
+    // 先天至寶池（無品階可言，屬於先天特權／本源技能，不佔身上裝備欄）
     const TREASURE_POOL = [
-      { id: 'tr1', name: '掌天小綠瓶', cost: 4, slot: 'talisman1', tier: 3, desc: '神秘綠瓶，大幅提升靈藥催熟與修煉效率', bonus: { cultMult: 1.25 } },
-      { id: 'tr2', name: '太初混沌珠', cost: 4, slot: 'talisman1', tier: 3, desc: '內蘊混沌氣息，全靈根修煉加成並護持神魂', bonus: { cultMult: 1.2, def: 20 } },
-      { id: 'tr3', name: '造化玉碟殘片', cost: 3, slot: 'talisman1', tier: 3, desc: '銘刻大道紋理，道心悟性暴增', bonus: { heart: 15 } },
-      { id: 'tr4', name: '誅仙古劍胚', cost: 3, slot: 'weapon', tier: 3, desc: '殺伐第一劍胚，攻伐威能大幅提升', bonus: { atk: 28 } },
-      { id: 'tr5', name: '玄黃玲瓏塔', cost: 3, slot: 'armor1', tier: 3, desc: '立於頭頂先天不敗，防禦與渡劫護身極強', bonus: { def: 28 } },
-      { id: 'tr6', name: '山河社稷圖卷', cost: 2, slot: 'talisman1', tier: 2, desc: '內藏洞天福地，洞府靈氣與奇遇機率提升', bonus: { cultMult: 1.15 } },
-      { id: 'tr7', name: '東皇太一鐘影', cost: 3, slot: 'talisman1', tier: 3, desc: '鎮壓鴻蒙氣運，攻防兼備', bonus: { atk: 16, def: 16 } },
-      { id: 'tr8', name: '神農百草鼎', cost: 2, slot: 'talisman1', tier: 2, desc: '上古藥鼎，丹道造詣與藥草品質提升', bonus: { artKey: 'alchemy', heart: 8 } },
-      { id: 'tr9', name: '天機龜甲羅盤', cost: 2, slot: 'talisman1', tier: 2, desc: '推演天機凶吉，占卜與尋脈大增', bonus: { artKey: 'divination', speed: 8 } },
-      { id: 'tr10', name: '九天鯤鵬羽翼', cost: 2, slot: 'mount', tier: 2, desc: '極速飛行靈寶，身法遁速天下無雙', bonus: { speed: 22 } }
+      { id: 'tr1', name: '掌天小綠瓶', cost: 4, privilege: '【天道催靈】每日自動凝練靈液，修煉效率永久提升 25%', desc: '神秘綠瓶融於神魂，無品階可言，催熟萬物靈韻', bonus: { cultMult: 1.25 } },
+      { id: 'tr2', name: '太初混沌珠', cost: 4, privilege: '【混沌闢界】全靈根修煉增幅 20% 且護持神魂防禦大增', desc: '內蘊鴻蒙混沌本源，超脫品階束縛，萬劫不磨', bonus: { cultMult: 1.2, def: 20 } },
+      { id: 'tr3', name: '造化玉碟殘片', cost: 3, privilege: '【大道推演】道心悟性永久暴增，參悟神通事半功倍', desc: '銘刻三千大道紋理，直指本源之先天神通', bonus: { heart: 15 } },
+      { id: 'tr4', name: '誅仙古劍胎', cost: 3, privilege: '【先天劍意】神魂蘊養無上殺伐劍氣，攻伐威能暴漲', desc: '先天殺伐本源所化，無形劍意常駐周身', bonus: { atk: 28 } },
+      { id: 'tr5', name: '玄黃玲瓏塔影', cost: 3, privilege: '【玄黃不敗】立於神魂之上先天立於不敗，護身極強', desc: '開天玄黃功德所凝，超脫後天法寶品階之列', bonus: { def: 28 } },
+      { id: 'tr6', name: '山河社稷圖卷', cost: 2, privilege: '【掌中洞天】自帶先天小洞天，洞府與修煉效率提升 15%', desc: '山河氣運融於命格，隨時吞吐天地精氣', bonus: { cultMult: 1.15 } },
+      { id: 'tr7', name: '東皇太一鐘影', cost: 3, privilege: '【鴻蒙鎮運】鎮壓己身氣運，攻伐與護身兼備', desc: '太古鐘聲常鳴識海，諸邪退避', bonus: { atk: 16, def: 16 } },
+      { id: 'tr8', name: '神農百草鼎印', cost: 2, privilege: '【先天藥靈】丹道造詣先天 +1，辨識天下百草藥性', desc: '神農本源印記，煉丹與分配丹藥收益大增', bonus: { artKey: 'alchemy', heart: 8 } },
+      { id: 'tr9', name: '天機龜甲羅盤', cost: 2, privilege: '【趨吉避凶】占卜造詣先天 +1，洞悉秘境天機與身法', desc: '天機本源烙印，逢凶化吉、尋脈如神', bonus: { artKey: 'divination', speed: 8 } },
+      { id: 'tr10', name: '九天鯤鵬真羽', cost: 2, privilege: '【扶搖九萬】身法遁速先天暴增，縱橫三界來去自如', desc: '太古鯤鵬本命真羽化入血脈，不佔任何裝備欄位', bonus: { speed: 22 } }
     ];
 
     const SHATTERED_CHARS = ['墟', '荒', '寂', '幽', '燼', '溟', '淵', '玄', '蒼', '殞', '裂', '古', '蝕', '霧', '殤'];
@@ -943,10 +953,11 @@
         }`;
         btn.innerHTML = `
           <div class="flex justify-between items-center font-bold text-xs">
-            <span>${tr.name} <span class="text-[10px] text-purple-300">[${getTierChineseName(tr.tier)}]</span></span>
+            <span>${tr.name} <span class="text-[10px] text-amber-300">[先天特權・無品階]</span></span>
             <span class="text-purple-300">消耗 ${tr.cost} 氣運</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">${tr.desc}</p>
+          <p class="text-[11px] text-amber-200/90 mt-1">${tr.privilege}</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">${tr.desc}（不佔身上裝備欄）</p>
         `;
         trContainer.appendChild(btn);
       });
@@ -1010,19 +1021,15 @@
         mount: null
       };
 
-      if (tr) {
-        equipment[tr.slot] = { name: tr.name, tier: tr.tier, isCore: true };
-      }
-
       let bonusWealth = 0;
       if (remainLuck >= 5) {
-        equipment.talisman2 = { name: '家傳古寶・太初護心玉佩', tier: 3, isCore: true };
+        equipment.talisman1 = { name: '家傳古寶・太初護心玉佩', tier: 3, isCore: true };
         bonusWealth = 200;
       } else if (remainLuck >= 3) {
-        equipment.weapon = equipment.weapon || { name: '家傳寶貝・祖傳青鋒劍', tier: 2, isCore: true };
+        equipment.weapon = { name: '家傳寶貝・祖傳青鋒劍', tier: 2, isCore: true };
         bonusWealth = 120;
       } else if (remainLuck >= 1) {
-        equipment.talisman2 = { name: '隨身寶物・家傳平安玉符', tier: 1, isCore: false };
+        equipment.talisman1 = { name: '隨身寶物・家傳平安玉符', tier: 1, isCore: false };
         bonusWealth = remainLuck * 50;
       }
 
@@ -1042,6 +1049,7 @@
         bg: bg.name,
         spiritRootId: rootObj.id,
         physiqueId: physObj.id,
+        innateTreasure: tr ? { id: tr.id, name: tr.name, privilege: tr.privilege, desc: tr.desc } : null,
         world: 'lower',
         shatteredRealm: null,
         shatteredTurnsLeft: 0,
@@ -1098,7 +1106,7 @@
       document.getElementById('new-game-modal').classList.add('hidden');
       addLog(`命盤已定！你以【${bg.name}】之身覺醒【${rootObj.name}】與【${physObj.name}】，踏入${WORLD_NAMES[state.world]}！`, 'text-amber-300 font-semibold');
       if (tr) {
-        addLog(`先天至寶【${tr.name}】隨身護道，助你開啟長生因果！`, 'text-purple-300');
+        addLog(`先天至寶【${tr.name}】融於神魂，覺醒本源特權：${tr.privilege}！`, 'text-purple-300');
       }
       generateFourOptionEvent();
       renderAll();
@@ -2050,6 +2058,16 @@
       document.getElementById('ui-physique-badge').textContent = physObj.rank;
       document.getElementById('ui-physique-name').textContent = `${physObj.id}. ${physObj.name}`;
       document.getElementById('ui-physique-desc').textContent = physObj.desc;
+
+      // 先天至寶特權顯示（無品階、不佔裝備欄）
+      const itBox = document.getElementById('ui-innate-treasure-box');
+      if (state.innateTreasure) {
+        itBox.classList.remove('hidden');
+        document.getElementById('ui-innate-treasure-name').textContent = state.innateTreasure.name;
+        document.getElementById('ui-innate-treasure-desc').textContent = state.innateTreasure.privilege;
+      } else {
+        itBox.classList.add('hidden');
+      }
 
       document.getElementById('ui-sub-layer').textContent = `第 ${state.subLayer} 層`;
       document.getElementById('ui-exp-text').textContent = `${state.exp} / ${realm.expBase}`;
