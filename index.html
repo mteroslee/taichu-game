@@ -179,6 +179,9 @@
         <button id="ascend-btn" onclick="triggerRealmAscension()" class="hidden w-full py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg hover:brightness-110 transition">
           🌌 感應飛昇天門（跨界洗禮・70%毀裝風險）
         </button>
+        <button id="reincarnate-btn" onclick="reincarnateNextCycle()" class="hidden w-full py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-purple-600 text-white shadow-lg hover:brightness-110 transition">
+          ♻️ 合道圓滿・轉世下一輪遊戲（悟性+6・戰力+35・主修八藝+3）
+        </button>
       </div>
 
       <!-- 身上裝備清單 -->
@@ -361,7 +364,7 @@
     </div>
   </div>
 
-  <!-- 開局先天命盤配置視窗（先天氣運點數改為 25 點） -->
+  <!-- 開局先天命盤配置視窗（先天氣運點數 25 點） -->
   <div id="new-game-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="xianxia-card rounded-2xl max-w-5xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -468,7 +471,7 @@
 
     // 先天至寶特權資料庫（共 20 樣無品階先天大道至寶・不佔裝備欄・加成皆以 % 呈現並全數實作於遊戲機制中）
     const ALL_INNATE_TREASURES = [
-      { id: 'pearl', name: '太初造化珠', cost: 4, powerPct: 0.05, compPct: 0.05, cultPct: 0.25, lifePct: 0.05, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '服食丹藥法力收益 +30%，閉關吐納法力 +25%，戰力・悟性・壽元各 +5%，跨界永不損毀。' },
+      { id: 'pearl', name: '太初造化珠', cost: 4, powerPct: 0.05, compPct: 0.05, cultPct: 0.25, lifePct: 0.05, pillPct: 0.30, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '服食丹藥法力收益 +30%，閉關吐納法力 +25%，戰力・悟性・壽元各 +5%，跨界永不損毀。' },
       { id: 'mirror', name: '乾坤因果鏡', cost: 4, powerPct: 0.08, compPct: 0.12, cultPct: 0.08, lifePct: 0, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0.25, desc: '殘破位面／秘境與奇遇靈石收穫 +25%，悟性 +12%、戰力 +8%、吐納 +8%，跨界永不損毀。' },
       { id: 'cauldron', name: '混沌萬靈鼎', cost: 5, powerPct: 0.10, compPct: 0.10, cultPct: 0.15, lifePct: 0.08, pillPct: 0.30, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '服食靈丹法力收益 +30%，閉關吐納 +15%、壽元 +8%，戰力與悟性各 +10%，跨界永不損毀。' },
       { id: 'bell', name: '東皇太一鐘', cost: 5, powerPct: 0.24, compPct: 0.05, cultPct: 0.05, lifePct: 0.10, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '綜合戰力 +24%，壽元上限 +10%，吐納與悟性各 +5%，跨界永不損毀。' },
@@ -809,6 +812,7 @@
     let initCandidateRoots = [];
     let initCandidatePhysiques = [];
     let initCandidateTreasures = [];
+    let pendingReincarnationBonus = null;
     let initArtsAlloc = {
       alchemy: 0, forging: 0, array: 0, puppet: 0,
       divination: 0, mining: 0, talisman: 0, spiritBeast: 0
@@ -1081,11 +1085,19 @@
       const artsState = {};
       EIGHT_ARTS_META.forEach(m => {
         artsState[m.key] = (initArtsAlloc[m.key] || 0) + (bgObj.arts[m.key] || 0);
+        if (pendingReincarnationBonus?.artKey === m.key) {
+          artsState[m.key] += (pendingReincarnationBonus.artBonus || 3);
+        }
       });
       const autoPrimary = initPrimaryArt || EIGHT_ARTS_META.find(m => artsState[m.key] > 0)?.key || null;
 
+      const cycleNum = (pendingReincarnationBonus?.cycle || 0) + 1;
+      const cycleCompBonus = pendingReincarnationBonus?.compBonus || 0;
+      const cyclePowerBonus = pendingReincarnationBonus?.powerBonus || 0;
+
       const s = {
         name: nameVal,
+        cycle: cycleNum,
         dynamicTitle: '',
         realmId: 0,
         turn: 1,
@@ -1099,8 +1111,8 @@
         maxMana: STAGES[0].baseMana,
         pendingBreakthrough: false,
         xuanXianPath: false,
-        power: basePower,
-        comprehension: Math.round(baseComp * (1 + compPct)),
+        power: basePower + cyclePowerBonus,
+        comprehension: Math.round((baseComp + cycleCompBonus) * (1 + compPct)),
         daoHeart: 100,
         wealth: bgObj.wealth,
         bgName: bgObj.name,
@@ -1168,8 +1180,13 @@
       }
 
       state = s;
+      pendingReincarnationBonus = null;
       document.getElementById('new-game-modal').classList.add('hidden');
-      addLog(`太初元年春季，【${state.name}】以 25 點先天氣運開局，身負「${state.root.name}」與「${state.physique.name}」，自「${state.bgName}」踏入修真界！`, 'text-amber-300 font-semibold');
+      if (cycleNum > 1) {
+        addLog(`♻️ 第 ${cycleNum} 世轉世降生！攜帶前世合道韻澤（悟性+${cycleCompBonus}、戰力+${cyclePowerBonus}、主修八藝+${s.arts[autoPrimary] ? 3 : 0}級），【${state.name}】再踏仙途！`, 'text-purple-300 font-bold');
+      } else {
+        addLog(`太初元年春季，【${state.name}】以 25 點先天氣運開局，身負「${state.root.name}」與「${state.physique.name}」，自「${state.bgName}」踏入修真界！`, 'text-amber-300 font-semibold');
+      }
       if (state.innateTreasure) {
         addLog(`神魂深處覺醒先天至寶特權【${state.innateTreasure.name}】（無品階可言，不佔身上裝備欄）。`, 'text-yellow-300');
       }
@@ -1178,6 +1195,20 @@
       }
       generateEncounter(false);
       renderAll();
+    }
+
+    function reincarnateNextCycle() {
+      if (!state || state.stageIdx < STAGES.length - 1) return;
+      pendingReincarnationBonus = {
+        cycle: (state.cycle || 1),
+        compBonus: 6,
+        powerBonus: 35,
+        artKey: state.primaryArt || null,
+        artBonus: 3
+      };
+      state = null;
+      showToast('已凝結前世合道韻澤（悟性+6、戰力+35、主修八藝+3級），請配置下一世轉生命盤！', 'success');
+      openNewGameModal();
     }
 
     function advanceTime(seasons = 1) {
@@ -1303,8 +1334,8 @@
       if (state.stageIdx >= STAGES.length - 1) {
         state.pendingBreakthrough = false;
         state.mana = 0;
-        addLog(`☯️ 你已登臨【合道】圓滿之境，身合大道、萬劫不磨！可隨時點擊右上「重開仙途」轉世下一輪遊戲。`, 'text-amber-300 font-bold');
-        showToast('已圓滿合道！可隨時重開仙途轉世下一輪！', 'success');
+        addLog(`☯️ 你已登臨【合道】圓滿之境，身合大道、萬劫不磨！可隨時點擊「合道圓滿・轉世下一輪遊戲」轉世重修。`, 'text-amber-300 font-bold');
+        showToast('已圓滿合道！可隨時轉世下一輪遊戲！', 'success');
         renderAll();
         return;
       }
@@ -1754,7 +1785,11 @@
             { slot: 'weapon', name: '殘缺古龍劍', basePower: 28 },
             { slot: 'armor', name: '秘境星紋甲', basePower: 26 },
             { slot: 'natal1', name: '太初造化印（仿）', basePower: 36, isNatal: true },
-            { slot: 'mount', name: '幽冥玄豹獸', basePower: 30 }
+            { slot: 'mount', name: '幽冥玄豹獸', basePower: 30 },
+            { slot: 'weapon', name: '歸墟斬邪刀', basePower: 42 },
+            { slot: 'armor', name: '青蓮淨世袍', basePower: 40 },
+            { slot: 'natal1', name: '混沌珠影', basePower: 52, isNatal: true },
+            { slot: 'mount', name: '九霄靈鶴輦', basePower: 45 }
           ];
           const availEquips = realmLootEquips.filter(e => !state.obtainedEquipNames.includes(e.name));
           if (availEquips.length > 0 && (isSecretRealm || Math.random() < 0.65)) {
@@ -1960,6 +1995,31 @@
         showToast(`【${meta.name}】目前為 Lv.0，請先研習入門至 Lv.1 後方可專心修煉產出！`, 'warn');
         return;
       }
+
+      // 專心修煉需消耗對應藥草或靈石
+      const realm = REALMS[state.realmId];
+      let costSummary = '';
+      if (key === 'alchemy' || key === 'spiritBeast') {
+        if ((state.herbs.common || 0) > 0) {
+          state.herbs.common -= 1;
+          costSummary = '消耗 1 株凡階靈草';
+        } else if ((state.herbs.spirit || 0) > 0) {
+          state.herbs.spirit -= 1;
+          costSummary = '消耗 1 株靈階仙草';
+        } else {
+          showToast(`專心修煉【${meta.name}】需消耗至少 1 株凡階或靈階藥草，目前藥草不足！`, 'warn');
+          return;
+        }
+      } else {
+        const stoneCost = 25 * (1 + state.stageIdx);
+        if (state.wealth < stoneCost) {
+          showToast(`專心修煉【${meta.name}】需消耗 ${stoneCost} ${realm.currency}，目前餘額不足！`, 'warn');
+          return;
+        }
+        state.wealth -= stoneCost;
+        costSummary = `消耗 ${stoneCost} ${realm.currency}`;
+      }
+
       advanceTime(1);
       state.artExp = (state.artExp || 0) + 1;
       const needExp = curLv + 1;
@@ -1974,7 +2034,8 @@
 
       ensureArtProducts();
       const prodMeta = ART_PRODUCT_META.find(p => p.artKey === key) || ART_PRODUCT_META[0];
-      const yieldCount = 1 + Math.floor(state.arts[key] / 2);
+      const scarcityBonus = prodMeta.basePrice >= 160 ? 0 : (prodMeta.basePrice >= 90 ? 1 : 2);
+      const yieldCount = 1 + Math.floor(state.arts[key] / 2) + scarcityBonus;
       if (prodMeta.key === 'pill') {
         state.pills += yieldCount;
         state.artProducts.pill = state.pills;
@@ -1983,7 +2044,7 @@
       }
 
       const yieldText = `產出【${prodMeta.icon} ${prodMeta.name}】${yieldCount} 份（可自用或按當前【${STAGES[state.stageIdx].name}】高價賣出）`;
-      addLog(`🧘 專心修煉主修【${meta.name}】一季，${yieldText}${levelUpMsg}`, 'text-amber-300 font-semibold');
+      addLog(`🧘 專心修煉主修【${meta.name}】一季（${costSummary}），${yieldText}${levelUpMsg}`, 'text-amber-300 font-semibold');
       showToast(`專心修煉【${meta.name}】完成！${yieldText}`, 'success');
       generateEncounter(false);
       renderAll();
@@ -2425,8 +2486,16 @@
         treasBox.classList.add('hidden');
       }
 
-      const xuanTag = state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13 ? '・玄仙體修直指大羅' : '';
-      document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層${xuanTag}`;
+      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13) {
+        const xuanNumeral = ['一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重', '圓滿'];
+        const xuanRank = state.stageIdx >= 13 && state.subLayer >= 10
+          ? '圓滿（直指大羅）'
+          : `${xuanNumeral[Math.min(8, Math.max(0, state.subLayer - 1))]}（直指大羅）`;
+        document.getElementById('char-stage').textContent = `玄仙 ${xuanRank}`;
+      } else {
+        document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層`;
+      }
+
       const manaPct = Math.min(100, Math.round((state.mana / state.maxMana) * 100));
       document.getElementById('mana-bar').style.width = `${manaPct}%`;
       document.getElementById('char-mana').textContent = state.mana;
@@ -2446,6 +2515,12 @@
         ascBtn.classList.remove('hidden');
       } else {
         ascBtn.classList.add('hidden');
+      }
+
+      const reinBtn = document.getElementById('reincarnate-btn');
+      if (reinBtn) {
+        if (state.stageIdx >= STAGES.length - 1) reinBtn.classList.remove('hidden');
+        else reinBtn.classList.add('hidden');
       }
 
       const eqPower = Object.values(state.equipment).reduce((sum, e) => sum + (e ? e.power : 0), 0);
