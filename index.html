@@ -59,7 +59,7 @@
         <span class="text-2xl">☯️</span>
         <div>
           <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-400 gold-glow tracking-wider">太初長生錄：因果編年史</h1>
-          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・八藝主修煉製自用隨階升價變現</p>
+          <p class="text-[11px] text-slate-400">一季一回合・五方因果抉擇・八藝主修煉製自用隨階升價變現</p>
         </div>
       </div>
 
@@ -108,7 +108,6 @@
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
               <h2 id="char-name" class="serif-title text-xl font-bold text-amber-300">未命名修士</h2>
-              <!-- 流傳稱呼於第50回合（第50季）之後才正式凝結產生 -->
               <span id="char-dynamic-title" class="hidden px-2 py-0.5 text-[11px] rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40 font-semibold"></span>
             </div>
             <p id="char-bg-root" class="text-xs text-slate-400 mt-1">背景：寒門散修 ｜ 靈根：五行雜靈根</p>
@@ -125,7 +124,7 @@
           <p id="char-physique-desc" class="text-[11px] text-slate-300 mt-1">無特殊異象，道心純粹，萬法皆可起步。</p>
         </div>
 
-        <!-- 先天至寶（無品階可言，屬於先天特權或本源技能，不佔裝備欄） -->
+        <!-- 先天至寶（無品階可言，屬於先天特權，不佔裝備欄） -->
         <div id="char-innate-treasure-box" class="hidden bg-gradient-to-r from-amber-950/50 via-yellow-900/25 to-slate-900/70 border border-amber-400/50 rounded-xl p-2.5 text-xs">
           <div class="flex items-center justify-between">
             <span class="text-amber-300 font-bold">✨ 先天至寶：<span id="char-innate-treasure-name" class="text-yellow-200">無</span></span>
@@ -147,7 +146,6 @@
             <span>法力：<span id="char-mana" class="text-slate-200">10</span> / <span id="char-max-mana">100</span></span>
             <span id="mana-hint" class="text-amber-400/90">同階十層自動晉升</span>
           </div>
-          <!-- 大階層突破確認按鈕 -->
           <button id="breakthrough-btn" onclick="confirmMajorBreakthrough()" class="hidden w-full py-2 mt-1 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/25 hover:brightness-110 transition animate-pulse">
             ⚡ 第十層圓滿！點擊確認跨入下一個大階層
           </button>
@@ -183,13 +181,12 @@
         </button>
       </div>
 
-      <!-- 身上裝備清單（上方列出持有靈石量；不含先天至寶；同樣武器法寶不重複獲得，已拿過可隨時換回） -->
+      <!-- 身上裝備清單 -->
       <div class="xianxia-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h3 class="serif-title text-sm font-bold text-amber-300">🛡️ 身上裝備清單</h3>
           <button onclick="openVaultModal('equip')" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 transition">🗡️ 寶庫換裝</button>
         </div>
-        <!-- 裝備清單上方醒目列出持有靈石（仙石／神石）數量 -->
         <div class="bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
           <span class="text-amber-200 font-semibold">💎 持有<span id="equip-currency-name">下界靈石</span></span>
           <span id="equip-currency-amount" class="font-bold text-amber-300 text-sm">50</span>
@@ -197,7 +194,7 @@
         <div id="equipment-list" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- 道法神通與護身（僅於遭遇中獲得，同套功法不重複獲得，可研習升級熟練度，已學過可隨時換回） -->
+      <!-- 道法神通與護身 -->
       <div class="xianxia-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="serif-title text-sm font-bold text-amber-300">📜 道法神通與護身</h3>
@@ -207,7 +204,7 @@
       </div>
     </section>
 
-    <!-- 中央欄位：因果編年歷練、五象奇遇與51種先天體質圖鑑 (5欄) -->
+    <!-- 中央欄位：因果編年歷練、五方奇遇與51種先天體質圖鑑 (5欄) -->
     <section class="lg:col-span-5 space-y-4">
       <!-- 天地靈氣與生剋狀態條 -->
       <div class="xianxia-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -215,7 +212,7 @@
           <span class="text-xs text-slate-400 block">當前區域天地靈氣屬性（一季一換）</span>
           <div class="flex items-center gap-2 mt-0.5">
             <span id="env-qi-type" class="text-base font-bold text-emerald-300">木系青靈之氣</span>
-            <span id="env-qi-effect" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">相生・修行效率提升 (+35%)</span>
+            <span id="env-qi-effect" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">同源契合・效率 +45%</span>
           </div>
         </div>
         <button onclick="shiftEnvironmentQi()" class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">🧭 尋脈換地</button>
@@ -224,7 +221,7 @@
       <!-- 因果編年紀事日誌與遭遇事件互動 -->
       <div class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與五象奇遇</h3>
+          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與五方奇遇</h3>
           <div class="flex items-center gap-1.5">
             <button id="center-tab-story" onclick="switchCenterView('story')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">編年歷練</button>
             <button id="center-tab-physiques" onclick="switchCenterView('physiques')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-purple-200 border border-purple-500/40 hover:bg-slate-700 transition">🧬 五十一體質譜</button>
@@ -235,7 +232,7 @@
         <div id="center-view-story" class="space-y-3">
           <div id="event-log" class="h-60 overflow-y-auto space-y-2 pr-1 text-xs leading-relaxed"></div>
 
-          <!-- 當前遭遇抉擇區（每季五個選擇；含購買當前修為階級裝備選項，且同款裝備與功法不重複出現） -->
+          <!-- 當前遭遇抉擇區 -->
           <div class="bg-slate-900/90 rounded-xl p-3.5 border border-amber-500/25 space-y-2.5">
             <div class="flex items-center justify-between">
               <span id="encounter-title" class="font-bold text-sm text-amber-200">【本季因果抉擇】五方機緣浮現（五選一）</span>
@@ -257,16 +254,15 @@
       </div>
     </section>
 
-    <!-- 右側固定常駐欄位：先天八藝（主修、專心修煉、八大產出隨修為階層升價）、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
+    <!-- 右側固定常駐欄位：先天八藝、道侶雙修與收徒分配、坊市耗材・藥草・洞府 (4欄) -->
     <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto pr-1">
-      <!-- 快捷錨點列 -->
       <div class="flex flex-wrap gap-1.5 bg-slate-900/90 p-2 rounded-xl border border-slate-800 text-[11px]">
         <a href="#right-arts-panel" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 transition">🔮 先天八藝</a>
         <a href="#right-social-panel" class="px-2.5 py-1 rounded-lg bg-pink-500/20 text-pink-200 border border-pink-500/40 hover:bg-pink-500/30 transition">💞 道侶雙修與收徒</a>
         <a href="#right-market-panel" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">🏺 坊市耗材・藥草・洞府</a>
       </div>
 
-      <!-- 固定面板 1：先天八藝（主修選擇、專心修煉、八大產物靈丹／奇珍／符籙／靈獸／問卦／機關／陣法／尋脈及隨階層升價） -->
+      <!-- 固定面板 1：先天八藝 -->
       <div id="right-arts-panel" class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（八大產出・隨階層升價）</h3>
@@ -284,7 +280,6 @@
 
         <div id="companion-box" class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-xs"></div>
 
-        <!-- 門下弟子 -->
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-amber-200">🎓 門下弟子（金丹以上方可收徒）</span>
@@ -293,7 +288,6 @@
           <div id="disciples-list" class="space-y-1.5 text-xs"></div>
         </div>
 
-        <!-- 藥丹與藥草按比例分配給道侶及弟子 -->
         <div class="bg-slate-900/90 p-3 rounded-xl border border-amber-500/20 space-y-2">
           <div class="flex justify-between items-center text-xs">
             <span class="font-semibold text-emerald-300">🌿 藥丹／藥草分配比例</span>
@@ -314,7 +308,6 @@
           <span class="text-[11px] text-amber-300">跨界升格貨幣・洞府坊市歸零</span>
         </div>
 
-        <!-- 洞府與坊市產業等級 -->
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
             <div class="text-slate-400">當前界域洞府</div>
@@ -328,7 +321,6 @@
           </div>
         </div>
 
-        <!-- 坊市丹藥與陣盤耗材購買 -->
         <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
           <div class="flex justify-between items-center text-xs">
             <span class="font-semibold text-amber-200">坊市丹藥與耗材（全階可購）</span>
@@ -337,7 +329,6 @@
           <div id="market-items" class="grid grid-cols-1 gap-1.5 text-xs"></div>
         </div>
 
-        <!-- 藥草階級庫存與一鍵全賣 -->
         <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
           <div class="flex justify-between items-center text-xs">
             <span class="font-semibold text-teal-300">🌱 藥草階級庫存</span>
@@ -370,21 +361,20 @@
     </div>
   </div>
 
-  <!-- 開局先天命盤配置視窗（所有先天至寶、先天體質、先天靈根與出身背景皆直接在旁展開完整說明） -->
+  <!-- 開局先天命盤配置視窗（先天氣運點數改為 25 點） -->
   <div id="new-game-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="xianxia-card rounded-2xl max-w-5xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 class="serif-title text-xl font-bold text-amber-300 gold-glow">✨ 太初命盤・轉世仙途推演</h2>
-          <p class="text-xs text-slate-400 mt-0.5">開局享有 15 點先天氣運，所有隨機顯化的至寶、體質、靈根與出身背景皆直接在旁展開完整說明供比較擇選</p>
+          <p class="text-xs text-slate-400 mt-0.5">開局享有 25 點先天氣運，所有隨機顯化的至寶、體質、靈根與出身背景皆直接在旁展開完整說明供比較擇選</p>
         </div>
         <div class="text-right">
           <span class="text-xs text-slate-400 block">剩餘先天氣運點</span>
-          <span id="luck-points-display" class="text-xl font-black text-amber-400">15</span>
+          <span id="luck-points-display" class="text-xl font-black text-amber-400">25</span>
         </div>
       </div>
 
-      <!-- 道號設定 -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex-1">
           <label class="text-xs text-slate-300 block mb-1">修士道號（流傳稱呼將於第 50 季後凝結）</label>
@@ -395,7 +385,6 @@
         </div>
       </div>
 
-      <!-- 先天至寶特權（20寶庫隨機 6 選 1，開出內容說明直接在旁邊一覽無遺，加成以 % 呈現） -->
       <div class="bg-slate-900/75 border border-amber-500/35 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-amber-300">✨ 1. 先天至寶特權（20寶庫隨機顯化 6 樣・無品階・不佔裝備欄・%加成）</span>
@@ -404,7 +393,6 @@
         <div id="treasure-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- 先天體質（凡胎 + 隨機 5 道體，開出內容說明直接在旁邊）與先天靈根（隨機 6 選 1） -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="bg-slate-900/75 border border-purple-500/35 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -423,7 +411,6 @@
         </div>
       </div>
 
-      <!-- 起始頁面：先天八藝起始悟性與【主修八藝】設定 -->
       <div class="bg-slate-900/75 border border-amber-500/30 rounded-xl p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性與【主修八藝】設定（每級消耗 1 氣運・主修可額外獲得專精加成）</span>
@@ -435,7 +422,6 @@
         <div id="init-arts-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
       </div>
 
-      <!-- 隨機六樣出身背景 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-amber-300">5. 擇一出身背景（每局隨機六樣・草根開局可能無初始功法或護身）</span>
@@ -445,7 +431,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-        <span class="text-xs text-slate-400">💡 剩餘未用完的氣運點將自動轉化為隨身寶物或家傳寶貝（放入法寶槽位）</span>
+        <span class="text-xs text-slate-400">💡 剩餘未用完的氣運點將自動轉化為隨身家傳寶貝（放入法寶槽位）</span>
         <button onclick="startNewGame()" class="px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg hover:brightness-110 transition">
           踏入仙途 🚀
         </button>
@@ -453,7 +439,7 @@
     </div>
   </div>
 
-  <!-- 道藏殿／神兵寶庫換回視窗（已學過的法術、已拿過的法寶可以再換回來） -->
+  <!-- 道藏殿／神兵寶庫換回視窗 -->
   <div id="vault-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="xianxia-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -472,39 +458,38 @@
   </div>
 
   <script>
-    // ==================== 核心資料庫定義 ====================
+    const INITIAL_LUCK_POINTS = 25;
+
     const REALMS = [
       { id: 0, name: '下界・凡塵修真界', currency: '下界靈石', mult: 1 },
       { id: 1, name: '靈界・九霄上界', currency: '靈界仙石', mult: 10 },
       { id: 2, name: '真仙界・太初神域', currency: '真仙界神石', mult: 100 }
     ];
 
-    // 先天至寶特權資料庫（共 20 樣無品階先天大道至寶・不佔裝備欄・加成皆以百分比 % 呈現）
+    // 先天至寶特權資料庫（共 20 樣無品階先天大道至寶・不佔裝備欄・加成皆以 % 呈現並全數實作於遊戲機制中）
     const ALL_INNATE_TREASURES = [
-      { id: 'pearl', name: '太初造化珠', cost: 4, powerPct: 0.05, compPct: 0.05, cultPct: 0.25, lifePct: 0.05, desc: '先天大道特權：閉關吐納法力 +25%，戰力・悟性・壽元各 +5%，跨界永不損毀。' },
-      { id: 'mirror', name: '乾坤因果鏡', cost: 4, powerPct: 0.08, compPct: 0.12, cultPct: 0.08, lifePct: 0, desc: '先天大道特權：殘破位面／秘境與奇遇靈石收穫 +25%，悟性 +12%、戰力 +8%，跨界永不損毀。' },
-      { id: 'cauldron', name: '混沌萬靈鼎', cost: 5, powerPct: 0.10, compPct: 0.10, cultPct: 0.15, lifePct: 0.08, desc: '先天大道特權：丹道服丹藥效 +30%，吐納 +15%、戰力與悟性各 +10%，跨界永不損毀。' },
-      { id: 'bell', name: '東皇太一鐘', cost: 5, powerPct: 0.24, compPct: 0.05, cultPct: 0.05, lifePct: 0.10, desc: '先天大道特權：綜合戰力 +24%，壽元 +10%，吐納與悟性各 +5%，跨界永不損毀。' },
-      { id: 'hetu', name: '河圖洛書卷', cost: 4, powerPct: 0.05, compPct: 0.25, cultPct: 0.12, lifePct: 0, desc: '先天大道特權：悟性 +25%，洞府聚靈 +20%，吐納 +12%，跨界永不損毀。' },
-      { id: 'mountain_map', name: '山河社稷圖', cost: 4, powerPct: 0.10, compPct: 0.08, cultPct: 0.12, lifePct: 0.12, desc: '先天大道特權：洞府聚靈 +40%，壽元與吐納各 +12%，戰力 +10%，跨界永不損毀。' },
-      { id: 'lotus', name: '輪迴紫金蓮', cost: 5, powerPct: 0.08, compPct: 0.12, cultPct: 0.15, lifePct: 0.35, desc: '先天大道特權：壽元上限 +35%，吐納 +15%、悟性 +12%，跨界永不損毀。' },
-      { id: 'sword_intent', name: '誅仙古劍意', cost: 5, powerPct: 0.30, compPct: 0.06, cultPct: 0.05, lifePct: 0, desc: '先天大道特權：綜合戰力 +30%，悟性 +6%、吐納 +5%，跨界永不損毀。' },
-      { id: 'wood_heart', name: '崑崙神木心', cost: 3, powerPct: 0.06, compPct: 0.10, cultPct: 0.15, lifePct: 0.18, desc: '先天大道特權：壽元 +18%，吐納 +15%、悟性 +10%，每季凝生靈草，跨界永不損毀。' },
-      { id: 'seal', name: '九幽冥皇印', cost: 4, powerPct: 0.20, compPct: 0.10, cultPct: 0.08, lifePct: 0.10, desc: '先天大道特權：綜合戰力 +20%，悟性與壽元各 +10%，吐納 +8%，跨界永不損毀。' },
-      { id: 'star_orb', name: '星辰周天儀', cost: 3, powerPct: 0.08, compPct: 0.16, cultPct: 0.18, lifePct: 0.05, desc: '先天大道特權：吐納 +18%、悟性 +16%、戰力 +8%，跨界永不損毀。' },
-      { id: 'gourd', name: '鴻蒙紫氣葫', cost: 6, powerPct: 0.18, compPct: 0.20, cultPct: 0.20, lifePct: 0.12, desc: '先天大道特權：吐納 +20%、悟性 +20%、戰力 +18%、壽元 +12%，跨界永不損毀。' },
-      { id: 'pangu_axe', name: '盤古開天斧意', cost: 6, powerPct: 0.36, compPct: 0.08, cultPct: 0.08, lifePct: 0.08, desc: '先天大道特權：綜合戰力 +36%，吐納、悟性與壽元各 +8%，跨界永不損毀。' },
-      { id: 'xuanyuan_sword', name: '軒轅人皇劍魄', cost: 5, powerPct: 0.22, compPct: 0.14, cultPct: 0.10, lifePct: 0.12, desc: '先天大道特權：戰力 +22%、悟性 +14%、壽元 +12%、吐納 +10%，跨界永不損毀。' },
-      { id: 'sanjiao_banner', name: '太上杏黃旗', cost: 4, powerPct: 0.18, compPct: 0.10, cultPct: 0.10, lifePct: 0.20, desc: '先天大道特權：壽元 +20%、戰力 +18%，吐納與悟性各 +10%，跨界永不損毀。' },
-      { id: 'six_soul_fan', name: '七寶妙樹枝', cost: 5, powerPct: 0.10, compPct: 0.28, cultPct: 0.14, lifePct: 0.08, desc: '先天大道特權：悟性 +28%、吐納 +14%、戰力 +10%、壽元 +8%，跨界永不損毀。' },
-      { id: 'time_hourglass', name: '歲月長河沙漏', cost: 5, powerPct: 0.08, compPct: 0.14, cultPct: 0.22, lifePct: 0.28, desc: '先天大道特權：壽元 +28%、吐納 +22%、悟性 +14%，跨界永不損毀。' },
-      { id: 'wealth_bowl', name: '多寶聚財金缽', cost: 4, powerPct: 0.10, compPct: 0.12, cultPct: 0.10, lifePct: 0.10, desc: '先天大道特權：坊市收益 +45%、奇遇靈石 +20%，全屬性各 +10%，跨界永不損毀。' },
-      { id: 'chaos_jade_disc', name: '造化玉碟殘片', cost: 6, powerPct: 0.16, compPct: 0.32, cultPct: 0.18, lifePct: 0.12, desc: '先天大道特權：悟性 +32%、吐納 +18%、戰力 +16%、壽元 +12%，跨界永不損毀。' },
-      { id: 'kunpeng_feather', name: '太古鯤鵬真羽', cost: 4, powerPct: 0.16, compPct: 0.18, cultPct: 0.16, lifePct: 0.10, desc: '先天大道特權：悟性 +18%、戰力與吐納各 +16%、壽元 +10%，跨界永不損毀。' }
+      { id: 'pearl', name: '太初造化珠', cost: 4, powerPct: 0.05, compPct: 0.05, cultPct: 0.25, lifePct: 0.05, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '服食丹藥法力收益 +30%，閉關吐納法力 +25%，戰力・悟性・壽元各 +5%，跨界永不損毀。' },
+      { id: 'mirror', name: '乾坤因果鏡', cost: 4, powerPct: 0.08, compPct: 0.12, cultPct: 0.08, lifePct: 0, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0.25, desc: '殘破位面／秘境與奇遇靈石收穫 +25%，悟性 +12%、戰力 +8%、吐納 +8%，跨界永不損毀。' },
+      { id: 'cauldron', name: '混沌萬靈鼎', cost: 5, powerPct: 0.10, compPct: 0.10, cultPct: 0.15, lifePct: 0.08, pillPct: 0.30, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '服食靈丹法力收益 +30%，閉關吐納 +15%、壽元 +8%，戰力與悟性各 +10%，跨界永不損毀。' },
+      { id: 'bell', name: '東皇太一鐘', cost: 5, powerPct: 0.24, compPct: 0.05, cultPct: 0.05, lifePct: 0.10, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '綜合戰力 +24%，壽元上限 +10%，吐納與悟性各 +5%，跨界永不損毀。' },
+      { id: 'hetu', name: '河圖洛書卷', cost: 4, powerPct: 0.05, compPct: 0.25, cultPct: 0.12, lifePct: 0, pillPct: 0, cavePct: 0.20, herbPerTurn: 0, wealthPct: 0, desc: '悟性 +25%，洞府每季聚靈法力收益 +20%，吐納 +12%、戰力 +5%，跨界永不損毀。' },
+      { id: 'mountain_map', name: '山河社稷圖', cost: 4, powerPct: 0.10, compPct: 0.08, cultPct: 0.12, lifePct: 0.12, pillPct: 0, cavePct: 0.40, herbPerTurn: 0, wealthPct: 0, desc: '洞府每季聚靈法力收益 +40%，壽元與吐納各 +12%，戰力 +10%、悟性 +8%，跨界永不損毀。' },
+      { id: 'lotus', name: '輪迴紫金蓮', cost: 5, powerPct: 0.08, compPct: 0.12, cultPct: 0.15, lifePct: 0.35, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '壽元上限 +35%，閉關吐納 +15%、悟性 +12%、戰力 +8%，跨界永不損毀。' },
+      { id: 'sword_intent', name: '誅仙古劍意', cost: 5, powerPct: 0.30, compPct: 0.06, cultPct: 0.05, lifePct: 0, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '綜合戰力 +30%，悟性 +6%、吐納 +5%，跨界永不損毀。' },
+      { id: 'wood_heart', name: '崑崙神木心', cost: 3, powerPct: 0.06, compPct: 0.10, cultPct: 0.15, lifePct: 0.18, pillPct: 0, cavePct: 0, herbPerTurn: 1, wealthPct: 0, desc: '每季自動凝生 1 株靈階仙草，壽元上限 +18%，吐納 +15%、悟性 +10%、戰力 +6%，跨界永不損毀。' },
+      { id: 'seal', name: '九幽冥皇印', cost: 4, powerPct: 0.20, compPct: 0.10, cultPct: 0.08, lifePct: 0.10, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '綜合戰力 +20%，悟性與壽元各 +10%，吐納 +8%，跨界永不損毀。' },
+      { id: 'star_orb', name: '星辰周天儀', cost: 3, powerPct: 0.08, compPct: 0.16, cultPct: 0.18, lifePct: 0.05, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '閉關吐納 +18%、悟性 +16%、戰力 +8%、壽元 +5%，跨界永不損毀。' },
+      { id: 'gourd', name: '鴻蒙紫氣葫', cost: 6, powerPct: 0.18, compPct: 0.20, cultPct: 0.20, lifePct: 0.12, pillPct: 0.15, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '吐納 +20%、悟性 +20%、戰力 +18%、服丹法力 +15%、壽元 +12%，跨界永不損毀。' },
+      { id: 'pangu_axe', name: '盤古開天斧意', cost: 6, powerPct: 0.36, compPct: 0.08, cultPct: 0.08, lifePct: 0.08, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '綜合戰力 +36%，吐納、悟性與壽元各 +8%，跨界永不損毀。' },
+      { id: 'xuanyuan_sword', name: '軒轅人皇劍魄', cost: 5, powerPct: 0.22, compPct: 0.14, cultPct: 0.10, lifePct: 0.12, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '戰力 +22%、悟性 +14%、壽元 +12%、吐納 +10%，道侶與弟子受皇道庇護，跨界永不損毀。' },
+      { id: 'sanjiao_banner', name: '太上杏黃旗', cost: 4, powerPct: 0.18, compPct: 0.10, cultPct: 0.10, lifePct: 0.20, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '壽元上限 +20%、戰力 +18%，吐納與悟性各 +10%，跨界永不損毀。' },
+      { id: 'six_soul_fan', name: '七寶妙樹枝', cost: 5, powerPct: 0.10, compPct: 0.28, cultPct: 0.14, lifePct: 0.08, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '悟性 +28%、吐納 +14%、戰力 +10%、壽元 +8%，參悟古修功法額外精進法力，跨界永不損毀。' },
+      { id: 'time_hourglass', name: '歲月長河沙漏', cost: 5, powerPct: 0.08, compPct: 0.14, cultPct: 0.22, lifePct: 0.28, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '壽元上限 +28%、閉關吐納 +22%、悟性 +14%、戰力 +8%，跨界永不損毀。' },
+      { id: 'wealth_bowl', name: '多寶聚財金缽', cost: 4, powerPct: 0.10, compPct: 0.12, cultPct: 0.10, lifePct: 0.10, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0.45, desc: '坊市商號每季收益 +45%、奇遇靈石 +20%，戰力・悟性・吐納・壽元各 +10%，跨界永不損毀。' },
+      { id: 'chaos_jade_disc', name: '造化玉碟殘片', cost: 6, powerPct: 0.16, compPct: 0.32, cultPct: 0.18, lifePct: 0.12, pillPct: 0.20, cavePct: 0.20, herbPerTurn: 0, wealthPct: 0, desc: '悟性 +32%、服丹法力 +20%、洞府聚靈 +20%、吐納 +18%、戰力 +16%、壽元 +12%，跨界永不損毀。' },
+      { id: 'kunpeng_feather', name: '太古鯤鵬真羽', cost: 4, powerPct: 0.16, compPct: 0.18, cultPct: 0.16, lifePct: 0.10, pillPct: 0, cavePct: 0, herbPerTurn: 0, wealthPct: 0, desc: '悟性 +18%、戰力與吐納各 +16%、壽元 +10%，跨界永不損毀。' }
     ];
 
-    // 完整修為階級：練氣 -> 築基 -> 金丹 -> 元嬰 -> 化神 -> 鍊虛 -> 合體 -> 大乘 -> 人仙 -> 地仙 -> 真仙 -> 金仙 -> 太乙玉仙 -> 大羅 -> 合道
-    // 各階層累積修為差距加大到 10 倍級距
     const STAGES = [
       { name: '練氣', baseMana: 100, lifespan: 120 },
       { name: '築基', baseMana: 3500, lifespan: 260 },
@@ -530,10 +515,9 @@
       { name: '冬季', icon: '❄️', color: 'text-sky-300' }
     ];
 
-    // 完整的靈根資料庫（涵蓋天靈根、異靈根、雙靈根、三靈根、四靈根、五行雜靈根）
     const ALL_SPIRIT_ROOTS = [
       { id: 'wuxing_za', name: '五行混元雜靈根（金木水火土）', category: '五行雜靈根', elements: ['金', '木', '水', '火', '土'], cost: 0, rate: 0.72, desc: '五行俱全卻駁雜難純，前期吐納較慢，但大後期萬法皆通、無屬性排斥。' },
-      { id: 'wuxing_balance', name: '五行平衡靈根（五氣朝元）', category: '五行靈根', elements: ['金', '木', '水', '火', '土'], cost: 2, rate: 0.92, desc: '五行靈根比例均衡，雖需五倍靈氣方可破境，但根基極為穩固。' },
+      { id: 'wuxing_balance', name: '五行平衡靈根（五氣朝元）', category: '五行靈根', elements: ['金', '木', '水', '火', '土'], cost: 2, rate: 0.92, desc: '五行靈根比例均衡，根基穩固，各系靈氣皆能順暢運轉。' },
       { id: 'sixiang_earth', name: '四象缺金靈根（木水火土）', category: '四靈根', elements: ['木', '水', '火', '土'], cost: 1, rate: 0.85, desc: '四系靈氣交融，善於調動天地生機與地脈之力。' },
       { id: 'sixiang_sky', name: '四象缺土靈根（金木水火）', category: '四靈根', elements: ['金', '木', '水', '火'], cost: 1, rate: 0.85, desc: '四靈相轉不息，攻伐與遁速皆具上乘潛力。' },
       { id: 'san_shui_mu_huo', name: '三靈根・水木火三陽靈根', category: '三靈根', elements: ['水', '木', '火'], cost: 1, rate: 1.0, desc: '水生木、木生火，三系相生循環，最適合修習丹道與木火神通。' },
@@ -543,70 +527,69 @@
       { id: 'shuang_jin_shui', name: '雙靈根・金水寒鋒靈根', category: '雙靈根', elements: ['金', '水'], cost: 2, rate: 1.25, desc: '金水相生，劍氣凌厲且靈力綿長，破境瓶頸大幅減弱。' },
       { id: 'shuang_shui_mu', name: '雙靈根・水木長青靈根', category: '雙靈根', elements: ['水', '木'], cost: 2, rate: 1.25, desc: '生機盎然之真靈根，壽元悠長且療傷恢復極快。' },
       { id: 'shuang_huo_tu', name: '雙靈根・火土熔岩靈根', category: '雙靈根', elements: ['火', '土'], cost: 2, rate: 1.25, desc: '厚重熾烈，攻守兼備，極易引動地火之威。' },
-      { id: 'tian_jin', name: '金系純陽天靈根', category: '天靈根', elements: ['金'], cost: 4, rate: 1.55, desc: '萬中無一的純淨金天靈根，結丹前幾無瓶頸，劍道攻伐無雙。' },
-      { id: 'tian_mu', name: '木系乙木天靈根', category: '天靈根', elements: ['木'], cost: 4, rate: 1.55, desc: '純淨乙木天靈根，親近草木靈藥，吐納天地生機極快。' },
-      { id: 'tian_shui', name: '水系玄冥天靈根', category: '天靈根', elements: ['水'], cost: 4, rate: 1.55, desc: '純淨玄水天靈根，道心如鏡，神識與水法神通出神入化。' },
-      { id: 'tian_huo', name: '火系離火天靈根', category: '天靈根', elements: ['火'], cost: 4, rate: 1.55, desc: '純淨離火天靈根，至剛至陽，焚盡八荒邪祟。' },
-      { id: 'tian_tu', name: '土系戊土天靈根', category: '天靈根', elements: ['土'], cost: 4, rate: 1.55, desc: '純淨戊土天靈根，法力厚重如山，護身防禦冠絕同階。' },
-      { id: 'yi_lei', name: '變異雷靈根（九霄神雷）', category: '異靈根', elements: ['雷', '金'], cost: 5, rate: 1.7, desc: '天地變異異靈根，攻伐冠絕群倫，渡雷劫時更能汲取劫雷淬體。' },
-      { id: 'yi_bing', name: '變異冰靈根（太古玄冰）', category: '異靈根', elements: ['冰', '水'], cost: 5, rate: 1.65, desc: '極寒異靈根，冰封萬里，神識清明不易生心魔。' },
-      { id: 'yi_feng', name: '變異風靈根（御風九天）', category: '異靈根', elements: ['風', '木'], cost: 5, rate: 1.65, desc: '無形風系異靈根，遁速天下第一，危機時逃生機率大增。' },
-      { id: 'yi_hunyuan', name: '混沌太初靈根（萬法歸一）', category: '混沌神根', elements: ['金', '木', '水', '火', '土'], cost: 6, rate: 1.85, desc: '傳說中開天闢地之混沌靈根，五行俱全且純度超越天靈根！' }
+      { id: 'tian_jin', name: '金系純陽天靈根', category: '天靈根', elements: ['金'], cost: 4, rate: 1.55, desc: '萬中無一的純淨金天靈根，吐納效率 ×1.55，劍道攻伐無雙。' },
+      { id: 'tian_mu', name: '木系乙木天靈根', category: '天靈根', elements: ['木'], cost: 4, rate: 1.55, desc: '純淨乙木天靈根，吐納效率 ×1.55，親近草木靈藥。' },
+      { id: 'tian_shui', name: '水系玄冥天靈根', category: '天靈根', elements: ['水'], cost: 4, rate: 1.55, desc: '純淨玄水天靈根，吐納效率 ×1.55，道心如鏡。' },
+      { id: 'tian_huo', name: '火系離火天靈根', category: '天靈根', elements: ['火'], cost: 4, rate: 1.55, desc: '純淨離火天靈根，吐納效率 ×1.55，至剛至陽。' },
+      { id: 'tian_tu', name: '土系戊土天靈根', category: '天靈根', elements: ['土'], cost: 4, rate: 1.55, desc: '純淨戊土天靈根，吐納效率 ×1.55，護身防禦冠絕同階。' },
+      { id: 'yi_lei', name: '變異雷靈根（九霄神雷）', category: '異靈根', elements: ['雷', '金'], cost: 5, rate: 1.7, desc: '天地變異異靈根，吐納效率 ×1.7，攻伐與渡劫威能冠絕群倫。' },
+      { id: 'yi_bing', name: '變異冰靈根（太古玄冰）', category: '異靈根', elements: ['冰', '水'], cost: 5, rate: 1.65, desc: '極寒異靈根，吐納效率 ×1.65，神識清明不易生心魔。' },
+      { id: 'yi_feng', name: '變異風靈根（御風九天）', category: '異靈根', elements: ['風', '木'], cost: 5, rate: 1.65, desc: '無形風系異靈根，吐納效率 ×1.65，遁速天下第一。' },
+      { id: 'yi_hunyuan', name: '混沌太初靈根（萬法歸一）', category: '混沌神根', elements: ['金', '木', '水', '火', '土'], cost: 6, rate: 1.85, desc: '傳說中開天闢地之混沌靈根，吐納效率 ×1.85，五行俱全！' }
     ];
 
-    // 完整的 51 種先天體質資料庫（第1種為凡胎道體，其餘50種為先天特殊道體）
     const ALL_51_PHYSIQUES = [
       { id: 1, name: '凡胎道體', grade: '凡品', cost: 0, cultMult: 1.0, powerBonus: 0, compBonus: 0, desc: '無特殊異象，道心純粹，萬法皆可起步。' },
-      { id: 2, name: '青木長生體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 6, compBonus: 2, desc: '生機綿延不絕，壽元與木系靈氣親和度大幅提升。' },
-      { id: 3, name: '庚金銳鋒體', grade: '靈品', cost: 2, cultMult: 1.08, powerBonus: 14, compBonus: 1, desc: '肌骨含庚金之銳，御劍與攻伐神通威能倍增。' },
-      { id: 4, name: '玄水靈韻體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 6, compBonus: 3, desc: '靈力如江海奔流，神識清澈，不易走火入魔。' },
-      { id: 5, name: '赤陽焚炎體', grade: '靈品', cost: 2, cultMult: 1.10, powerBonus: 12, compBonus: 1, desc: '氣血如烘爐熾熱，火法與煉丹控火得心應手。' },
-      { id: 6, name: '厚土鎮嶽體', grade: '靈品', cost: 2, cultMult: 1.06, powerBonus: 15, compBonus: 1, desc: '肉身沉穩如泰山，護身防禦與抗擊打能力極強。' },
-      { id: 7, name: '清風御虛體', grade: '靈品', cost: 2, cultMult: 1.10, powerBonus: 8, compBonus: 3, desc: '身輕如燕，遁法速度冠絕同階，逢凶化吉。' },
-      { id: 8, name: '寒霜冰魄體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 10, compBonus: 2, desc: '冰肌玉骨，寒氣護體，能凍結敵修法力運轉。' },
-      { id: 9, name: '雷紋淬骨體', grade: '靈品', cost: 3, cultMult: 1.14, powerBonus: 16, compBonus: 2, desc: '骨骼天生帶有雷紋，渡天劫時抗性大幅提高。' },
-      { id: 10, name: '百毒不侵體', grade: '靈品', cost: 2, cultMult: 1.08, powerBonus: 10, compBonus: 2, desc: '萬毒難傷臟腑，服食靈丹妙藥無任何丹毒殘留。' },
-      { id: 11, name: '靈瞳破妄體', grade: '靈品', cost: 3, cultMult: 1.10, powerBonus: 8, compBonus: 5, desc: '雙瞳能看破陣法虛實與靈脈走向，尋脈陣道奇才。' },
-      { id: 12, name: '通明劍心體', grade: '王品', cost: 3, cultMult: 1.16, powerBonus: 22, compBonus: 4, desc: '天生劍心通明，任何劍訣一學即通，斬妖除魔無往不利。' },
-      { id: 13, name: '丹心玲瓏體', grade: '王品', cost: 3, cultMult: 1.15, powerBonus: 8, compBonus: 5, desc: '七竅丹心，成丹率與丹藥藥效提升三成。' },
-      { id: 14, name: '天工神匠體', grade: '王品', cost: 3, cultMult: 1.12, powerBonus: 15, compBonus: 5, desc: '天生親近金石靈材，煉器與傀儡操控出神入化。' },
-      { id: 15, name: '星辰引靈體', grade: '王品', cost: 3, cultMult: 1.22, powerBonus: 14, compBonus: 3, desc: '周身毛孔吞吐周天星輝，夜晚閉關修煉速度倍增。' },
-      { id: 16, name: '太陰月華體', grade: '王品', cost: 3, cultMult: 1.20, powerBonus: 12, compBonus: 4, desc: '引太陰月華淬鍊神魂，道心穩固且神識暴漲。' },
-      { id: 17, name: '太陽真火體', grade: '王品', cost: 4, cultMult: 1.22, powerBonus: 24, compBonus: 2, desc: '體蘊一縷太陽真火，邪祟不侵，攻伐霸道無匹。' },
-      { id: 18, name: '紫氣東來體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 14, compBonus: 5, desc: '頭頂隱現三尺紫氣，氣運綿長，極易觸發高階奇遇。' },
-      { id: 19, name: '碧落黃泉體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 22, compBonus: 3, desc: '生死二氣交匯，身處絕境時戰力反而成倍爆發。' },
-      { id: 20, name: '九幽冥凰體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 20, compBonus: 4, desc: '涅槃之火護身，重傷瀕死時可浴火重生一次。' },
-      { id: 21, name: '天妖聖血體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 26, compBonus: 2, desc: '體內流淌上古天妖血脈，氣血如龍，肉身橫推同境。' },
-      { id: 22, name: '無垢琉璃體', grade: '王品', cost: 4, cultMult: 1.24, powerBonus: 14, compBonus: 6, desc: '內外澄澈如琉璃，心魔難生，破境瓶頸減半。' },
-      { id: 23, name: '龍象鎮獄體', grade: '王品', cost: 4, cultMult: 1.16, powerBonus: 28, compBonus: 2, desc: '舉手投足具龍象巨力，近身搏殺碾壓同階修士。' },
-      { id: 24, name: '五雷正法體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 25, compBonus: 3, desc: '執掌天罰五雷之氣，對魔道與邪修造成雙倍威壓。' },
-      { id: 25, name: '乾坤八卦體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 16, compBonus: 6, desc: '周身暗合八卦方位，陣道與占卜推演直指天機。' },
-      { id: 26, name: '蒼天霸體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 38, compBonus: 4, desc: '紫血沸騰，霸絕寰宇，同階一戰可力壓群雄。' },
-      { id: 27, name: '荒古聖體', grade: '聖品', cost: 5, cultMult: 1.25, powerBonus: 42, compBonus: 4, desc: '金色氣血貫沖雲霄，肉身成聖，萬法不侵。' },
-      { id: 28, name: '先天道胎', grade: '聖品', cost: 5, cultMult: 1.38, powerBonus: 24, compBonus: 8, desc: '天生與大道相合，吐納天地靈氣如飲甘露，悟道如喝水。' },
-      { id: 29, name: '太上忘情體', grade: '聖品', cost: 5, cultMult: 1.34, powerBonus: 28, compBonus: 8, desc: '斬斷塵緣雜念，道心堅不可摧，神通威能純粹至極。' },
-      { id: 30, name: '陰陽生死體', grade: '聖品', cost: 5, cultMult: 1.30, powerBonus: 30, compBonus: 6, desc: '左眼生機、右眼死寂，雙修與煉丹皆可逆轉造化。' },
-      { id: 31, name: '九轉涅槃體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 32, compBonus: 5, desc: '每逢大境界突破便脫胎換骨一次，底蘊深不可測。' },
-      { id: 32, name: '虛空神王體', grade: '聖品', cost: 5, cultMult: 1.30, powerBonus: 30, compBonus: 6, desc: '天生掌控空間法則，縮地成寸，萬軍之中來去自如。' },
-      { id: 33, name: '太古麒麟體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 34, compBonus: 6, desc: '祥瑞神獸血脈加身，萬獸臣服，氣運與戰力兼備。' },
-      { id: 34, name: '不滅金剛體', grade: '聖品', cost: 5, cultMult: 1.24, powerBonus: 40, compBonus: 4, desc: '佛門無上金剛不壞之身，任憑法寶轟擊亦難傷分毫。' },
-      { id: 35, name: '萬化仙靈體', grade: '聖品', cost: 5, cultMult: 1.35, powerBonus: 26, compBonus: 7, desc: '可模擬世間任何屬性靈力，催動任何功法皆無排斥。' },
-      { id: 36, name: '天鳳仙凰體', grade: '聖品', cost: 5, cultMult: 1.32, powerBonus: 30, compBonus: 6, desc: '真凰仙火繚繞，壽元倍增，神魂不滅。' },
-      { id: 37, name: '九竅玲瓏心體', grade: '聖品', cost: 5, cultMult: 1.34, powerBonus: 24, compBonus: 9, desc: '九竅全開，過目不忘，參悟古修殘卷必得真傳。' },
-      { id: 38, name: '玄黃母氣體', grade: '聖品', cost: 6, cultMult: 1.35, powerBonus: 38, compBonus: 6, desc: '體內孕育一縷天地玄黃母氣，可溫養本命法寶靈性。' },
-      { id: 39, name: '因果輪迴體', grade: '聖品', cost: 6, cultMult: 1.32, powerBonus: 32, compBonus: 8, desc: '洞悉三世因果，化凡百年感悟翻倍，避劫如飲水。' },
-      { id: 40, name: '星河帝君體', grade: '聖品', cost: 6, cultMult: 1.36, powerBonus: 36, compBonus: 6, desc: '體內自成周天星河，法力儲量遠超同階修士三倍。' },
-      { id: 41, name: '混沌神魔體', grade: '神品', cost: 7, cultMult: 1.45, powerBonus: 50, compBonus: 7, desc: '開天混沌神魔遺脈，吞吐混沌氣，同階無敵之姿。' },
-      { id: 42, name: '鴻蒙紫氣體', grade: '神品', cost: 7, cultMult: 1.50, powerBonus: 42, compBonus: 10, desc: '先天蘊含一道鴻蒙紫氣，證道真仙如水到渠成。' },
-      { id: 43, name: '太初無極體', grade: '神品', cost: 7, cultMult: 1.48, powerBonus: 46, compBonus: 9, desc: '太初未分之無極本源，萬法不沾身，萬劫不磨滅。' },
-      { id: 44, name: '時間長河體', grade: '神品', cost: 7, cultMult: 1.46, powerBonus: 40, compBonus: 10, desc: '歲月難侵其身，閉關一日抵常人十日之功。' },
-      { id: 45, name: '造化青蓮體', grade: '神品', cost: 7, cultMult: 1.48, powerBonus: 42, compBonus: 9, desc: '身化三十六品造化青蓮，生生不息，萬邪不侵。' },
-      { id: 46, name: '誅仙劍胎體', grade: '神品', cost: 7, cultMult: 1.42, powerBonus: 58, compBonus: 7, desc: '人即是劍、劍即是人，一劍出則天地失色。' },
-      { id: 47, name: '永恆不朽體', grade: '神品', cost: 8, cultMult: 1.45, powerBonus: 52, compBonus: 8, desc: '滴血重生，神魂永固，壽元遠超同階數倍。' },
-      { id: 48, name: '諸天萬界體', grade: '神品', cost: 8, cultMult: 1.50, powerBonus: 48, compBonus: 9, desc: '跨界飛昇不受任何位面法則排斥，隨身法寶完好無損。' },
-      { id: 49, name: '大羅仙王體', grade: '神品', cost: 8, cultMult: 1.52, powerBonus: 54, compBonus: 9, desc: '自帶仙王威壓，下界妖邪望風而逃，修煉一日千里。' },
-      { id: 50, name: '先天聖體道胎', grade: '神品', cost: 9, cultMult: 1.60, powerBonus: 62, compBonus: 11, desc: '荒古聖體與先天道胎完美融合，肉身與悟道雙雙登峰造極。' },
-      { id: 51, name: '太初混沌道尊體', grade: '神品', cost: 10, cultMult: 1.68, powerBonus: 70, compBonus: 12, desc: '古今第一至高神體，執掌太初因果，生而為道之化身。' }
+      { id: 2, name: '青木長生體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 6, compBonus: 2, desc: '生機綿延，開局壽元上限 +25%，修煉效率 ×1.12。' },
+      { id: 3, name: '庚金銳鋒體', grade: '靈品', cost: 2, cultMult: 1.08, powerBonus: 14, compBonus: 1, desc: '肌骨含庚金之銳，基礎戰力 +14，修煉效率 ×1.08。' },
+      { id: 4, name: '玄水靈韻體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 6, compBonus: 3, desc: '靈力如江海奔流，悟性 +3、戰力 +6，修煉效率 ×1.12。' },
+      { id: 5, name: '赤陽焚炎體', grade: '靈品', cost: 2, cultMult: 1.10, powerBonus: 12, compBonus: 1, desc: '氣血如烘爐熾熱，基礎戰力 +12、悟性 +1，修煉效率 ×1.10。' },
+      { id: 6, name: '厚土鎮嶽體', grade: '靈品', cost: 2, cultMult: 1.06, powerBonus: 15, compBonus: 1, desc: '肉身沉穩如泰山，基礎戰力 +15，修煉效率 ×1.06。' },
+      { id: 7, name: '清風御虛體', grade: '靈品', cost: 2, cultMult: 1.10, powerBonus: 8, compBonus: 3, desc: '身輕如燕，悟性 +3、戰力 +8，修煉效率 ×1.10。' },
+      { id: 8, name: '寒霜冰魄體', grade: '靈品', cost: 2, cultMult: 1.12, powerBonus: 10, compBonus: 2, desc: '冰肌玉骨，戰力 +10、悟性 +2，修煉效率 ×1.12。' },
+      { id: 9, name: '雷紋淬骨體', grade: '靈品', cost: 3, cultMult: 1.14, powerBonus: 16, compBonus: 2, desc: '骨骼天生帶有雷紋，戰力 +16、悟性 +2，修煉效率 ×1.14。' },
+      { id: 10, name: '百毒不侵體', grade: '靈品', cost: 2, cultMult: 1.08, powerBonus: 10, compBonus: 2, desc: '萬毒難傷臟腑，戰力 +10、悟性 +2，修煉效率 ×1.08。' },
+      { id: 11, name: '靈瞳破妄體', grade: '靈品', cost: 3, cultMult: 1.10, powerBonus: 8, compBonus: 5, desc: '雙瞳能看破虛實，悟性 +5、戰力 +8，修煉效率 ×1.10。' },
+      { id: 12, name: '通明劍心體', grade: '王品', cost: 3, cultMult: 1.16, powerBonus: 22, compBonus: 4, desc: '天生劍心通明，戰力 +22、悟性 +4，修煉效率 ×1.16。' },
+      { id: 13, name: '丹心玲瓏體', grade: '王品', cost: 3, cultMult: 1.15, powerBonus: 8, compBonus: 5, desc: '七竅丹心，悟性 +5、戰力 +8，修煉效率 ×1.15。' },
+      { id: 14, name: '天工神匠體', grade: '王品', cost: 3, cultMult: 1.12, powerBonus: 15, compBonus: 5, desc: '天生親近金石靈材，戰力 +15、悟性 +5，修煉效率 ×1.12。' },
+      { id: 15, name: '星辰引靈體', grade: '王品', cost: 3, cultMult: 1.22, powerBonus: 14, compBonus: 3, desc: '吞吐周天星輝，修煉效率 ×1.22，戰力 +14、悟性 +3。' },
+      { id: 16, name: '太陰月華體', grade: '王品', cost: 3, cultMult: 1.20, powerBonus: 12, compBonus: 4, desc: '引太陰月華淬鍊神魂，修煉效率 ×1.20，戰力 +12、悟性 +4。' },
+      { id: 17, name: '太陽真火體', grade: '王品', cost: 4, cultMult: 1.22, powerBonus: 24, compBonus: 2, desc: '體蘊太陽真火，戰力 +24、悟性 +2，修煉效率 ×1.22。' },
+      { id: 18, name: '紫氣東來體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 14, compBonus: 5, desc: '頭頂三尺紫氣，悟性 +5、戰力 +14，修煉效率 ×1.20。' },
+      { id: 19, name: '碧落黃泉體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 22, compBonus: 3, desc: '生死二氣交匯，戰力 +22、悟性 +3，修煉效率 ×1.18。' },
+      { id: 20, name: '九幽冥凰體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 20, compBonus: 4, desc: '涅槃之火護身，戰力 +20、悟性 +4，修煉效率 ×1.20。' },
+      { id: 21, name: '天妖聖血體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 26, compBonus: 2, desc: '體流天妖血脈，戰力 +26、悟性 +2，修煉效率 ×1.18。' },
+      { id: 22, name: '無垢琉璃體', grade: '王品', cost: 4, cultMult: 1.24, powerBonus: 14, compBonus: 6, desc: '內外澄澈如琉璃，悟性 +6、戰力 +14，修煉效率 ×1.24。' },
+      { id: 23, name: '龍象鎮獄體', grade: '王品', cost: 4, cultMult: 1.16, powerBonus: 28, compBonus: 2, desc: '舉手投足具龍象巨力，戰力 +28、悟性 +2，修煉效率 ×1.16。' },
+      { id: 24, name: '五雷正法體', grade: '王品', cost: 4, cultMult: 1.20, powerBonus: 25, compBonus: 3, desc: '執掌天罰五雷之氣，戰力 +25、悟性 +3，修煉效率 ×1.20。' },
+      { id: 25, name: '乾坤八卦體', grade: '王品', cost: 4, cultMult: 1.18, powerBonus: 16, compBonus: 6, desc: '周身暗合八卦方位，悟性 +6、戰力 +16，修煉效率 ×1.18。' },
+      { id: 26, name: '蒼天霸體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 38, compBonus: 4, desc: '紫血沸騰，霸絕寰宇，戰力 +38、悟性 +4，修煉效率 ×1.28。' },
+      { id: 27, name: '荒古聖體', grade: '聖品', cost: 5, cultMult: 1.25, powerBonus: 42, compBonus: 4, desc: '金色氣血貫沖雲霄，戰力 +42、悟性 +4，修煉效率 ×1.25。' },
+      { id: 28, name: '先天道胎', grade: '聖品', cost: 5, cultMult: 1.38, powerBonus: 24, compBonus: 8, desc: '天生與大道相合，修煉效率 ×1.38，悟性 +8、戰力 +24。' },
+      { id: 29, name: '太上忘情體', grade: '聖品', cost: 5, cultMult: 1.34, powerBonus: 28, compBonus: 8, desc: '道心堅不可摧，悟性 +8、戰力 +28，修煉效率 ×1.34。' },
+      { id: 30, name: '陰陽生死體', grade: '聖品', cost: 5, cultMult: 1.30, powerBonus: 30, compBonus: 6, desc: '生死二氣流轉，戰力 +30、悟性 +6，修煉效率 ×1.30。' },
+      { id: 31, name: '九轉涅槃體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 32, compBonus: 5, desc: '每逢破境脫胎換骨，戰力 +32、悟性 +5，修煉效率 ×1.28。' },
+      { id: 32, name: '虛空神王體', grade: '聖品', cost: 5, cultMult: 1.30, powerBonus: 30, compBonus: 6, desc: '天生掌控空間法則，戰力 +30、悟性 +6，修煉效率 ×1.30。' },
+      { id: 33, name: '太古麒麟體', grade: '聖品', cost: 5, cultMult: 1.28, powerBonus: 34, compBonus: 6, desc: '祥瑞神獸血脈加身，戰力 +34、悟性 +6，修煉效率 ×1.28。' },
+      { id: 34, name: '不滅金剛體', grade: '聖品', cost: 5, cultMult: 1.24, powerBonus: 40, compBonus: 4, desc: '金剛不壞之身，戰力 +40、悟性 +4，修煉效率 ×1.24。' },
+      { id: 35, name: '萬化仙靈體', grade: '聖品', cost: 5, cultMult: 1.35, powerBonus: 26, compBonus: 7, desc: '模擬世間任何靈力，悟性 +7、戰力 +26，修煉效率 ×1.35。' },
+      { id: 36, name: '天鳳仙凰體', grade: '聖品', cost: 5, cultMult: 1.32, powerBonus: 30, compBonus: 6, desc: '真凰仙火繚繞，戰力 +30、悟性 +6，修煉效率 ×1.32。' },
+      { id: 37, name: '九竅玲瓏心體', grade: '聖品', cost: 5, cultMult: 1.34, powerBonus: 24, compBonus: 9, desc: '九竅全開，悟性 +9、戰力 +24，修煉效率 ×1.34。' },
+      { id: 38, name: '玄黃母氣體', grade: '聖品', cost: 6, cultMult: 1.35, powerBonus: 38, compBonus: 6, desc: '體孕玄黃母氣，戰力 +38、悟性 +6，修煉效率 ×1.35。' },
+      { id: 39, name: '因果輪迴體', grade: '聖品', cost: 6, cultMult: 1.32, powerBonus: 32, compBonus: 8, desc: '洞悉三世因果，化凡百年悟性額外 +12，修煉效率 ×1.32。' },
+      { id: 40, name: '星河帝君體', grade: '聖品', cost: 6, cultMult: 1.36, powerBonus: 36, compBonus: 6, desc: '體內自成周天星河，戰力 +36、悟性 +6，修煉效率 ×1.36。' },
+      { id: 41, name: '混沌神魔體', grade: '神品', cost: 7, cultMult: 1.45, powerBonus: 50, compBonus: 7, desc: '開天混沌神魔遺脈，戰力 +50、悟性 +7，修煉效率 ×1.45。' },
+      { id: 42, name: '鴻蒙紫氣體', grade: '神品', cost: 7, cultMult: 1.50, powerBonus: 42, compBonus: 10, desc: '先天蘊含鴻蒙紫氣，悟性 +10、戰力 +42，修煉效率 ×1.50。' },
+      { id: 43, name: '太初無極體', grade: '神品', cost: 7, cultMult: 1.48, powerBonus: 46, compBonus: 9, desc: '太初無極本源，戰力 +46、悟性 +9，修煉效率 ×1.48。' },
+      { id: 44, name: '時間長河體', grade: '神品', cost: 7, cultMult: 1.46, powerBonus: 40, compBonus: 10, desc: '歲月難侵其身，悟性 +10、戰力 +40，修煉效率 ×1.46。' },
+      { id: 45, name: '造化青蓮體', grade: '神品', cost: 7, cultMult: 1.48, powerBonus: 42, compBonus: 9, desc: '身化造化青蓮，戰力 +42、悟性 +9，修煉效率 ×1.48。' },
+      { id: 46, name: '誅仙劍胎體', grade: '神品', cost: 7, cultMult: 1.42, powerBonus: 58, compBonus: 7, desc: '人即是劍、劍即是人，戰力 +58、悟性 +7，修煉效率 ×1.42。' },
+      { id: 47, name: '永恆不朽體', grade: '神品', cost: 8, cultMult: 1.45, powerBonus: 52, compBonus: 8, desc: '開局壽元上限 +25%，戰力 +52、悟性 +8，修煉效率 ×1.45。' },
+      { id: 48, name: '諸天萬界體', grade: '神品', cost: 8, cultMult: 1.50, powerBonus: 48, compBonus: 9, desc: '跨界飛昇隨身裝備 100% 不毀，戰力 +48、悟性 +9，修煉效率 ×1.50。' },
+      { id: 49, name: '大羅仙王體', grade: '神品', cost: 8, cultMult: 1.52, powerBonus: 54, compBonus: 9, desc: '自帶仙王威壓，戰力 +54、悟性 +9，修煉效率 ×1.52。' },
+      { id: 50, name: '先天聖體道胎', grade: '神品', cost: 9, cultMult: 1.60, powerBonus: 62, compBonus: 11, desc: '荒古聖體與先天道胎融合，戰力 +62、悟性 +11，修煉效率 ×1.60。' },
+      { id: 51, name: '太初混沌道尊體', grade: '神品', cost: 10, cultMult: 1.68, powerBonus: 70, compBonus: 12, desc: '古今第一至高神體，戰力 +70、悟性 +12，修煉效率 ×1.68。' }
     ];
 
     const ALL_BACKGROUNDS = [
@@ -735,18 +718,16 @@
     ];
 
     const EIGHT_ARTS_META = [
-      { key: 'alchemy', name: '丹道', icon: '🔥', desc: '產出【靈丹】・開爐煉丹、提升藥效與突破輔助' },
-      { key: 'forging', name: '器道', icon: '⚒️', desc: '產出【奇珍】・淬鍊神兵寶器，大幅增強攻防' },
-      { key: 'talisman', name: '符籙', icon: '📜', desc: '產出【符籙】・繪製攻伐與護身靈符、坊市創收' },
-      { key: 'spiritBeast', name: '靈獸靈禽', icon: '🦅', desc: '產出【靈獸】・馴服靈獸靈禽、延壽助戰尋寶' },
+      { key: 'alchemy', name: '丹道', icon: '🔥', desc: '產出【靈丹】・服丹法力每級 +25%，煉丹產量增加' },
+      { key: 'forging', name: '器道', icon: '⚒️', desc: '產出【奇珍】・本命法寶祭煉戰力每級 +25%' },
+      { key: 'talisman', name: '符籙', icon: '📜', desc: '產出【符籙】・坊市商號每季收益每級 +12%' },
+      { key: 'spiritBeast', name: '靈獸靈禽', icon: '🦅', desc: '產出【靈獸】・馴化靈獸自用增戰力與壽元' },
       { key: 'divination', name: '占卜', icon: '☯️', desc: '產出【問卦】・推演天機卦象、增悟性穩道心' },
-      { key: 'puppet', name: '傀儡', icon: '🤖', desc: '產出【機關】・打造護法機關傀儡、威能驚人' },
-      { key: 'array', name: '陣道', icon: '🔯', desc: '產出【陣法】・刻畫隨身聚靈陣盤、洞府聚靈加成' },
-      { key: 'mining', name: '尋脈採礦', icon: '⛏️', desc: '產出【尋脈】・勘探靈脈仙晶、採集高階靈材' }
+      { key: 'puppet', name: '傀儡', icon: '🤖', desc: '產出【機關】・打造護法機關傀儡、自用增戰力' },
+      { key: 'array', name: '陣道', icon: '🔯', desc: '產出【陣法】・洞府聚靈每季法力每級 +15%' },
+      { key: 'mining', name: '尋脈採礦', icon: '⛏️', desc: '產出【尋脈】・秘境與位面靈石收穫每級 +35%' }
     ];
 
-    // 先天八藝八大專屬產物（靈丹、奇珍、符籙、靈獸、問卦、機關、陣法、尋脈）
-    // 依修仙界真實行情拉開各藝單價與成本落差，且每提升一個修為大階層賣價相對大幅變高
     const ART_PRODUCT_META = [
       { key: 'divination', artKey: 'divination', name: '問卦', icon: '🔮', actionLabel: '起卦', craftCost: 5, basePrice: 18, selfDesc: '悟性+道心' },
       { key: 'talisman', artKey: 'talisman', name: '符籙', icon: '📜', actionLabel: '畫符', craftCost: 12, basePrice: 35, selfDesc: '戰力提升' },
@@ -758,7 +739,6 @@
       { key: 'beast', artKey: 'spiritBeast', name: '靈獸', icon: '🐉', actionLabel: '馴獸', craftCost: 70, basePrice: 280, selfDesc: '戰力+壽元' }
     ];
 
-    // 遭遇到手之無重複道法神通庫（涵蓋五類）
     const ENCOUNTER_SKILLS_POOL = {
       main: [
         { name: '紫霄雷帝經', power: 24 },
@@ -819,7 +799,6 @@
       '爐火純青', '出神入化', '登峰造極', '超凡入聖', '返璞歸真'
     ];
 
-    // ==================== 遊戲全域狀態 ====================
     let state = null;
     let initSelectedBgId = null;
     let initSelectedRootId = null;
@@ -836,7 +815,6 @@
     };
     let currentOptions = [];
 
-    // ==================== 提示訊息系統 ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -856,7 +834,6 @@
       }, 3200);
     }
 
-    // ==================== 開局命盤抽取與計算 ====================
     function openNewGameModal() {
       document.getElementById('new-game-modal').classList.remove('hidden');
       rollSixBackgrounds();
@@ -1068,7 +1045,7 @@
       const bgObj = initCandidateBgs.find(b => b.id === initSelectedBgId) || initCandidateBgs[0];
       const artsCost = Object.values(initArtsAlloc).reduce((a, b) => a + b, 0);
 
-      const remain = 15 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
+      const remain = INITIAL_LUCK_POINTS - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
       const disp = document.getElementById('luck-points-display');
       disp.textContent = remain;
       disp.className = `text-xl font-black ${remain < 0 ? 'text-rose-400' : 'text-amber-400'}`;
@@ -1111,9 +1088,9 @@
         name: nameVal,
         dynamicTitle: '',
         realmId: 0,
-        turn: 1, // 第1季（一季一回合）
+        turn: 1,
         year: 1,
-        seasonIdx: 0, // 0春 1夏 2秋 3冬
+        seasonIdx: 0,
         age: 16,
         maxLifespan: Math.round(baseLife * (1 + lifePct)),
         stageIdx: 0,
@@ -1166,7 +1143,6 @@
         logs: []
       };
 
-      // 記錄開局已習得的功法（同套功法得到後不重複獲得，並存入道藏庫供隨時換回）
       Object.entries(s.skills).forEach(([slotKey, sk]) => {
         if (sk && sk.name) {
           s.learnedSkillNames.push(sk.name);
@@ -1174,7 +1150,6 @@
         }
       });
 
-      // 剩餘氣運點轉化單件寶物或家傳寶貝（放入法寶槽位，不佔先天至寶特權）
       if (remain > 0) {
         const heirloomNames = ['祖傳溫玉佩', '青銅古羅盤', '玄鐵鎮紙', '養魂木手串', '星紋古鏡'];
         const hName = heirloomNames[remain % heirloomNames.length];
@@ -1194,7 +1169,7 @@
 
       state = s;
       document.getElementById('new-game-modal').classList.add('hidden');
-      addLog(`太初元年春季，【${state.name}】身負「${state.root.name}」與「${state.physique.name}」，自「${state.bgName}」踏入修真界！`, 'text-amber-300 font-semibold');
+      addLog(`太初元年春季，【${state.name}】以 25 點先天氣運開局，身負「${state.root.name}」與「${state.physique.name}」，自「${state.bgName}」踏入修真界！`, 'text-amber-300 font-semibold');
       if (state.innateTreasure) {
         addLog(`神魂深處覺醒先天至寶特權【${state.innateTreasure.name}】（無品階可言，不佔身上裝備欄）。`, 'text-yellow-300');
       }
@@ -1205,7 +1180,6 @@
       renderAll();
     }
 
-    // ==================== 時間流動系統（一季一回合） ====================
     function advanceTime(seasons = 1) {
       if (!state) return;
       state.turn += seasons;
@@ -1214,28 +1188,34 @@
       state.seasonIdx = totalSeasons % 4;
       state.age = 16 + (state.year - 1);
 
-      // 每季天地靈氣隨季節與地脈輪轉
       state.envQi = QI_ELEMENTS[(state.turn + state.realmId) % QI_ELEMENTS.length];
 
-      // 洞府與坊市每季固定收益
+      const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
+
+      // 洞府每季聚靈法力收益（確實受洞府等級、陣道等級與先天至寶 cavePct 百分比加成）
       if (state.caveLv > 0) {
-        const mapMult = state.innateTreasure?.id === 'mountain_map' ? 1.4 : state.innateTreasure?.id === 'hetu' ? 1.2 : 1.0;
-        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * (1 + (state.arts.array || 0) * 0.15) * mapMult;
+        const arrayMult = 1 + (state.arts.array || 0) * 0.15;
+        const caveTreasMult = 1 + (treasMeta?.cavePct || 0);
+        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * arrayMult * caveTreasMult;
         gainMana(Math.round(caveMana), true);
       }
-      if (state.innateTreasure?.id === 'wood_heart') {
-        state.herbs.spirit = (state.herbs.spirit || 0) + 1;
+
+      // 每季自動凝生靈草（確實發放至藥草庫存）
+      const herbsPerTurn = (treasMeta?.herbPerTurn || 0) * seasons;
+      if (herbsPerTurn > 0) {
+        state.herbs.spirit = (state.herbs.spirit || 0) + herbsPerTurn;
       }
+
+      // 坊市商號每季收益（確實受坊市等級、符籙等級與先天至寶 wealthPct 百分比加成）
       if (state.shopLv > 0) {
-        const bowlMult = state.innateTreasure?.id === 'wealth_bowl' ? 1.45 : 1.0;
-        const shopGain = state.shopLv * (15 + state.stageIdx * 12) * (1 + (state.arts.talisman || 0) * 0.12) * bowlMult;
+        const talismanMult = 1 + (state.arts.talisman || 0) * 0.12;
+        const wealthTreasMult = 1 + (treasMeta?.wealthPct || 0);
+        const shopGain = state.shopLv * (15 + state.stageIdx * 12) * talismanMult * wealthTreasMult;
         state.wealth += Math.round(shopGain);
       }
 
-      // 第 50 回合（第 50 季）之後才凝結產生流傳稱呼
       updateDynamicTitle();
 
-      // 頂部時間流動動畫特效
       const widget = document.getElementById('top-time-widget');
       const badge = document.getElementById('time-delta-badge');
       if (widget && badge) {
@@ -1247,7 +1227,6 @@
         setTimeout(() => badge.classList.add('hidden'), 1400);
       }
 
-      // 壽元檢核
       if (state.age >= state.maxLifespan) {
         addLog(`【壽元將盡】骨齡已達 ${state.age} 歲，大限逼近，急需突破大境界或尋求延壽神藥！`, 'text-rose-400 font-bold');
         showToast('壽元已達大限邊緣！請速破境或服食高階靈丹延壽！', 'warn');
@@ -1277,7 +1256,6 @@
       }
     }
 
-    // ==================== 靈根生剋與修行成長 ====================
     function getQiAffinity() {
       const rootEls = state.root.elements || ['木'];
       const env = state.envQi;
@@ -1363,8 +1341,8 @@
       if (!state) return;
       const aff = getQiAffinity();
       const skillBonus = Object.values(state.skills).reduce((sum, s) => sum + (s ? s.power * (1 + ((s.level || 1) - 1) * 0.25) : 0), 0);
-      const treasMultMap = { pearl: 1.25, star_orb: 1.18, gourd: 1.20, time_hourglass: 1.22, chaos_jade_disc: 1.18 };
-      const treasMult = treasMultMap[state.innateTreasure?.id] || 1.0;
+      const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
+      const treasMult = 1 + (treasMeta?.cultPct || 0);
       const gain = Math.round((24 + state.comprehension * 2.2 + skillBonus * 0.45) * state.root.rate * state.physique.cultMult * aff.mult * treasMult);
       advanceTime(1);
       gainMana(gain);
@@ -1379,7 +1357,7 @@
         showToast('剩餘壽元不足百年，強行化凡百年恐坐化紅塵！', 'warn');
         return;
       }
-      advanceTime(400); // 100年 = 400季
+      advanceTime(400);
       const compGain = (state.physique.id === 39 ? 12 : 6) + (state.innateTreasure?.id === 'lotus' ? 3 : 0);
       state.comprehension += compGain;
       state.daoHeart = 100;
@@ -1399,17 +1377,14 @@
       renderAll();
     }
 
-    // ==================== 跨界飛昇洗禮 ====================
     function triggerRealmAscension() {
       if (!state || state.realmId >= REALMS.length - 1) return;
       const nextRealm = REALMS[state.realmId + 1];
       state.realmId += 1;
-      // 跨界貨幣升格、洞府與坊市產業歸零
       state.wealth = Math.floor(state.wealth / 10);
       state.caveLv = 0;
       state.shopLv = 0;
 
-      // 70%機率隨身裝備受空間風暴損毀（先天至寶特權永不損毀）
       let destroyed = [];
       if (state.physique.id !== 48) {
         Object.keys(state.equipment).forEach(slot => {
@@ -1432,7 +1407,6 @@
       renderAll();
     }
 
-    // ==================== 功法研習升級熟練度 ====================
     function studySkill(slotKey) {
       if (!state || !state.skills[slotKey]) return;
       const sk = state.skills[slotKey];
@@ -1459,7 +1433,6 @@
       renderAll();
     }
 
-    // ==================== 道藏庫與神兵寶庫同步及換回 ====================
     function syncArchiveRecords() {
       if (!state) return;
       if (!Array.isArray(state.ownedSkillsArchive)) state.ownedSkillsArchive = [];
@@ -1588,7 +1561,6 @@
       renderAll();
     }
 
-    // ==================== 每季因果遭遇生成（一季五抉擇） ====================
     function generateEncounter(manualReroll = false) {
       if (!state) return;
       if (manualReroll) {
@@ -1604,14 +1576,12 @@
       const curTierName = STAGES[curTier].name;
       const options = [];
 
-      // 選項 1：順應本季天時吐納修煉
       options.push({
         title: `順應【${SEASONS[state.seasonIdx].name}】天時閉關吐納`,
         desc: `花費一季光陰汲取周遭【${state.envQi}系靈氣】，穩健累積法力並溫養道心。`,
         action: () => cultivateOneTurn()
       });
 
-      // 選項 2：固定包含一項可購買「當前修為階級」的裝備（涵蓋神兵、護甲、法寶、騎乘；同樣的武器法寶獲得後不重複獲得；售價隨階層提高）
       if (!Array.isArray(state.obtainedEquipNames)) state.obtainedEquipNames = [];
       const shopSlots = [
         { slot: 'weapon', label: '隨身神兵', names: ['青鋒靈劍', '紫電雷紋刀', '太乙玄鐵槍', '九霄星辰劍', '混沌開天斧', '赤霄焚天劍', '玄冥寒鐵戟', '破軍裂天矛'], baseCost: 55, basePower: 22 },
@@ -1686,7 +1656,6 @@
         });
       }
 
-      // 選項 3：探訪古修遺府・參悟道法神通與護身（唯遭遇可得，且同套功法得到後便不會再次得到，存入道藏可隨時換回）
       const skillCats = [
         { key: 'main', label: '主修功法' },
         { key: 'sub', label: '副修功法' },
@@ -1740,7 +1709,6 @@
         });
       }
 
-      // 選項 4：闖蕩殘破位面／秘境歷練（可帶回凡・靈・地・天各階靈草、未得武器法寶與功法，且同款不重複獲得）
       const threeCharRealms = ['焚天界', '玄冥域', '青蓮界', '太古墟', '九幽界', '星隕域', '赤霄界', '混元墟'];
       const secretRealms = ['太初古秘境', '青蓮劍塚秘境', '萬藥谷秘境', '星辰歸墟秘境', '九幽造化秘境'];
       const isSecretRealm = (state.turn % 2 === 1);
@@ -1754,12 +1722,12 @@
         desc: `深入${realmKindLabel}【${realmTitle}】，有機會帶回凡・靈・地・天各階靈草、未得武器法寶或古修功法（已得武器法寶與功法不重複獲得，皆可隨時換回）。`,
         action: () => {
           advanceTime(1);
+          const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
           const miningBonus = 1 + (state.arts.mining || 0) * 0.35;
-          const mirrorBonus = state.innateTreasure?.id === 'mirror' ? 1.25 : state.innateTreasure?.id === 'wealth_bowl' ? 1.20 : 1.0;
-          const wealthGain = Math.round((45 + curTier * 65) * miningBonus * mirrorBonus);
+          const treasLootMult = 1 + (treasMeta?.wealthPct || 0);
+          const wealthGain = Math.round((45 + curTier * 65) * miningBonus * treasLootMult);
           state.wealth += wealthGain;
 
-          // 帶回各階靈草（凡階、靈階、地階、天階皆有機會採得）
           const gainedHerbs = [];
           const baseQty = 1 + Math.floor((state.arts.mining || 0) / 2);
           state.herbs.common = (state.herbs.common || 0) + baseQty;
@@ -1781,7 +1749,6 @@
             gainedHerbs.push(`${heavenQty} 株天階神藥`);
           }
 
-          // 嘗試帶回一件尚未獲得過的武器、法寶或靈獸騎乘（不重複獲得，並存入神兵寶庫可隨時換回）
           let lootMsg = '';
           const realmLootEquips = [
             { slot: 'weapon', name: '殘缺古龍劍', basePower: 28 },
@@ -1814,7 +1781,6 @@
             lootMsg += `、奪得全新法寶兵器【${pickedEq.name}】（戰力 +${eqPower}）`;
           }
 
-          // 嘗試帶回一門尚未習得過的功法（不重複獲得，並存入道藏閣可隨時換回）
           let availSkills = [];
           skillCats.forEach(cat => {
             (ENCOUNTER_SKILLS_POOL[cat.key] || []).forEach(sk => {
@@ -1840,7 +1806,6 @@
         }
       });
 
-      // 選項 5：紅塵仙市論道／八藝全系百藝懸賞／古碑悟道台（第5個固定因果抉擇）
       const fifthEvents = [
         {
           title: `紅塵仙坊論道・切磋印證所學`,
@@ -1923,7 +1888,6 @@
       renderAll();
     }
 
-    // ==================== 本命法寶強化、先天八藝八大產出（隨階層升價）、坊市與道侶弟子 ====================
     function refineNatalArtifact(slot) {
       if (!state || !state.equipment[slot]) return;
       const item = state.equipment[slot];
@@ -1952,7 +1916,6 @@
     }
 
     function getArtProductUnitPrice(prodMeta) {
-      // 每提升一個修為大階層，賣出的價格相對大幅變高（階級倍增）
       const stageMult = Math.pow(1.85, state.stageIdx || 0);
       return Math.round(prodMeta.basePrice * stageMult);
     }
@@ -2145,7 +2108,8 @@
         if (state.pills <= 0) return showToast('目前無庫存丹藥可服食！', 'warn');
         state.pills -= 1;
         ensureArtProducts();
-        const alchMult = 1 + (state.arts.alchemy || 0) * 0.25 + (state.innateTreasure?.id === 'cauldron' ? 0.3 : 0);
+        const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
+        const alchMult = 1 + (state.arts.alchemy || 0) * 0.25 + (treasMeta?.pillPct || 0);
         const gain = Math.round(state.maxMana * 0.35 * alchMult);
         gainMana(gain);
         addLog(`💊 服食一顆靈丹，丹力化開使法力暴增 +${gain}！`, 'text-emerald-300 font-semibold');
@@ -2261,7 +2225,6 @@
       renderAll();
     }
 
-    // ==================== 存檔／讀檔與匯出匯入 ====================
     function openSaveModal() {
       document.getElementById('save-modal').classList.remove('hidden');
       renderSaveSlots();
@@ -2370,7 +2333,6 @@
       }
     }
 
-    // ==================== 中央視圖與 51 種體質圖鑑 ====================
     function switchCenterView(view) {
       const storyView = document.getElementById('center-view-story');
       const physView = document.getElementById('center-view-physiques');
@@ -2410,7 +2372,6 @@
       }).join('');
     }
 
-    // ==================== 編年日誌與全介面渲染 ====================
     function addLog(text, colorClass = 'text-slate-300') {
       if (!state) return;
       const sInfo = SEASONS[state.seasonIdx || 0];
@@ -2428,7 +2389,6 @@
       const stage = STAGES[state.stageIdx];
       const season = SEASONS[state.seasonIdx || 0];
 
-      // 頂部明顯時間流動儀表
       document.getElementById('season-icon').textContent = season.icon;
       document.getElementById('top-time-text').innerHTML =
         `太初 <span class="text-amber-300">${state.year}</span> 年・<span class="${season.color}">${season.name}</span>（第 ${state.turn} 季）`;
@@ -2440,10 +2400,8 @@
       document.getElementById('top-remain-years').textContent = remYears;
       document.getElementById('top-remain-seasons').textContent = remYears * 4;
 
-      // 界域徽章
       document.getElementById('realm-badge').textContent = realm.name;
 
-      // 左側基本資訊
       document.getElementById('char-name').textContent = state.name;
       const titleBadge = document.getElementById('char-dynamic-title');
       if (state.turn >= 50 && state.dynamicTitle) {
@@ -2458,7 +2416,6 @@
       document.getElementById('char-physique-grade').textContent = state.physique.grade;
       document.getElementById('char-physique-desc').textContent = state.physique.desc;
 
-      // 先天至寶特權（無品階，獨立顯示）
       const treasBox = document.getElementById('char-innate-treasure-box');
       if (state.innateTreasure) {
         treasBox.classList.remove('hidden');
@@ -2468,7 +2425,6 @@
         treasBox.classList.add('hidden');
       }
 
-      // 境界與法力
       const xuanTag = state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13 ? '・玄仙體修直指大羅' : '';
       document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層${xuanTag}`;
       const manaPct = Math.min(100, Math.round((state.mana / state.maxMana) * 100));
@@ -2485,7 +2441,6 @@
         document.getElementById('mana-hint').textContent = '同階十層自動晉升';
       }
 
-      // 飛昇按鈕（元嬰以上且尚未到真仙界）
       const ascBtn = document.getElementById('ascend-btn');
       if (state.stageIdx >= 3 && state.realmId < REALMS.length - 1) {
         ascBtn.classList.remove('hidden');
@@ -2493,7 +2448,6 @@
         ascBtn.classList.add('hidden');
       }
 
-      // 計算總戰力
       const eqPower = Object.values(state.equipment).reduce((sum, e) => sum + (e ? e.power : 0), 0);
       const skPower = Object.values(state.skills).reduce((sum, s) => sum + (s ? s.power : 0), 0);
       const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
@@ -2506,11 +2460,9 @@
       document.getElementById('char-wealth-label').textContent = realm.currency;
       document.getElementById('char-wealth').textContent = state.wealth;
 
-      // 裝備清單上方持有靈石量
       document.getElementById('equip-currency-name').textContent = realm.currency;
       document.getElementById('equip-currency-amount').textContent = state.wealth;
 
-      // 渲染身上裝備清單
       const slotLabels = [
         { key: 'weapon', label: '隨身神兵' },
         { key: 'armor', label: '護身法衣' },
@@ -2541,7 +2493,6 @@
         `;
       }).join('');
 
-      // 渲染道法神通與護身（含研習升級熟練度）
       const skillSlots = [
         { key: 'main', label: '主修功法' },
         { key: 'sub', label: '副修功法' },
@@ -2577,7 +2528,6 @@
         `;
       }).join('');
 
-      // 中央天地靈氣與編年日誌
       const aff = getQiAffinity();
       document.getElementById('env-qi-type').textContent = `${state.envQi}系天地靈氣`;
       const effEl = document.getElementById('env-qi-effect');
@@ -2591,7 +2541,6 @@
         </div>
       `).join('');
 
-      // 右側固定面板 1：先天八藝（含主修選擇、專心修煉、八大專屬產出靈丹／奇珍／符籙／靈獸／問卦／機關／陣法／尋脈及隨階層升價）
       ensureArtProducts();
       const primaryMeta = EIGHT_ARTS_META.find(m => m.key === state.primaryArt);
       const primaryLv = state.primaryArt ? (state.arts[state.primaryArt] || 0) : 0;
@@ -2611,7 +2560,6 @@
             <span>八藝產出（靈丹・奇珍・符籙・靈獸・問卦・機關・陣法・尋脈）</span>
             <span class="text-emerald-300 font-semibold">【${stage.name}】市價倍率 ×${Math.pow(1.85, state.stageIdx).toFixed(2)}</span>
           </div>
-          <!-- 八藝八大專屬產出庫存（每提升一個修為大階層，賣的錢相對大幅變高） -->
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             ${ART_PRODUCT_META.map(p => {
               const qty = p.key === 'pill' ? state.pills : (state.artProducts[p.key] || 0);
@@ -2657,7 +2605,6 @@
         `;
       }).join('');
 
-      // 右側固定面板 2：道侶與弟子
       const compBox = document.getElementById('companion-box');
       if (state.companion) {
         compBox.innerHTML = `
@@ -2685,7 +2632,6 @@
         `).join('');
       }
 
-      // 右側固定面板 3：洞府、坊市耗材與藥草
       document.getElementById('cave-level').textContent = state.caveLv > 0 ? `Lv.${state.caveLv} 聚靈洞府` : 'Lv.0 荒野露宿';
       document.getElementById('shop-level').textContent = state.shopLv > 0 ? `Lv.${state.shopLv} 仙市商號` : 'Lv.0 尚無產業';
       document.getElementById('pill-count').textContent = state.pills;
@@ -2714,7 +2660,6 @@
       `).join('');
     }
 
-    // 頁面載入後初始化開局命盤選擇視窗
     window.addEventListener('DOMContentLoaded', () => {
       rollSixBackgrounds();
     });
