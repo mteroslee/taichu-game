@@ -1305,12 +1305,8 @@
 
     function gainMana(amount, silent = false) {
       if (!state) return;
-      if (state.pendingBreakthrough) {
-        if (!silent) showToast('第十層法力已圓滿！請先點擊左側「確認跨入下一個大階層」按鈕！', 'warn');
-        return;
-      }
       state.mana += amount;
-      while (state.mana >= state.maxMana && !state.pendingBreakthrough) {
+      while (state.mana >= state.maxMana) {
         if (state.subLayer < 10) {
           state.mana -= state.maxMana;
           state.subLayer += 1;
@@ -1318,9 +1314,13 @@
           state.power += 6 + state.stageIdx * 8;
           addLog(`法力充盈水到渠成，自動晉升至【${STAGES[state.stageIdx].name} 第 ${state.subLayer} 層】！`, 'text-amber-300 font-semibold');
         } else {
-          state.mana = state.maxMana;
-          state.pendingBreakthrough = true;
-          addLog(`【${STAGES[state.stageIdx].name} 第 10 層圓滿】瓶頸已現，請確認是否衝擊下一個大階層！`, 'text-orange-300 font-bold');
+          // 第十層圓滿後超標法力完整保留在表上，直到研習武功耗用或確認突破升級
+          if (!state.pendingBreakthrough) {
+            state.pendingBreakthrough = true;
+            addLog(`【${STAGES[state.stageIdx].name} 第 10 層圓滿】瓶頸已現！超標法力將持續保留在表上，可供研習武功耗用或確認跨入下一個大階層。`, 'text-orange-300 font-bold');
+          } else if (!silent) {
+            showToast(`第 10 層法力已超標（${state.mana} / ${state.maxMana}），溢出法力已留存於表上！`, 'info');
+          }
           break;
         }
       }
@@ -1328,9 +1328,15 @@
 
     function confirmMajorBreakthrough() {
       if (!state || !state.pendingBreakthrough) return;
+      if (state.mana < state.maxMana) {
+        state.pendingBreakthrough = false;
+        showToast('當前法力因研習武功消耗已低於突破門檻，請重新累積至圓滿後再突破！', 'warn');
+        renderAll();
+        return;
+      }
       if (state.stageIdx >= STAGES.length - 1) {
         state.pendingBreakthrough = false;
-        state.mana = 0;
+        state.mana = Math.max(0, state.mana - state.maxMana);
         addLog(`☯️ 你已登臨【合道】圓滿之境，身合大道、萬劫不磨！可隨時點擊「合道圓滿・轉世下一輪遊戲」轉世重修。`, 'text-amber-300 font-bold');
         showToast('已圓滿合道！可隨時轉世下一輪遊戲！', 'success');
         renderAll();
@@ -1343,6 +1349,8 @@
       const bodyPower = state.skills?.body?.power || 0;
       const canXuanXian = (nextIdx >= 8) && (hasBodyArt || bodyPower >= 60 || state.physique.powerBonus >= 35);
 
+      // 扣除本階突破所需法力後，剩餘超標法力自動帶入下一大階層並依序晉升
+      const carryMana = Math.max(0, state.mana - state.maxMana);
       state.stageIdx = nextIdx;
       state.subLayer = 1;
       state.mana = 0;
@@ -1360,6 +1368,10 @@
       } else {
         addLog(`⚡ 破境成功！你正式踏入【${nextStage.name} 第 1 層】，壽元上限提升至 ${state.maxLifespan} 歲！`, 'text-amber-300 font-bold');
         showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物與仙市奇貨市價同步大幅升值！`, 'success');
+      }
+      if (carryMana > 0) {
+        addLog(`✨ 突破前累積的超標法力（${carryMana} 點）已悉數保留並轉入新境界！`, 'text-sky-300');
+        gainMana(carryMana, true);
       }
       generateEncounter(false);
       renderAll();
@@ -1459,6 +1471,10 @@
 
       state.wealth -= cost;
       state.mana -= manaCost;
+      if (state.pendingBreakthrough && state.mana < state.maxMana) {
+        state.pendingBreakthrough = false;
+        addLog(`💡 因研習道法耗去部分修為，當前法力降至突破門檻以下，需再蓄滿方能衝擊下一大階層。`, 'text-amber-300');
+      }
       sk.level = curLv + 1;
       const addPow = Math.max(5, Math.round(sk.power * 0.32));
       sk.power += addPow;
@@ -2531,10 +2547,12 @@
       document.getElementById('char-max-mana').textContent = state.maxMana;
 
       const btBtn = document.getElementById('breakthrough-btn');
-      if (state.pendingBreakthrough) {
+      if (state.pendingBreakthrough && state.mana >= state.maxMana) {
         btBtn.classList.remove('hidden');
-        document.getElementById('mana-hint').textContent = '請確認跨階突破';
+        const overflowMana = state.mana - state.maxMana;
+        document.getElementById('mana-hint').textContent = overflowMana > 0 ? `超標留存 +${overflowMana}` : '請確認跨階突破';
       } else {
+        state.pendingBreakthrough = false;
         btBtn.classList.add('hidden');
         document.getElementById('mana-hint').textContent = '同階十層自動晉升';
       }
