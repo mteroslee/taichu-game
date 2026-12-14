@@ -59,7 +59,7 @@
         <span class="text-2xl">☯️</span>
         <div>
           <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-400 gold-glow tracking-wider">太初長生錄：因果編年史</h1>
-          <p class="text-[11px] text-slate-400">一季一回合・每季一抉擇・同套功法與神兵法寶不重複獲得</p>
+          <p class="text-[11px] text-slate-400">一季一回合・五象因果抉擇・道藏寶庫隨時換回</p>
         </div>
       </div>
 
@@ -183,11 +183,11 @@
         </button>
       </div>
 
-      <!-- 身上裝備清單（上方列出持有靈石量；不含先天至寶；同樣武器法寶不重複獲得） -->
+      <!-- 身上裝備清單（上方列出持有靈石量；不含先天至寶；同樣武器法寶不重複獲得，已拿過可隨時換回） -->
       <div class="xianxia-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h3 class="serif-title text-sm font-bold text-amber-300">🛡️ 身上裝備清單</h3>
-          <span class="text-[11px] text-slate-400">本命限 1~2 件</span>
+          <button onclick="openVaultModal('equip')" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 transition">🗡️ 寶庫換裝</button>
         </div>
         <!-- 裝備清單上方醒目列出持有靈石（仙石／神石）數量 -->
         <div class="bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
@@ -197,17 +197,17 @@
         <div id="equipment-list" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- 道法神通與護身（僅於遭遇中獲得，同套功法不重複獲得，可研習升級熟練度） -->
+      <!-- 道法神通與護身（僅於遭遇中獲得，同套功法不重複獲得，可研習升級熟練度，已學過可隨時換回） -->
       <div class="xianxia-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="serif-title text-sm font-bold text-amber-300">📜 道法神通與護身</h3>
-          <span class="text-[11px] text-amber-400/90">唯遭遇可得・可研習升級</span>
+          <button onclick="openVaultModal('skill')" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-500/40 transition">📚 道藏切換</button>
         </div>
         <div id="skills-list" class="space-y-2 text-xs"></div>
       </div>
     </section>
 
-    <!-- 中央欄位：因果編年歷練、四象奇遇與51種先天體質圖鑑 (5欄) -->
+    <!-- 中央欄位：因果編年歷練、五象奇遇與51種先天體質圖鑑 (5欄) -->
     <section class="lg:col-span-5 space-y-4">
       <!-- 天地靈氣與生剋狀態條 -->
       <div class="xianxia-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -224,7 +224,7 @@
       <!-- 因果編年紀事日誌與遭遇事件互動 -->
       <div class="xianxia-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與四象奇遇</h3>
+          <h3 class="serif-title text-base font-bold text-amber-300">📜 因果編年與五象奇遇</h3>
           <div class="flex items-center gap-1.5">
             <button id="center-tab-story" onclick="switchCenterView('story')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">編年歷練</button>
             <button id="center-tab-physiques" onclick="switchCenterView('physiques')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-purple-200 border border-purple-500/40 hover:bg-slate-700 transition">🧬 五十一體質譜</button>
@@ -233,15 +233,15 @@
 
         <!-- 子視圖 A：編年紀事與本季抉擇 -->
         <div id="center-view-story" class="space-y-3">
-          <div id="event-log" class="h-64 overflow-y-auto space-y-2 pr-1 text-xs leading-relaxed"></div>
+          <div id="event-log" class="h-60 overflow-y-auto space-y-2 pr-1 text-xs leading-relaxed"></div>
 
-          <!-- 當前遭遇抉擇區（每季一個選擇；含購買當前修為階級裝備選項，且同款裝備與功法不重複出現） -->
+          <!-- 當前遭遇抉擇區（每季五個選擇；含購買當前修為階級裝備選項，且同款裝備與功法不重複出現） -->
           <div class="bg-slate-900/90 rounded-xl p-3.5 border border-amber-500/25 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="encounter-title" class="font-bold text-sm text-amber-200">【本季因果抉擇】四方機緣浮現</span>
+              <span id="encounter-title" class="font-bold text-sm text-amber-200">【本季因果抉擇】五方機緣浮現（五選一）</span>
               <button onclick="generateEncounter(true)" class="text-xs text-amber-400 hover:underline">🔄 耗神推演新機緣</button>
             </div>
-            <p id="encounter-desc" class="text-xs text-slate-300">每季（每回合）可擇一而行：或閉關吐納、或購置適階奇貨、或探訪遺府悟道、或憑先天藝業爭鋒。</p>
+            <p id="encounter-desc" class="text-xs text-slate-300">每季（每回合）可自五項因果機緣中擇一而行；已學過之法術與已拿過之法寶亦可隨時於左側切換換回。</p>
             <div id="encounter-options" class="grid grid-cols-1 gap-2 pt-1"></div>
           </div>
         </div>
@@ -376,11 +376,11 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 class="serif-title text-xl font-bold text-amber-300 gold-glow">✨ 太初命盤・轉世仙途推演</h2>
-          <p class="text-xs text-slate-400 mt-0.5">每局隨機顯化六樣出身背景、六種先天靈根與「凡胎＋五種先天道體」，並可分配先天八藝起始悟性</p>
+          <p class="text-xs text-slate-400 mt-0.5">開局享有 13 點先天氣運，隨機顯化六樣出身背景、六種先天靈根與「凡胎＋五種先天道體」</p>
         </div>
         <div class="text-right">
           <span class="text-xs text-slate-400 block">剩餘先天氣運點</span>
-          <span id="luck-points-display" class="text-xl font-black text-amber-400">10</span>
+          <span id="luck-points-display" class="text-xl font-black text-amber-400">13</span>
         </div>
       </div>
 
@@ -446,6 +446,24 @@
           踏入仙途 🚀
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 道藏殿／神兵寶庫換回視窗（已學過的法術、已拿過的法寶可以再換回來） -->
+  <div id="vault-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="xianxia-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="vault-modal-title" class="serif-title text-lg font-bold text-amber-300">📚 道藏閣與神兵寶庫</h2>
+          <p class="text-xs text-slate-400 mt-0.5">凡曾習得之法術與曾獲得之武器法寶皆收錄於此，可隨時免費切換換回裝備</p>
+        </div>
+        <button onclick="closeVaultModal()" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded bg-slate-800">✕ 關閉</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="vault-tab-skill" onclick="renderVaultContent('skill')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition">📜 已學過法術神通</button>
+        <button id="vault-tab-equip" onclick="renderVaultContent('equip')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-200 border border-amber-500/40 transition">🛡️ 已拿過武器法寶</button>
+      </div>
+      <div id="vault-items-list" class="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pr-1"></div>
     </div>
   </div>
 
@@ -900,7 +918,7 @@
         document.getElementById('selected-physique-preview').textContent = `修煉×${physObj.cultMult}、戰力+${physObj.powerBonus}、悟性+${physObj.compBonus}｜${physObj.desc}`;
       }
 
-      const remain = 10 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
+      const remain = 13 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
       const disp = document.getElementById('luck-points-display');
       disp.textContent = remain;
       disp.className = `text-xl font-black ${remain < 0 ? 'text-rose-400' : 'text-amber-400'}`;
@@ -957,7 +975,9 @@
         envQi: '木',
         skills: JSON.parse(JSON.stringify(bgObj.skills)),
         learnedSkillNames: [],
+        ownedSkillsArchive: [],
         obtainedEquipNames: [],
+        ownedEquipsArchive: [],
         equipment: {
           weapon: null,
           armor: null,
@@ -976,23 +996,30 @@
         logs: []
       };
 
-      // 記錄開局已習得的功法（同套功法得到後不重複獲得）
-      Object.values(s.skills).forEach(sk => {
-        if (sk && sk.name) s.learnedSkillNames.push(sk.name);
+      // 記錄開局已習得的功法（同套功法得到後不重複獲得，並存入道藏庫供隨時換回）
+      Object.entries(s.skills).forEach(([slotKey, sk]) => {
+        if (sk && sk.name) {
+          s.learnedSkillNames.push(sk.name);
+          s.ownedSkillsArchive.push({ slotKey, ...JSON.parse(JSON.stringify(sk)) });
+        }
       });
 
       // 剩餘氣運點轉化單件寶物或家傳寶貝（放入法寶槽位，不佔先天至寶特權）
       if (remain > 0) {
         const heirloomNames = ['祖傳溫玉佩', '青銅古羅盤', '玄鐵鎮紙', '養魂木手串', '星紋古鏡'];
         const hName = heirloomNames[remain % heirloomNames.length];
-        s.equipment.natal1 = {
+        const eqObj = {
           name: `${hName}（家傳寶貝）`,
+          baseName: hName,
+          slot: 'natal1',
           tier: 0,
           power: remain * 8,
           isNatal: true,
           refineLv: 0
         };
+        s.equipment.natal1 = eqObj;
         s.obtainedEquipNames.push(hName);
+        s.ownedEquipsArchive.push(JSON.parse(JSON.stringify(eqObj)));
       }
 
       state = s;
@@ -1232,13 +1259,144 @@
       const addPow = Math.max(3, Math.round(sk.power * 0.25));
       sk.power += addPow;
       state.power += addPow;
+      // 同步更新道藏庫中的熟練度與威能
+      syncArchiveRecords();
       const masteryTitle = SKILL_MASTERY_LABELS[sk.level] || `Lv.${sk.level}`;
       addLog(`📖 耗費 ${cost} ${realm.currency}潛心研習【${sk.name}】，熟練度晉升至 Lv.${sk.level}（${masteryTitle}），威能提升 +${addPow}！`, 'text-sky-300 font-semibold');
       showToast(`【${sk.name}】研習至 Lv.${sk.level}・${masteryTitle}！`, 'success');
       renderAll();
     }
 
-    // ==================== 每季因果遭遇生成（一季一抉擇） ====================
+    // ==================== 道藏庫與神兵寶庫同步及換回 ====================
+    function syncArchiveRecords() {
+      if (!state) return;
+      if (!Array.isArray(state.ownedSkillsArchive)) state.ownedSkillsArchive = [];
+      if (!Array.isArray(state.ownedEquipsArchive)) state.ownedEquipsArchive = [];
+
+      Object.entries(state.skills || {}).forEach(([slotKey, sk]) => {
+        if (!sk || !sk.name) return;
+        const idx = state.ownedSkillsArchive.findIndex(x => x.name === sk.name);
+        if (idx >= 0) {
+          state.ownedSkillsArchive[idx] = { slotKey, ...JSON.parse(JSON.stringify(sk)) };
+        } else {
+          state.ownedSkillsArchive.push({ slotKey, ...JSON.parse(JSON.stringify(sk)) });
+        }
+      });
+
+      Object.entries(state.equipment || {}).forEach(([slotKey, eq]) => {
+        if (!eq || !eq.name) return;
+        const idx = state.ownedEquipsArchive.findIndex(x => x.name === eq.name);
+        if (idx >= 0) {
+          state.ownedEquipsArchive[idx] = { slot: eq.slot || slotKey, ...JSON.parse(JSON.stringify(eq)) };
+        } else {
+          state.ownedEquipsArchive.push({ slot: eq.slot || slotKey, ...JSON.parse(JSON.stringify(eq)) });
+        }
+      });
+    }
+
+    function openVaultModal(tab = 'skill') {
+      if (!state) return;
+      syncArchiveRecords();
+      document.getElementById('vault-modal').classList.remove('hidden');
+      renderVaultContent(tab);
+    }
+
+    function closeVaultModal() {
+      document.getElementById('vault-modal').classList.add('hidden');
+    }
+
+    function renderVaultContent(tab) {
+      const btnSk = document.getElementById('vault-tab-skill');
+      const btnEq = document.getElementById('vault-tab-equip');
+      const listEl = document.getElementById('vault-items-list');
+      const slotNames = {
+        main: '主修功法', sub: '副修功法', movement: '最強遁法', attack: '攻伐術法', body: '鍊體護身',
+        weapon: '隨身神兵', armor: '護身法衣', natal1: '本命法寶', natal2: '本命法寶', mount: '靈獸騎乘'
+      };
+
+      if (tab === 'skill') {
+        btnSk.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition';
+        btnEq.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-200 border border-amber-500/40 transition';
+        const items = state.ownedSkillsArchive || [];
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="col-span-2 text-slate-400 p-4 text-center">目前尚未習得任何道法神通，請於每季奇遇中參悟獲得。</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((sk, idx) => {
+          const isEquipped = state.skills[sk.slotKey] && state.skills[sk.slotKey].name === sk.name;
+          const lv = sk.level || 1;
+          const mTitle = SKILL_MASTERY_LABELS[lv] || `Lv.${lv}`;
+          return `
+            <div class="bg-slate-900/90 border ${isEquipped ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] text-purple-300">${slotNames[sk.slotKey] || '道法'}・Lv.${lv} ${mTitle}</div>
+                <div class="font-bold text-slate-100 mt-0.5">${sk.name}</div>
+                <div class="text-[11px] text-sky-300">威能 +${sk.power}</div>
+              </div>
+              ${isEquipped
+                ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">運轉中</span>`
+                : `<button onclick="equipArchivedSkill(${idx})" class="px-2.5 py-1 rounded-lg bg-purple-600/35 hover:bg-purple-600/55 text-purple-200 border border-purple-400/40 text-[11px] font-semibold">🔄 換回運轉</button>`
+              }
+            </div>
+          `;
+        }).join('');
+      } else {
+        btnEq.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition';
+        btnSk.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-purple-200 border border-purple-500/40 transition';
+        const items = state.ownedEquipsArchive || [];
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="col-span-2 text-slate-400 p-4 text-center">目前寶庫尚無已得武器法寶，可於每季仙市奇貨購買入手。</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((eq, idx) => {
+          const isEquipped = Object.values(state.equipment).some(cur => cur && cur.name === eq.name);
+          const isNatal = eq.isNatal || eq.slot === 'natal1' || eq.slot === 'natal2';
+          return `
+            <div class="bg-slate-900/90 border ${isEquipped ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] text-amber-300">${isNatal ? '本命法寶' : (slotNames[eq.slot] || '奇珍裝備')} ${eq.refineLv ? `(+${eq.refineLv}重)` : ''}</div>
+                <div class="font-bold text-slate-100 mt-0.5">${eq.name}</div>
+                <div class="text-[11px] text-rose-300">戰力 +${eq.power}</div>
+              </div>
+              ${isEquipped
+                ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">裝備中</span>`
+                : `<button onclick="equipArchivedItem(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/45 text-amber-200 border border-amber-400/40 text-[11px] font-semibold">🔄 換回裝備</button>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function equipArchivedSkill(idx) {
+      const item = state.ownedSkillsArchive[idx];
+      if (!item) return;
+      syncArchiveRecords();
+      state.skills[item.slotKey] = JSON.parse(JSON.stringify(item));
+      delete state.skills[item.slotKey].slotKey;
+      addLog(`📚 自道藏閣中重新換回運轉【${item.name}（Lv.${item.level || 1}）】！`, 'text-purple-300');
+      renderVaultContent('skill');
+      renderAll();
+    }
+
+    function equipArchivedItem(idx) {
+      const item = state.ownedEquipsArchive[idx];
+      if (!item) return;
+      syncArchiveRecords();
+      const isNatal = item.isNatal || item.slot === 'natal1' || item.slot === 'natal2';
+      let targetSlot = item.slot || 'weapon';
+      if (isNatal) {
+        if (!state.equipment.natal1) targetSlot = 'natal1';
+        else if (!state.equipment.natal2) targetSlot = 'natal2';
+        else targetSlot = (state.equipment.natal1.power <= state.equipment.natal2.power) ? 'natal1' : 'natal2';
+      }
+      state.equipment[targetSlot] = JSON.parse(JSON.stringify(item));
+      addLog(`🗡️ 自神兵寶庫中重新換回裝備【${item.name}】！`, 'text-amber-300');
+      renderVaultContent('equip');
+      renderAll();
+    }
+
+    // ==================== 每季因果遭遇生成（一季五抉擇） ====================
     function generateEncounter(manualReroll = false) {
       if (!state) return;
       if (manualReroll) {
@@ -1286,7 +1444,7 @@
 
         options.push({
           title: `仙市奇貨：購置【${curTierName}階・${pickEquip.name}】（${equipPrice} ${realm.currency}）`,
-          desc: `未曾入手之全新【${curTierName}期】${pickEquip.label}（戰力 +${equipPower}，同樣武器法寶獲得後不再重複出現），需花費 ${equipPrice} ${realm.currency}。`,
+          desc: `未曾入手之全新【${curTierName}期】${pickEquip.label}（戰力 +${equipPower}，入手後收錄寶庫可隨時換回），需花費 ${equipPrice} ${realm.currency}。`,
           action: () => {
             if (state.wealth < equipPrice) {
               showToast(`${realm.currency}不足！購置【${pickEquip.name}】需要 ${equipPrice} ${realm.currency}（目前僅有 ${state.wealth}）。`, 'warn');
@@ -1303,13 +1461,17 @@
               else targetSlot = (state.equipment.natal1.power <= state.equipment.natal2.power) ? 'natal1' : 'natal2';
             }
 
-            state.equipment[targetSlot] = {
+            const newEq = {
               name: `${pickEquip.name}（${curTierName}階）`,
+              baseName: pickEquip.name,
+              slot: targetSlot,
               tier: curTier,
               power: equipPower,
               isNatal: isNatalSlot,
               refineLv: 0
             };
+            state.equipment[targetSlot] = newEq;
+            syncArchiveRecords();
             addLog(`花費 ${equipPrice} ${realm.currency}從雲遊仙商處購得全新【${curTierName}階・${pickEquip.name}】（戰力 +${equipPower}）並立即裝備！`, 'text-amber-300 font-semibold');
           }
         });
@@ -1317,7 +1479,7 @@
         const forgeBonusCost = Math.round(60 * (1 + curTier * 0.7));
         options.push({
           title: `仙市奇貨：聘請神匠淬鍊隨身神兵護甲（${forgeBonusCost} ${realm.currency}）`,
-          desc: `諸天奇珍名器皆已收錄，可花費 ${forgeBonusCost} ${realm.currency}請煉器大宗師強化全身裝備戰力。`,
+          desc: `諸天奇珍名器皆已收錄寶庫，可花費 ${forgeBonusCost} ${realm.currency}請煉器大宗師強化全身戰力。`,
           action: () => {
             if (state.wealth < forgeBonusCost) {
               showToast(`${realm.currency}不足（需 ${forgeBonusCost} ${realm.currency}）！`, 'warn');
@@ -1332,7 +1494,7 @@
         });
       }
 
-      // 選項 3：探訪古修遺府・參悟道法神通與護身（唯遭遇可得，且同套功法得到後便不會再次得到）
+      // 選項 3：探訪古修遺府・參悟道法神通與護身（唯遭遇可得，且同套功法得到後便不會再次得到，存入道藏可隨時換回）
       const skillCats = [
         { key: 'main', label: '主修功法' },
         { key: 'sub', label: '副修功法' },
@@ -1354,7 +1516,7 @@
         const pickSk = unlearnedCandidates[(state.turn + state.stageIdx) % unlearnedCandidates.length];
         options.push({
           title: `古修遺府：參悟【${pickSk.label}・${pickSk.name}】`,
-          desc: `秘境石壁顯化全新【${pickSk.label}】傳承（同套功法獲得後不再重複出現，日後可花費靈石研習升級熟練度）。`,
+          desc: `秘境石壁顯化全新【${pickSk.label}】傳承（同套功法不重複出現，習得後收錄道藏閣可隨時切換換回）。`,
           action: () => {
             advanceTime(1);
             state.learnedSkillNames.push(pickSk.name);
@@ -1364,6 +1526,7 @@
               power: pickSk.power + curTier * 15,
               level: 1
             };
+            syncArchiveRecords();
             addLog(`在古修遺府中參透石壁道紋，成功悟得全新${pickSk.label}【${pickSk.name}（Lv.1 初窺門徑）】！`, 'text-purple-300 font-semibold');
             showToast(`悟得新道法【${pickSk.name}】！`, 'success');
           }
@@ -1371,7 +1534,7 @@
       } else {
         options.push({
           title: `古修遺府：感悟太初大道殘韻`,
-          desc: `諸天秘傳皆已納入道藏，此番探訪遺府可直接精進悟性與法力底蘊。`,
+          desc: `諸天秘傳皆已納入道藏閣，此番探訪遺府可直接精進悟性與法力底蘊。`,
           action: () => {
             advanceTime(1);
             state.comprehension += 2;
@@ -1400,6 +1563,51 @@
           state.herbs[herbKey] = (state.herbs[herbKey] || 0) + herbQty;
           const herbLabel = HERB_TIERS.find(h => h.key === herbKey)?.name || '靈草';
           addLog(`闖蕩殘破位面【${realmTitle}】滿載而歸，斬獲 ${wealthGain} ${realm.currency}與 ${herbQty} 株【${herbLabel}】！`, 'text-emerald-300 font-semibold');
+        }
+      });
+
+      // 選項 5：紅塵仙市論道／百藝懸賞試煉（第5個固定因果抉擇）
+      const fifthEvents = [
+        {
+          title: `紅塵仙坊論道・切磋印證所學`,
+          desc: `赴仙坊與同道論道演法，增進悟性、道心並獲贈丹藥補給。`,
+          run: () => {
+            state.comprehension += 2;
+            state.daoHeart = Math.min(100, state.daoHeart + 8);
+            state.pills += 1;
+            const bonusMana = Math.round(state.maxMana * 0.18);
+            gainMana(bonusMana);
+            addLog(`赴紅塵仙坊與諸修論道一季，悟性 +2、法力 +${bonusMana}，並獲同道贈予靈丹 1 顆！`, 'text-sky-300 font-semibold');
+          }
+        },
+        {
+          title: `宗門百藝懸賞・接取煉丹製符委託`,
+          desc: `憑藉先天八藝造詣承接仙盟懸賞委託，賺取豐厚${realm.currency}並精進技藝。`,
+          run: () => {
+            const artSum = Object.values(state.arts || {}).reduce((a, b) => a + b, 0);
+            const reward = Math.round((60 + curTier * 55) * (1 + artSum * 0.12));
+            state.wealth += reward;
+            addLog(`憑藉先天八藝圓滿完成仙盟懸賞委託，獲得賞金 ${reward} ${realm.currency}！`, 'text-amber-300 font-semibold');
+          }
+        },
+        {
+          title: `古碑悟道台・靜觀太初星象`,
+          desc: `於上古悟道碑前參悟星辰軌跡，大幅提升神識悟性與修煉底蘊。`,
+          run: () => {
+            state.comprehension += 3;
+            const bonusMana = Math.round(state.maxMana * 0.22);
+            gainMana(bonusMana);
+            addLog(`於上古悟道碑前靜觀星象一季，靈台清明，悟性 +3、法力 +${bonusMana}！`, 'text-indigo-300 font-semibold');
+          }
+        }
+      ];
+      const pickFifth = fifthEvents[(state.turn + curTier) % fifthEvents.length];
+      options.push({
+        title: pickFifth.title,
+        desc: pickFifth.desc,
+        action: () => {
+          advanceTime(1);
+          pickFifth.run();
         }
       });
 
@@ -1441,6 +1649,7 @@
       const forgeMult = 1 + (state.arts.forging || 0) * 0.25;
       const addPow = Math.round((18 + state.stageIdx * 16) * forgeMult);
       item.power += addPow;
+      syncArchiveRecords();
       addLog(`🔨 消耗 ${cost} ${realm.currency}祭煉本命法寶【${item.name}】至 +${item.refineLv} 重，法寶威能暴增 +${addPow}！`, 'text-amber-300 font-semibold');
       renderAll();
     }
@@ -1649,6 +1858,7 @@
 
     function saveToSlot(slot) {
       if (!state) return;
+      syncArchiveRecords();
       localStorage.setItem(`taichu_save_slot_${slot}`, JSON.stringify(state));
       showToast(`已成功保存進度至槽位 ${slot}！`, 'success');
       renderSaveSlots();
@@ -1663,8 +1873,9 @@
           state.learnedSkillNames = Object.values(state.skills || {}).filter(Boolean).map(s => s.name);
         }
         if (!Array.isArray(state.obtainedEquipNames)) {
-          state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.name.split('（')[0]);
+          state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
+        syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
         generateEncounter(false);
@@ -1677,6 +1888,7 @@
 
     function exportSaveCode() {
       if (!state) return;
+      syncArchiveRecords();
       const code = btoa(encodeURIComponent(JSON.stringify(state)));
       const box = document.getElementById('save-code-box');
       box.value = code;
@@ -1698,8 +1910,9 @@
           state.learnedSkillNames = Object.values(state.skills || {}).filter(Boolean).map(s => s.name);
         }
         if (!Array.isArray(state.obtainedEquipNames)) {
-          state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.name.split('（')[0]);
+          state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
         }
+        syncArchiveRecords();
         updateDynamicTitle();
         closeSaveModal();
         generateEncounter(false);
