@@ -1209,6 +1209,7 @@
       if (remain > 0) {
         addLog(`剩餘 ${remain} 點先天氣運凝結為隨身家傳寶貝【${state.equipment.natal1.name}】。`, 'text-emerald-300');
       }
+      autoSaveStageMilestone('開局初入練氣 第 1 層');
       generateEncounter(false);
       renderAll();
     }
@@ -1328,7 +1329,8 @@
           state.subLayer += 1;
           state.maxMana = Math.round(state.maxMana * (1.28 + state.stageIdx * 0.04));
           state.power += 6 + state.stageIdx * 8;
-          addLog(`法力充盈水到渠成，自動晉升至【${STAGES[state.stageIdx].name} 第 ${state.subLayer} 層】！`, 'text-amber-300 font-semibold');
+          const tierTag = getStageRankLabel();
+          addLog(`法力充盈水到渠成，自動晉升至【${tierTag}】！`, 'text-amber-300 font-semibold');
         } else {
           // 第十層圓滿後超標法力完整保留在表上，直到研習武功耗用或確認突破升級
           if (!state.pendingBreakthrough) {
@@ -1389,6 +1391,7 @@
         addLog(`✨ 突破前累積的超標法力（${carryMana} 點）已悉數保留並轉入新境界！`, 'text-sky-300');
         gainMana(carryMana, true);
       }
+      autoSaveStageMilestone(`突破跨階【${getStageRankLabel()}】`);
       generateEncounter(false);
       renderAll();
     }
@@ -2373,82 +2376,56 @@
       const dName = dNames[(state.turn + state.disciples.length) % dNames.length];
       state.disciples.push({ name: dName, level: 1 });
       addLog(`🎓 你開壇講道，收下資質不俗的【${dName}】為門下親傳弟子！`, 'text-amber-300 font-semibold');
-      renderAll();
+    function getStageRankLabel() {
+      if (!state) return '';
+      const stage = STAGES[state.stageIdx];
+      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13) {
+        const xuanNumeral = ['一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重', '圓滿'];
+        const xuanRank = state.stageIdx >= 13 && state.subLayer >= 10
+          ? '圓滿（直指大羅）'
+          : `${xuanNumeral[Math.min(8, Math.max(0, state.subLayer - 1))]}（直指大羅）`;
+        return `玄仙 ${xuanRank}`;
+      }
+      return `${stage.name} 第 ${state.subLayer} 層`;
     }
 
-    function updateAllocLabel(val) {
-      if (state) state.allocRatio = Number(val);
-      document.getElementById('alloc-ratio-label').textContent = `道侶 ${val}% ： 弟子 ${100 - val}%`;
-    }
-
-    function distributeResources(kind) {
+    function autoSaveStageMilestone(reasonLabel = '') {
       if (!state) return;
-      if (!state.companion && state.disciples.length === 0) {
-        showToast('目前尚無道侶與門下弟子可分配資源！', 'warn');
-        return;
+      try {
+        syncArchiveRecords();
+        const payload = {
+          savedAt: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
+          reason: reasonLabel || getStageRankLabel(),
+          data: state
+        };
+        localStorage.setItem('taichu_auto_stage_save', JSON.stringify(payload));
+      } catch (e) {
+        // 忽略無痕模式儲存限制
       }
-      const ratio = (state.allocRatio ?? 50) / 100;
-      const royalMult = state.innateTreasure?.id === 'xuanyuan_sword' ? 1.5 : 1.0;
-      const progressNotes = [];
+    }
 
-      if (kind === 'pill') {
-        if (state.pills <= 0) return showToast('目前無庫存丹藥可分配！', 'warn');
-        const used = state.pills;
-        state.pills = 0;
+    function loadAutoStageSave() {
+      const raw = localStorage.getItem('taichu_auto_stage_save');
+      if (!raw) return showToast('目前尚無階層自動存檔紀錄！', 'warn');
+      try {
+        const parsed = JSON.parse(raw);
+        state = parsed.data || parsed;
+        if (!Array.isArray(state.learnedSkillNames)) {
+          state.learnedSkillNames = Object.values(state.skills || {}).filter(Boolean).map(s => s.name);
+        }
+        if (!Array.isArray(state.obtainedEquipNames)) {
+          state.obtainedEquipNames = Object.values(state.equipment || {}).filter(Boolean).map(e => e.baseName || e.name.split('（')[0]);
+        }
         ensureArtProducts();
-        if (state.companion && ratio > 0) {
-          const oldLv = state.companion.level;
-          const addLv = Math.max(1, Math.round(used * ratio * royalMult));
-          state.companion.level += addLv;
-          state.companion.lastGain = addLv;
-          state.companion.intimacy = Math.min(100, state.companion.intimacy + 10);
-          progressNotes.push(`道侶【${state.companion.name}】Lv.${oldLv} ➔ Lv.${state.companion.level}（+${addLv}級）`);
-        }
-        if (state.disciples.length > 0 && ratio < 1) {
-          state.disciples.forEach(d => {
-            const oldLv = d.level;
-            const addLv = Math.max(1, Math.round(((used * (1 - ratio)) / state.disciples.length) * royalMult));
-            d.level += addLv;
-            d.lastGain = addLv;
-            progressNotes.push(`弟子【${d.name}】Lv.${oldLv} ➔ Lv.${d.level}（+${addLv}級）`);
-          });
-        }
-        const summary = progressNotes.join('、');
-        addLog(`💊 將 ${used} 顆庫存丹藥按比例分配，修為顯著晉升：${summary}！`, 'text-emerald-300 font-semibold');
-        showToast(`丹藥分配完成！${summary}`, 'success');
-      } else {
-        let totalHerbs = 0;
-        let herbPowerScore = 0;
-        const tierWeights = { common: 1, spirit: 10, earth: 100, heaven: 1000 };
-        HERB_TIERS.forEach(h => {
-          const qty = state.herbs[h.key] || 0;
-          totalHerbs += qty;
-          herbPowerScore += qty * (tierWeights[h.key] || 1);
-          state.herbs[h.key] = 0;
-        });
-        if (totalHerbs <= 0) return showToast('目前無藥草庫存可分配！', 'warn');
-        const levelGain = Math.max(1, Math.round(Math.log10(herbPowerScore + 1) * 1.5 * royalMult));
-        if (state.companion && ratio > 0) {
-          const oldLv = state.companion.level;
-          const addLv = Math.max(1, Math.round(levelGain * ratio));
-          state.companion.level += addLv;
-          state.companion.lastGain = addLv;
-          progressNotes.push(`道侶【${state.companion.name}】Lv.${oldLv} ➔ Lv.${state.companion.level}（+${addLv}級）`);
-        }
-        if (state.disciples.length > 0 && ratio < 1) {
-          state.disciples.forEach(d => {
-            const oldLv = d.level;
-            const addLv = Math.max(1, Math.round((levelGain * (1 - ratio)) / state.disciples.length));
-            d.level += addLv;
-            d.lastGain = addLv;
-            progressNotes.push(`弟子【${d.name}】Lv.${oldLv} ➔ Lv.${d.level}（+${addLv}級）`);
-          });
-        }
-        const summary = progressNotes.join('、');
-        addLog(`🌱 將 ${totalHerbs} 株各階藥草（總藥力 ${herbPowerScore}）按比例賞賜煉化，等級顯著提升：${summary}！`, 'text-teal-300 font-semibold');
-        showToast(`藥草分配完成！${summary}`, 'success');
+        syncArchiveRecords();
+        updateDynamicTitle();
+        closeSaveModal();
+        generateEncounter(false);
+        renderAll();
+        showToast(`已讀取階層自動存檔（${parsed.reason || getStageRankLabel()}）！`, 'success');
+      } catch (e) {
+        showToast('讀取自動存檔失敗，資料格式異常！', 'warn');
       }
-      renderAll();
     }
 
     function openSaveModal() {
@@ -2463,6 +2440,33 @@
     function renderSaveSlots() {
       const box = document.getElementById('save-slots-list');
       let html = '';
+
+      // 專屬：每一個修為大階層自動存檔槽位
+      const autoRaw = localStorage.getItem('taichu_auto_stage_save');
+      let autoInfo = '尚未觸發大階層突破（每次跨入新的修為大階層時將自動存檔）';
+      let hasAuto = false;
+      if (autoRaw) {
+        try {
+          const parsedAuto = JSON.parse(autoRaw);
+          const d = parsedAuto.data || parsedAuto;
+          hasAuto = true;
+          autoInfo = `【${d.name}】${STAGES[d.stageIdx]?.name || ''} 第${d.subLayer}層 ｜ 太初 ${d.year} 年・${SEASONS[d.seasonIdx || 0].name}（觸發：${parsedAuto.reason || '大階層突破'}・${parsedAuto.savedAt || ''}）`;
+        } catch (e) {
+          autoInfo = '自動存檔資料格式異常';
+        }
+      }
+      html += `
+        <div class="bg-amber-950/35 border border-amber-500/45 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">⚡ 天道自動存檔（每一個修為大階層自動保存）</div>
+            <div class="text-slate-200 mt-0.5">${autoInfo}</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadAutoStageSave()" ${hasAuto ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg ${hasAuto ? 'bg-amber-500/30 hover:bg-amber-500/45 text-amber-200 border border-amber-400/50' : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'} font-semibold">📂 讀取大階層自動檔</button>
+          </div>
+        </div>
+      `;
+
       for (let i = 1; i <= 3; i++) {
         const raw = localStorage.getItem(`taichu_save_slot_${i}`);
         let info = '空置存檔槽位';
