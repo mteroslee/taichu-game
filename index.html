@@ -370,13 +370,13 @@
     </div>
   </div>
 
-  <!-- 開局先天命盤配置視窗 -->
+  <!-- 開局先天命盤配置視窗（所有先天至寶、先天體質、先天靈根與出身背景皆直接在旁展開完整說明） -->
   <div id="new-game-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="xianxia-card rounded-2xl max-w-3xl w-full p-5 sm:p-6 space-y-4 my-auto">
+    <div class="xianxia-card rounded-2xl max-w-5xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 class="serif-title text-xl font-bold text-amber-300 gold-glow">✨ 太初命盤・轉世仙途推演</h2>
-          <p class="text-xs text-slate-400 mt-0.5">開局享有 15 點先天氣運，隨機顯化六樣出身背景、六種先天靈根、六樣先天至寶（20寶庫）與「凡胎＋五種先天道體」</p>
+          <p class="text-xs text-slate-400 mt-0.5">開局享有 15 點先天氣運，所有隨機顯化的至寶、體質、靈根與出身背景皆直接在旁展開完整說明供比較擇選</p>
         </div>
         <div class="text-right">
           <span class="text-xs text-slate-400 block">剩餘先天氣運點</span>
@@ -384,48 +384,49 @@
         </div>
       </div>
 
-      <!-- 道號與先天至寶特權（20寶庫隨機選6樣） -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+      <!-- 道號設定 -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
           <label class="text-xs text-slate-300 block mb-1">修士道號（流傳稱呼將於第 50 季後凝結）</label>
-          <input id="input-char-name" type="text" value="雲逍遙" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-200 focus:outline-none focus:border-amber-400" />
-          <p class="text-[11px] text-slate-400 mt-1.5">道號自定，修仙界名號將於歷練滿五十季後正式傳開。</p>
+          <input id="input-char-name" type="text" value="雲逍遙" class="w-full sm:max-w-xs bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-amber-200 focus:outline-none focus:border-amber-400" />
         </div>
-        <div class="bg-slate-900/75 border border-amber-500/35 rounded-xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-amber-300">✨ 先天至寶特權（20寶庫隨機 6 選 1・無品階・不佔裝備欄）</label>
-            <button type="button" onclick="rerollTreasuresOnly()" class="text-[11px] text-amber-300 hover:underline">🎲 重抽六至寶</button>
-          </div>
-          <select id="select-treasure" onchange="recalcLuckPoints()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-amber-400"></select>
-          <p id="selected-treasure-preview" class="text-[11px] text-slate-300 leading-snug"></p>
+        <div class="text-[11px] text-slate-400">
+          道號自定，修仙界專屬名號將於歷練滿五十季後正式傳開。
         </div>
       </div>
 
-      <!-- 先天靈根（隨機 6 選 1）與先天體質（凡胎 + 隨機 5 道體） -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-slate-900/75 border border-emerald-500/35 rounded-xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-emerald-300">🌿 先天靈根（本局隨機顯化 6 種）</label>
-            <button type="button" onclick="rerollRootsOnly()" class="text-[11px] text-emerald-300 hover:underline">🎲 重抽六靈根</button>
-          </div>
-          <select id="select-root" onchange="recalcLuckPoints()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-emerald-400"></select>
-          <p id="selected-root-preview" class="text-[11px] text-slate-300 leading-snug"></p>
+      <!-- 先天至寶特權（20寶庫隨機 6 選 1，開出內容說明直接在旁邊一覽無遺） -->
+      <div class="bg-slate-900/75 border border-amber-500/35 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300">✨ 1. 先天至寶特權（20寶庫隨機顯化 6 樣・無品階・不佔裝備欄）</span>
+          <button type="button" onclick="rerollTreasuresOnly()" class="text-[11px] text-amber-300 hover:underline">🎲 重抽六至寶</button>
         </div>
+        <div id="treasure-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
 
-        <div class="bg-slate-900/75 border border-purple-500/35 rounded-xl p-3 space-y-1.5">
+      <!-- 先天體質（凡胎 + 隨機 5 道體，開出內容說明直接在旁邊）與先天靈根（隨機 6 選 1） -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-slate-900/75 border border-purple-500/35 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-purple-300">🧬 先天體質（凡胎＋隨機 5 道體）</label>
+            <span class="text-xs font-bold text-purple-300">🧬 2. 先天體質（凡胎＋隨機顯化 5 道體）</span>
             <button type="button" onclick="rerollPhysiquesOnly()" class="text-[11px] text-purple-300 hover:underline">🎲 重抽五道體</button>
           </div>
-          <select id="select-physique" onchange="recalcLuckPoints()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-purple-400"></select>
-          <p id="selected-physique-preview" class="text-[11px] text-slate-300 leading-snug"></p>
+          <div id="physique-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="bg-slate-900/75 border border-emerald-500/35 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-300">🌿 3. 先天靈根（本局隨機顯化 6 種）</span>
+            <button type="button" onclick="rerollRootsOnly()" class="text-[11px] text-emerald-300 hover:underline">🎲 重抽六靈根</button>
+          </div>
+          <div id="root-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </div>
 
       <!-- 起始頁面：先天八藝起始悟性配置 -->
       <div class="bg-slate-900/75 border border-amber-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300">🔮 3. 先天八藝起始悟性（每級消耗 1 氣運・未點則開局為 Lv.0 需靠特殊機緣習得）</span>
+          <span class="text-xs font-bold text-amber-300">🔮 4. 先天八藝起始悟性（每級消耗 1 氣運・未點則開局為 Lv.0 需靠特殊機緣習得）</span>
           <button type="button" onclick="resetInitArts()" class="text-[11px] text-slate-400 hover:text-amber-200">歸零重置</button>
         </div>
         <div id="init-arts-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
@@ -434,7 +435,7 @@
       <!-- 隨機六樣出身背景 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-amber-300">4. 擇一出身背景（每局隨機六樣・草根開局可能無初始功法或護身）</span>
+          <span class="text-xs font-semibold text-amber-300">5. 擇一出身背景（每局隨機六樣・草根開局可能無初始功法或護身）</span>
           <button type="button" onclick="rollSixBackgrounds()" class="text-xs text-sky-400 hover:underline">🎲 重洗全部開局機緣</button>
         </div>
         <div id="bg-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -797,6 +798,9 @@
     // ==================== 遊戲全域狀態 ====================
     let state = null;
     let initSelectedBgId = null;
+    let initSelectedRootId = null;
+    let initSelectedPhysiqueId = 1;
+    let initSelectedTreasureId = 'none';
     let initCandidateBgs = [];
     let initCandidateRoots = [];
     let initCandidatePhysiques = [];
@@ -836,33 +840,108 @@
     function rerollRootsOnly() {
       const shuffled = [...ALL_SPIRIT_ROOTS].sort(() => Math.random() - 0.5);
       initCandidateRoots = shuffled.slice(0, 6);
-      const sel = document.getElementById('select-root');
-      sel.innerHTML = initCandidateRoots.map(r =>
-        `<option value="${r.id}" data-cost="${r.cost}">${r.name}（${r.cost}氣運｜倍率×${r.rate}）</option>`
-      ).join('');
+      initSelectedRootId = initCandidateRoots[0].id;
+      renderRootChoices();
       recalcLuckPoints();
+    }
+
+    function selectRootChoice(id) {
+      initSelectedRootId = id;
+      renderRootChoices();
+      recalcLuckPoints();
+    }
+
+    function renderRootChoices() {
+      const grid = document.getElementById('root-choices-grid');
+      if (!grid) return;
+      grid.innerHTML = initCandidateRoots.map(r => {
+        const selected = r.id === initSelectedRootId;
+        return `
+          <div onclick="selectRootChoice('${r.id}')" class="cursor-pointer rounded-xl p-2.5 border transition ${selected ? 'bg-emerald-500/15 border-emerald-400 shadow-md shadow-emerald-500/10' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="font-bold text-xs ${selected ? 'text-emerald-300' : 'text-slate-200'}">${r.name}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-800 text-amber-300 shrink-0">${r.cost}氣運</span>
+            </div>
+            <div class="text-[10px] text-emerald-300/90 mt-0.5">修煉倍率 ×${r.rate}｜屬性【${r.elements.join('、')}】</div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">${r.desc}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     function rerollPhysiquesOnly() {
       const mortal = ALL_51_PHYSIQUES[0];
       const specials = ALL_51_PHYSIQUES.slice(1).sort(() => Math.random() - 0.5).slice(0, 5);
       initCandidatePhysiques = [mortal, ...specials];
-      const sel = document.getElementById('select-physique');
-      sel.innerHTML = initCandidatePhysiques.map(p =>
-        `<option value="${p.id}" data-cost="${p.cost}">${p.id}. ${p.name}【${p.grade}】（${p.cost}氣運）</option>`
-      ).join('');
+      initSelectedPhysiqueId = mortal.id;
+      renderPhysiqueChoices();
       recalcLuckPoints();
+    }
+
+    function selectPhysiqueChoice(id) {
+      initSelectedPhysiqueId = Number(id);
+      renderPhysiqueChoices();
+      recalcLuckPoints();
+    }
+
+    function renderPhysiqueChoices() {
+      const grid = document.getElementById('physique-choices-grid');
+      if (!grid) return;
+      grid.innerHTML = initCandidatePhysiques.map(p => {
+        const selected = Number(p.id) === Number(initSelectedPhysiqueId);
+        return `
+          <div onclick="selectPhysiqueChoice(${p.id})" class="cursor-pointer rounded-xl p-2.5 border transition ${selected ? 'bg-purple-500/15 border-purple-400 shadow-md shadow-purple-500/10' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="font-bold text-xs ${selected ? 'text-purple-200' : 'text-slate-200'}">${p.id}. ${p.name} <span class="text-[10px] text-purple-300">[${p.grade}]</span></span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-800 text-amber-300 shrink-0">${p.cost}氣運</span>
+            </div>
+            <div class="text-[10px] text-sky-300 mt-0.5">修煉×${p.cultMult}｜戰力+${p.powerBonus}｜悟性+${p.compBonus}</div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">${p.desc}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     function rerollTreasuresOnly() {
       const shuffled = [...ALL_INNATE_TREASURES].sort(() => Math.random() - 0.5);
       initCandidateTreasures = shuffled.slice(0, 6);
-      const sel = document.getElementById('select-treasure');
-      sel.innerHTML = `<option value="none" data-cost="0">無先天至寶特權（0氣運）</option>` +
-        initCandidateTreasures.map(t =>
-          `<option value="${t.id}" data-cost="${t.cost}">${t.name}・無品階先天特權（${t.cost}氣運）</option>`
-        ).join('');
+      initSelectedTreasureId = 'none';
+      renderTreasureChoices();
       recalcLuckPoints();
+    }
+
+    function selectTreasureChoice(id) {
+      initSelectedTreasureId = id;
+      renderTreasureChoices();
+      recalcLuckPoints();
+    }
+
+    function renderTreasureChoices() {
+      const grid = document.getElementById('treasure-choices-grid');
+      if (!grid) return;
+      const noneSelected = initSelectedTreasureId === 'none';
+      const noneCard = `
+        <div onclick="selectTreasureChoice('none')" class="cursor-pointer rounded-xl p-2.5 border transition ${noneSelected ? 'bg-amber-500/15 border-amber-400 shadow-md shadow-amber-500/10' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
+          <div class="flex items-start justify-between gap-1">
+            <span class="font-bold text-xs ${noneSelected ? 'text-amber-300' : 'text-slate-200'}">不攜帶先天至寶特權</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-800 text-amber-300 shrink-0">0氣運</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 leading-snug">不消耗氣運於先天至寶，可將氣運集中投入道體、靈根、八藝或化為家傳寶貝。</p>
+        </div>
+      `;
+      const cards = initCandidateTreasures.map(t => {
+        const selected = t.id === initSelectedTreasureId;
+        return `
+          <div onclick="selectTreasureChoice('${t.id}')" class="cursor-pointer rounded-xl p-2.5 border transition ${selected ? 'bg-amber-500/15 border-amber-400 shadow-md shadow-amber-500/10' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="font-bold text-xs ${selected ? 'text-amber-300' : 'text-slate-200'}">✨ ${t.name}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-800 text-amber-300 shrink-0">${t.cost}氣運</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-1 leading-snug">${t.desc}</p>
+          </div>
+        `;
+      }).join('');
+      grid.innerHTML = noneCard + cards;
     }
 
     function resetInitArts() {
@@ -938,27 +1017,12 @@
     }
 
     function recalcLuckPoints() {
-      const rootSel = document.getElementById('select-root');
-      const physSel = document.getElementById('select-physique');
-      const treasSel = document.getElementById('select-treasure');
-
-      const rootObj = initCandidateRoots.find(r => r.id === rootSel.value) || initCandidateRoots[0];
-      const physObj = initCandidatePhysiques.find(p => String(p.id) === String(physSel.value)) || initCandidatePhysiques[0];
-      const treasObj = treasSel.value === 'none' ? null : (initCandidateTreasures.find(t => t.id === treasSel.value) || null);
+      const rootObj = initCandidateRoots.find(r => r.id === initSelectedRootId) || initCandidateRoots[0];
+      const physObj = initCandidatePhysiques.find(p => Number(p.id) === Number(initSelectedPhysiqueId)) || initCandidatePhysiques[0];
+      const treasObj = initSelectedTreasureId === 'none' ? null : (initCandidateTreasures.find(t => t.id === initSelectedTreasureId) || null);
       const treasCost = treasObj ? treasObj.cost : 0;
       const bgObj = initCandidateBgs.find(b => b.id === initSelectedBgId) || initCandidateBgs[0];
       const artsCost = Object.values(initArtsAlloc).reduce((a, b) => a + b, 0);
-
-      if (rootObj) {
-        document.getElementById('selected-root-preview').textContent = `屬性：【${rootObj.elements.join('、')}】｜${rootObj.desc}`;
-      }
-      if (physObj) {
-        document.getElementById('selected-physique-preview').textContent = `修煉×${physObj.cultMult}、戰力+${physObj.powerBonus}、悟性+${physObj.compBonus}｜${physObj.desc}`;
-      }
-      const treasPrev = document.getElementById('selected-treasure-preview');
-      if (treasPrev) {
-        treasPrev.textContent = treasObj ? treasObj.desc : '不攜帶先天至寶特權，可將氣運點投入靈根、道體、八藝或化為家傳寶貝。';
-      }
 
       const remain = 15 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
       const disp = document.getElementById('luck-points-display');
@@ -975,9 +1039,9 @@
       }
 
       const nameVal = document.getElementById('input-char-name').value.trim() || '雲逍遙';
-      const rootObj = initCandidateRoots.find(r => r.id === document.getElementById('select-root').value) || initCandidateRoots[0];
-      const physObj = initCandidatePhysiques.find(p => String(p.id) === String(document.getElementById('select-physique').value)) || initCandidatePhysiques[0];
-      const treasVal = document.getElementById('select-treasure').value;
+      const rootObj = initCandidateRoots.find(r => r.id === initSelectedRootId) || initCandidateRoots[0];
+      const physObj = initCandidatePhysiques.find(p => Number(p.id) === Number(initSelectedPhysiqueId)) || initCandidatePhysiques[0];
+      const treasVal = initSelectedTreasureId;
       const bgObj = initCandidateBgs.find(b => b.id === initSelectedBgId) || initCandidateBgs[0];
 
       const chosenTreasure = treasVal === 'none'
