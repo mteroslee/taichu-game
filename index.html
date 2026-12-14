@@ -2719,6 +2719,8 @@
         document.getElementById('char-innate-treasure-desc').textContent = state.innateTreasure.desc;
       } else {
         treasBox.classList.add('hidden');
+      }
+
       if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 12) {
         const xuanNumeral = ['一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重', '圓滿'];
         const xuanRank = state.stageIdx === 12 && state.subLayer >= 10
