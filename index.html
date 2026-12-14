@@ -2018,9 +2018,9 @@
     }
 
     function getDivinationPriceRange(prodMeta) {
-      const base = getArtProductUnitPrice(prodMeta);
-      const minP = Math.max(1, Math.round(base * 0.5));
-      const maxP = Math.max(minP * 5, Math.round(base * 2.5));
+      const stageMult = Math.pow(1.85, state.stageIdx || 0);
+      const minP = Math.round(10 * stageMult);
+      const maxP = minP * 100;
       return { minP, maxP };
     }
 
@@ -2199,12 +2199,14 @@
         const { minP, maxP } = getDivinationPriceRange(prodMeta);
         let gain = 0;
         for (let i = 0; i < qty; i++) {
-          gain += minP + Math.floor(Math.random() * (maxP - minP + 1));
+          // 偏向常態分布與偶發暴擊：多數為平卦小吉，偶現百倍天機大吉卦
+          const roll = Math.pow(Math.random(), 2.2);
+          gain += Math.max(minP, Math.round(minP + roll * (maxP - minP)));
         }
         state.artProducts[prodKey] = 0;
         state.wealth += gain;
-        const fortuneTag = gain >= qty * ((minP + maxP) * 0.65) ? '【上上大吉卦・豪客重金酬謝】' : '【平卦／小吉・隨緣結算】';
-        addLog(`🔮 擺攤開卦結算 ${qty} 份【問卦】（單卦區間 ${minP}～${maxP}），應驗${fortuneTag}，共獲酬金 ${gain} ${realm.currency}！`, 'text-amber-300 font-semibold');
+        const fortuneTag = gain >= qty * (minP * 40) ? '【百倍天機大吉卦・豪客傾囊重酬】' : gain >= qty * (minP * 10) ? '【中吉卦象・頗有收穫】' : '【平卦／下下籤・僅得微薄卦金】';
+        addLog(`🔮 擺攤開卦結算 ${qty} 份【問卦】（單卦百倍區間 ${minP}～${maxP}），應驗${fortuneTag}，共獲酬金 ${gain} ${realm.currency}！`, 'text-amber-300 font-semibold');
         renderAll();
         return;
       }
