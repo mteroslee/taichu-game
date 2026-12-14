@@ -1661,23 +1661,6 @@
       renderAll();
     }
 
-    function equipArchivedItem(idx) {
-      const item = state.ownedEquipsArchive[idx];
-      if (!item) return;
-      syncArchiveRecords();
-      const isNatal = item.isNatal || item.slot === 'natal1' || item.slot === 'natal2';
-      let targetSlot = item.slot || 'weapon';
-      if (isNatal) {
-        if (!state.equipment.natal1) targetSlot = 'natal1';
-        else if (!state.equipment.natal2) targetSlot = 'natal2';
-        else targetSlot = (state.equipment.natal1.power <= state.equipment.natal2.power) ? 'natal1' : 'natal2';
-      }
-      state.equipment[targetSlot] = JSON.parse(JSON.stringify(item));
-      addLog(`🗡️ 自神兵寶庫中重新換回裝備【${item.name}】！`, 'text-amber-300');
-      renderVaultContent('equip');
-      renderAll();
-    }
-
     function generateEncounter(manualReroll = false) {
       if (!state) return;
       if (manualReroll) {
@@ -2376,15 +2359,98 @@
       const dName = dNames[(state.turn + state.disciples.length) % dNames.length];
       state.disciples.push({ name: dName, level: 1 });
       addLog(`🎓 你開壇講道，收下資質不俗的【${dName}】為門下親傳弟子！`, 'text-amber-300 font-semibold');
+      renderAll();
+    }
+
+    function updateAllocLabel(val) {
+      const ratio = Number(val);
+      if (state) state.allocRatio = ratio;
+      const lbl = document.getElementById('alloc-ratio-label');
+      if (lbl) lbl.textContent = `道侶 ${ratio}% ： 弟子 ${100 - ratio}%`;
+    }
+
+    function distributeResources(kind) {
+      if (!state) return;
+      const hasComp = !!state.companion;
+      const discCount = state.disciples.length;
+      if (!hasComp && discCount === 0) {
+        showToast('目前尚無道侶與門下弟子可分配資源！', 'warn');
+        return;
+      }
+      const ratio = (state.allocRatio ?? 50) / 100;
+      if (kind === 'pill') {
+        const totalPills = state.pills || 0;
+        if (totalPills <= 0) return showToast('目前沒有庫存丹藥可分配！', 'warn');
+        state.pills = 0;
+        ensureArtProducts();
+        let compPills = hasComp ? (discCount > 0 ? Math.round(totalPills * ratio) : totalPills) : 0;
+        let discPills = totalPills - compPills;
+        const logs = [];
+        const swordBlessing = state.innateTreasure?.id === 'xuanyuan_sword' ? 1 : 0;
+        if (hasComp && compPills > 0) {
+          const oldLv = state.companion.level;
+          const up = Math.max(1, compPills) + swordBlessing;
+          state.companion.level += up;
+          state.companion.lastGain = up;
+          state.companion.intimacy = Math.min(100, state.companion.intimacy + up * 4);
+          logs.push(`道侶【${state.companion.name}】分得 ${compPills} 顆丹藥（Lv.${oldLv} ➔ Lv.${state.companion.level}，+${up}級${swordBlessing ? '・含軒轅劍魄庇護+1' : ''}）`);
+        }
+        if (discCount > 0 && discPills > 0) {
+          const each = Math.max(1, Math.floor(discPills / discCount)) + swordBlessing;
+          state.disciples.forEach(d => {
+            const oldLv = d.level;
+            d.level += each;
+            d.lastGain = each;
+          });
+          logs.push(`門下 ${discCount} 名弟子各提升 +${each} 級${swordBlessing ? '（含軒轅劍魄庇護+1）' : ''}`);
+        }
+        addLog(`💊 分配庫存丹藥完畢：${logs.join('；')}！`, 'text-emerald-300 font-semibold');
+      } else {
+        let totalScore = 0;
+        HERB_TIERS.forEach(h => {
+          const q = state.herbs[h.key] || 0;
+          if (q > 0) {
+            totalScore += q * (h.price / 10);
+            state.herbs[h.key] = 0;
+          }
+        });
+        if (totalScore <= 0) return showToast('目前沒有採集藥草可分配！', 'warn');
+        const compScore = hasComp ? (discCount > 0 ? Math.round(totalScore * ratio) : totalScore) : 0;
+        const discScore = totalScore - compScore;
+        const logs = [];
+        const swordBlessing = state.innateTreasure?.id === 'xuanyuan_sword' ? 1 : 0;
+        if (hasComp && compScore > 0) {
+          const oldLv = state.companion.level;
+          const up = Math.max(1, Math.floor(compScore / 2)) + swordBlessing;
+          state.companion.level += up;
+          state.companion.lastGain = up;
+          logs.push(`道侶【${state.companion.name}】煉化藥草（Lv.${oldLv} ➔ Lv.${state.companion.level}，+${up}級${swordBlessing ? '・含軒轅劍魄庇護+1' : ''}）`);
+        }
+        if (discCount > 0 && discScore > 0) {
+          const each = Math.max(1, Math.floor(discScore / (discCount * 2))) + swordBlessing;
+          state.disciples.forEach(d => {
+            d.level += each;
+            d.lastGain = each;
+          });
+          logs.push(`門下 ${discCount} 名弟子各提升 +${each} 級${swordBlessing ? '（含軒轅劍魄庇護+1）' : ''}`);
+        }
+        addLog(`🌱 分配採集藥草完畢：${logs.join('；')}！`, 'text-teal-300 font-semibold');
+      }
+      renderAll();
+    }
+
     function getStageRankLabel() {
       if (!state) return '';
       const stage = STAGES[state.stageIdx];
-      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13) {
+      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 12) {
         const xuanNumeral = ['一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重', '圓滿'];
-        const xuanRank = state.stageIdx >= 13 && state.subLayer >= 10
+        const xuanRank = state.stageIdx === 12 && state.subLayer >= 10
           ? '圓滿（直指大羅）'
           : `${xuanNumeral[Math.min(8, Math.max(0, state.subLayer - 1))]}（直指大羅）`;
         return `玄仙 ${xuanRank}`;
+      }
+      if (state.xuanXianPath && state.stageIdx === 13) {
+        return `大羅 第 ${state.subLayer} 層（玄仙肉身成道）`;
       }
       return `${stage.name} 第 ${state.subLayer} 層`;
     }
@@ -2653,14 +2719,14 @@
         document.getElementById('char-innate-treasure-desc').textContent = state.innateTreasure.desc;
       } else {
         treasBox.classList.add('hidden');
-      }
-
-      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 13) {
+      if (state.xuanXianPath && state.stageIdx >= 8 && state.stageIdx <= 12) {
         const xuanNumeral = ['一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重', '圓滿'];
-        const xuanRank = state.stageIdx >= 13 && state.subLayer >= 10
+        const xuanRank = state.stageIdx === 12 && state.subLayer >= 10
           ? '圓滿（直指大羅）'
           : `${xuanNumeral[Math.min(8, Math.max(0, state.subLayer - 1))]}（直指大羅）`;
         document.getElementById('char-stage').textContent = `玄仙 ${xuanRank}`;
+      } else if (state.xuanXianPath && state.stageIdx === 13) {
+        document.getElementById('char-stage').textContent = `大羅 第 ${state.subLayer} 層（玄仙肉身成道）`;
       } else {
         document.getElementById('char-stage').textContent = `${stage.name} 第 ${state.subLayer} 層`;
       }
