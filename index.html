@@ -274,10 +274,23 @@
     </section>
 
     <!-- 右側欄位：固定常駐三大系統（先天八藝、道侶雙修與收徒分配、坊市耗材・藥草・洞府） -->
-    <aside class="lg:col-span-4 space-y-4">
+    <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 self-start">
+
+      <!-- 右側固定三大系統快速定位列（常駐展開於下方，點擊可平滑聚焦） -->
+      <div class="glass-panel rounded-2xl p-2 flex flex-wrap items-center justify-between gap-1.5 border border-amber-400/30">
+        <a href="#fixed-panel-eight-arts" class="flex-1 text-center py-1.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          🔮 先天八藝（全面聯動）
+        </a>
+        <a href="#fixed-panel-companions" class="flex-1 text-center py-1.5 px-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 text-xs font-bold transition">
+          💞 道侶雙修與收徒分配
+        </a>
+        <a href="#fixed-panel-market" class="flex-1 text-center py-1.5 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+          🏺 坊市耗材・藥草・洞府
+        </a>
+      </div>
 
       <!-- 固定面板 1：先天八藝（全面聯動） -->
-      <div class="glass-panel rounded-2xl p-4">
+      <div id="fixed-panel-eight-arts" class="glass-panel rounded-2xl p-4 scroll-mt-24">
         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
           <h3 class="serif-title text-sm font-bold text-amber-300">🔮 先天八藝（全面聯動）</h3>
           <span id="ui-focus-art-status" class="text-[11px] text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded-full">
@@ -291,7 +304,7 @@
       </div>
 
       <!-- 固定面板 2：道侶雙修與收徒分配 -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3">
+      <div id="fixed-panel-companions" class="glass-panel rounded-2xl p-4 space-y-3 scroll-mt-24">
         <div class="flex items-center justify-between">
           <h3 class="serif-title text-sm font-bold text-pink-300">💞 道侶雙修與收徒分配</h3>
           <span class="text-[11px] text-slate-400">三階(金丹)解鎖收徒</span>
@@ -343,7 +356,7 @@
       </div>
 
       <!-- 固定面板 3：坊市耗材・藥草・洞府 -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3">
+      <div id="fixed-panel-market" class="glass-panel rounded-2xl p-4 space-y-3 scroll-mt-24">
         <div class="flex items-center justify-between">
           <h3 class="serif-title text-sm font-bold text-amber-300">🏺 坊市耗材・藥草・洞府</h3>
           <span class="text-[11px] text-rose-300">飛昇跨界歸零重啟</span>
@@ -1098,7 +1111,8 @@
      * 五、動態流傳名稱系統（第 50 回合後才正式凝結產生）
      *************************************************************************/
     function computeFamousTitle() {
-      if ((state.turn || 0) < 50) return '';
+      // 嚴格規定：五十回合之後（turn >= 50）才產生流傳稱呼
+      if (!state || Number(state.turn || 0) < 50) return '';
       const realmTier = REALMS[state.realmIndex].tier;
       const suffix = realmTier >= 12 ? '道祖' : realmTier >= 9 ? '仙君' : realmTier >= 4 ? '真君' : realmTier >= 3 ? '真人' : '居士';
 
