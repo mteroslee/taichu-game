@@ -1223,7 +1223,6 @@
 
       const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
 
-      // 洞府每季聚靈法力收益（確實受洞府等級、陣道等級與先天至寶 cavePct 百分比加成）
       if (state.caveLv > 0) {
         const arrayMult = 1 + (state.arts.array || 0) * 0.15;
         const caveTreasMult = 1 + (treasMeta?.cavePct || 0);
@@ -1231,13 +1230,11 @@
         gainMana(Math.round(caveMana), true);
       }
 
-      // 每季自動凝生靈草（確實發放至藥草庫存）
       const herbsPerTurn = (treasMeta?.herbPerTurn || 0) * seasons;
       if (herbsPerTurn > 0) {
         state.herbs.spirit = (state.herbs.spirit || 0) + herbsPerTurn;
       }
 
-      // 坊市商號每季收益（確實受坊市等級、符籙等級與先天至寶 wealthPct 百分比加成）
       if (state.shopLv > 0) {
         const talismanMult = 1 + (state.arts.talisman || 0) * 0.12;
         const wealthTreasMult = 1 + (treasMeta?.wealthPct || 0);
@@ -1362,7 +1359,7 @@
         showToast(`踏入【${nextStage.name}】・玄仙純體修直指大羅！`, 'success');
       } else {
         addLog(`⚡ 破境成功！你正式踏入【${nextStage.name} 第 1 層】，壽元上限提升至 ${state.maxLifespan} 歲！`, 'text-amber-300 font-bold');
-        showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物市價同步大幅升值！`, 'success');
+        showToast(`恭喜成功突破至【${nextStage.name}】！八藝產出物與仙市奇貨市價同步大幅升值！`, 'success');
       }
       generateEncounter(false);
       renderAll();
@@ -1631,7 +1628,8 @@
 
       if (unobtainedEquips.length > 0) {
         const pickEquip = unobtainedEquips[(state.turn * 2 + curTier) % unobtainedEquips.length];
-        const equipPrice = Math.round(pickEquip.baseCost * Math.pow(1.65, curTier));
+        // 仙市奇貨隨修為大階層提升價格，且階級差距顯著拉大
+        const equipPrice = Math.round(pickEquip.baseCost * Math.pow(2.45, curTier));
         const equipPower = Math.round(pickEquip.basePower * (1 + curTier * 1.15));
         const isNatalSlot = pickEquip.slot === 'natal1';
 
@@ -1669,7 +1667,7 @@
           }
         });
       } else {
-        const forgeBonusCost = Math.round(60 * Math.pow(1.65, curTier));
+        const forgeBonusCost = Math.round(60 * Math.pow(2.45, curTier));
         options.push({
           title: `仙市奇貨：聘請神匠淬鍊隨身神兵護甲（${forgeBonusCost} ${realm.currency}）`,
           desc: `諸天奇珍名器皆已收錄寶庫，可花費 ${forgeBonusCost} ${realm.currency}請煉器大宗師強化全身戰力。`,
@@ -1996,7 +1994,6 @@
         return;
       }
 
-      // 專心修煉需消耗對應藥草或靈石
       const realm = REALMS[state.realmId];
       let costSummary = '';
       if (key === 'alchemy' || key === 'spiritBeast') {
