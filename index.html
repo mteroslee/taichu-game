@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>太初長生錄：因果編年史（完整整合版）</title>
+  <title>太初長生錄：因果編年史（最新完整版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap');
@@ -376,28 +376,28 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 class="serif-title text-xl font-bold text-amber-300 gold-glow">✨ 太初命盤・轉世仙途推演</h2>
-          <p class="text-xs text-slate-400 mt-0.5">開局享有 13 點先天氣運，隨機顯化六樣出身背景、六種先天靈根與「凡胎＋五種先天道體」</p>
+          <p class="text-xs text-slate-400 mt-0.5">開局享有 15 點先天氣運，隨機顯化六樣出身背景、六種先天靈根、六樣先天至寶（20寶庫）與「凡胎＋五種先天道體」</p>
         </div>
         <div class="text-right">
           <span class="text-xs text-slate-400 block">剩餘先天氣運點</span>
-          <span id="luck-points-display" class="text-xl font-black text-amber-400">13</span>
+          <span id="luck-points-display" class="text-xl font-black text-amber-400">15</span>
         </div>
       </div>
 
-      <!-- 道號與先天至寶特權 -->
+      <!-- 道號與先天至寶特權（20寶庫隨機選6樣） -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
+        <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
           <label class="text-xs text-slate-300 block mb-1">修士道號（流傳稱呼將於第 50 季後凝結）</label>
-          <input id="input-char-name" type="text" value="雲逍遙" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-200 focus:outline-none focus:border-amber-400" />
+          <input id="input-char-name" type="text" value="雲逍遙" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-200 focus:outline-none focus:border-amber-400" />
+          <p class="text-[11px] text-slate-400 mt-1.5">道號自定，修仙界名號將於歷練滿五十季後正式傳開。</p>
         </div>
-        <div>
-          <label class="text-xs text-slate-300 block mb-1">先天至寶特權（無品階可言・不佔身上裝備欄）</label>
-          <select id="select-treasure" onchange="recalcLuckPoints()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-400">
-            <option value="none" data-cost="0">無先天至寶（0氣運）</option>
-            <option value="pearl" data-cost="4">太初造化珠・先天特權（4氣運｜吐納法力+25%，跨界永不損毀）</option>
-            <option value="mirror" data-cost="4">乾坤因果鏡・先天特權（4氣運｜遭遇奇遇品質提升，跨界永不損毀）</option>
-            <option value="cauldron" data-cost="5">混沌萬靈鼎・先天特權（5氣運｜丹器八藝效率翻倍，跨界永不損毀）</option>
-          </select>
+        <div class="bg-slate-900/75 border border-amber-500/35 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-amber-300">✨ 先天至寶特權（20寶庫隨機 6 選 1・無品階・不佔裝備欄）</label>
+            <button type="button" onclick="rerollTreasuresOnly()" class="text-[11px] text-amber-300 hover:underline">🎲 重抽六至寶</button>
+          </div>
+          <select id="select-treasure" onchange="recalcLuckPoints()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-amber-400"></select>
+          <p id="selected-treasure-preview" class="text-[11px] text-slate-300 leading-snug"></p>
         </div>
       </div>
 
@@ -473,6 +473,30 @@
       { id: 0, name: '下界・凡塵修真界', currency: '下界靈石', mult: 1 },
       { id: 1, name: '靈界・九霄上界', currency: '靈界仙石', mult: 10 },
       { id: 2, name: '真仙界・太初神域', currency: '真仙界神石', mult: 100 }
+    ];
+
+    // 先天至寶特權資料庫（共 20 樣無品階先天大道至寶・不佔裝備欄・每局隨機抽取 6 樣供選擇）
+    const ALL_INNATE_TREASURES = [
+      { id: 'pearl', name: '太初造化珠', cost: 4, desc: '先天大道特權：閉關吐納法力獲取 +25%，跨界飛昇永不損毀。' },
+      { id: 'mirror', name: '乾坤因果鏡', cost: 4, desc: '先天大道特權：殘破位面與奇遇靈石收穫 +25%，跨界永不損毀。' },
+      { id: 'cauldron', name: '混沌萬靈鼎', cost: 5, desc: '先天大道特權：丹道煉丹服食藥效 +30%，跨界永不損毀。' },
+      { id: 'bell', name: '東皇太一鐘', cost: 5, desc: '先天大道特權：開局基礎戰力 +45，鎮壓心魔道心穩固，跨界永不損毀。' },
+      { id: 'hetu', name: '河圖洛書卷', cost: 4, desc: '先天大道特權：開局悟性 +6，洞府聚靈效率額外 +20%，跨界永不損毀。' },
+      { id: 'mountain_map', name: '山河社稷圖', cost: 4, desc: '先天大道特權：洞府聚靈效率提升 +40%，自成一方天地，跨界永不損毀。' },
+      { id: 'lotus', name: '輪迴紫金蓮', cost: 5, desc: '先天大道特權：壽元上限額外 +80 載，化凡感悟再增，跨界永不損毀。' },
+      { id: 'sword_intent', name: '誅仙古劍意', cost: 5, desc: '先天大道特權：開局基礎戰力 +55，攻伐鋒芒無雙，跨界永不損毀。' },
+      { id: 'wood_heart', name: '崑崙神木心', cost: 3, desc: '先天大道特權：每季自動凝生 1 株靈階仙草，生機綿長，跨界永不損毀。' },
+      { id: 'seal', name: '九幽冥皇印', cost: 4, desc: '先天大道特權：神魂穩固不滅，開局基礎戰力 +38，跨界永不損毀。' },
+      { id: 'star_orb', name: '星辰周天儀', cost: 3, desc: '先天大道特權：閉關吐納法力 +18%，開局悟性 +4，跨界永不損毀。' },
+      { id: 'gourd', name: '鴻蒙紫氣葫', cost: 6, desc: '先天大道特權：吐納法力 +20%、開局悟性 +5、戰力 +30，跨界永不損毀。' },
+      { id: 'pangu_axe', name: '盤古開天斧意', cost: 6, desc: '先天大道特權：開局基礎戰力 +65，破境瓶頸時威能無匹，跨界永不損毀。' },
+      { id: 'xuanyuan_sword', name: '軒轅人皇劍魄', cost: 5, desc: '先天大道特權：開局戰力 +40、悟性 +3，門下弟子與道侶受皇道氣運庇護，跨界永不損毀。' },
+      { id: 'sanjiao_banner', name: '太上杏黃旗', cost: 4, desc: '先天大道特權：萬邪不侵，開局戰力 +35，壽元上限 +40 載，跨界永不損毀。' },
+      { id: 'six_soul_fan', name: '七寶妙樹枝', cost: 5, desc: '先天大道特權：開局悟性 +7，參悟古修遺府功法時法力額外精進，跨界永不損毀。' },
+      { id: 'time_hourglass', name: '歲月長河沙漏', cost: 5, desc: '先天大道特權：閉關吐納法力 +22%，壽元上限 +60 載，跨界永不損毀。' },
+      { id: 'wealth_bowl', name: '多寶聚財金缽', cost: 4, desc: '先天大道特權：坊市商號每季收益 +45%，奇遇靈石收穫 +20%，跨界永不損毀。' },
+      { id: 'chaos_jade_disc', name: '造化玉碟殘片', cost: 6, desc: '先天大道特權：開局悟性 +9，閉關吐納法力 +18%，執掌三千大道法則，跨界永不損毀。' },
+      { id: 'kunpeng_feather', name: '太古鯤鵬真羽', cost: 4, desc: '先天大道特權：開局戰力 +30、悟性 +4，縱橫寰宇逍遙無拘，跨界永不損毀。' }
     ];
 
     const STAGES = [
@@ -776,6 +800,7 @@
     let initCandidateBgs = [];
     let initCandidateRoots = [];
     let initCandidatePhysiques = [];
+    let initCandidateTreasures = [];
     let initArtsAlloc = {
       alchemy: 0, forging: 0, array: 0, puppet: 0,
       divination: 0, mining: 0, talisman: 0, spiritBeast: 0
@@ -829,6 +854,17 @@
       recalcLuckPoints();
     }
 
+    function rerollTreasuresOnly() {
+      const shuffled = [...ALL_INNATE_TREASURES].sort(() => Math.random() - 0.5);
+      initCandidateTreasures = shuffled.slice(0, 6);
+      const sel = document.getElementById('select-treasure');
+      sel.innerHTML = `<option value="none" data-cost="0">無先天至寶特權（0氣運）</option>` +
+        initCandidateTreasures.map(t =>
+          `<option value="${t.id}" data-cost="${t.cost}">${t.name}・無品階先天特權（${t.cost}氣運）</option>`
+        ).join('');
+      recalcLuckPoints();
+    }
+
     function resetInitArts() {
       Object.keys(initArtsAlloc).forEach(k => initArtsAlloc[k] = 0);
       renderInitArtsSelector();
@@ -872,6 +908,7 @@
       initSelectedBgId = initCandidateBgs[0].id;
       rerollRootsOnly();
       rerollPhysiquesOnly();
+      rerollTreasuresOnly();
       renderBgChoices();
       renderInitArtsSelector();
       recalcLuckPoints();
@@ -907,7 +944,8 @@
 
       const rootObj = initCandidateRoots.find(r => r.id === rootSel.value) || initCandidateRoots[0];
       const physObj = initCandidatePhysiques.find(p => String(p.id) === String(physSel.value)) || initCandidatePhysiques[0];
-      const treasCost = Number(treasSel.selectedOptions[0]?.dataset.cost || 0);
+      const treasObj = treasSel.value === 'none' ? null : (initCandidateTreasures.find(t => t.id === treasSel.value) || null);
+      const treasCost = treasObj ? treasObj.cost : 0;
       const bgObj = initCandidateBgs.find(b => b.id === initSelectedBgId) || initCandidateBgs[0];
       const artsCost = Object.values(initArtsAlloc).reduce((a, b) => a + b, 0);
 
@@ -917,8 +955,12 @@
       if (physObj) {
         document.getElementById('selected-physique-preview').textContent = `修煉×${physObj.cultMult}、戰力+${physObj.powerBonus}、悟性+${physObj.compBonus}｜${physObj.desc}`;
       }
+      const treasPrev = document.getElementById('selected-treasure-preview');
+      if (treasPrev) {
+        treasPrev.textContent = treasObj ? treasObj.desc : '不攜帶先天至寶特權，可將氣運點投入靈根、道體、八藝或化為家傳寶貝。';
+      }
 
-      const remain = 13 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
+      const remain = 15 - (rootObj?.cost || 0) - (physObj?.cost || 0) - treasCost - (bgObj?.cost || 0) - artsCost;
       const disp = document.getElementById('luck-points-display');
       disp.textContent = remain;
       disp.className = `text-xl font-black ${remain < 0 ? 'text-rose-400' : 'text-amber-400'}`;
@@ -938,12 +980,23 @@
       const treasVal = document.getElementById('select-treasure').value;
       const bgObj = initCandidateBgs.find(b => b.id === initSelectedBgId) || initCandidateBgs[0];
 
-      const treasureMap = {
-        none: null,
-        pearl: { id: 'pearl', name: '太初造化珠', desc: '先天大道特權：閉關吐納法力獲取 +25%，跨界飛昇永不損毀。' },
-        mirror: { id: 'mirror', name: '乾坤因果鏡', desc: '先天大道特權：四象遭遇奇遇機緣顯化更佳，跨界飛昇永不損毀。' },
-        cauldron: { id: 'cauldron', name: '混沌萬靈鼎', desc: '先天大道特權：丹道與器道煉製效果大幅提升，跨界飛昇永不損毀。' }
-      };
+      const chosenTreasure = treasVal === 'none'
+        ? null
+        : (initCandidateTreasures.find(t => t.id === treasVal) || ALL_INNATE_TREASURES.find(t => t.id === treasVal) || null);
+
+      const treasPowerBonus = chosenTreasure ? ({
+        bell: 45, sword_intent: 55, seal: 38, gourd: 30, pangu_axe: 65,
+        xuanyuan_sword: 40, sanjiao_banner: 35, kunpeng_feather: 30
+      }[chosenTreasure.id] || 0) : 0;
+
+      const treasCompBonus = chosenTreasure ? ({
+        hetu: 6, star_orb: 4, gourd: 5, xuanyuan_sword: 3,
+        six_soul_fan: 7, chaos_jade_disc: 9, kunpeng_feather: 4
+      }[chosenTreasure.id] || 0) : 0;
+
+      const treasLifeBonus = chosenTreasure ? ({
+        lotus: 80, sanjiao_banner: 40, time_hourglass: 60
+      }[chosenTreasure.id] || 0) : 0;
 
       const artsState = {};
       EIGHT_ARTS_META.forEach(m => {
@@ -958,20 +1011,20 @@
         year: 1,
         seasonIdx: 0, // 0春 1夏 2秋 3冬
         age: 16,
-        maxLifespan: Math.round(STAGES[0].lifespan * (physObj.id === 2 || physObj.id === 47 ? 1.25 : 1.0)),
+        maxLifespan: Math.round(STAGES[0].lifespan * (physObj.id === 2 || physObj.id === 47 ? 1.25 : 1.0)) + treasLifeBonus,
         stageIdx: 0,
         subLayer: 1,
         mana: 10,
         maxMana: STAGES[0].baseMana,
         pendingBreakthrough: false,
-        power: 15 + physObj.powerBonus,
-        comprehension: bgObj.comp + physObj.compBonus,
+        power: 15 + physObj.powerBonus + treasPowerBonus,
+        comprehension: bgObj.comp + physObj.compBonus + treasCompBonus,
         daoHeart: 100,
         wealth: bgObj.wealth,
         bgName: bgObj.name,
         root: rootObj,
         physique: physObj,
-        innateTreasure: treasureMap[treasVal],
+        innateTreasure: chosenTreasure ? { id: chosenTreasure.id, name: chosenTreasure.name, desc: chosenTreasure.desc } : null,
         envQi: '木',
         skills: JSON.parse(JSON.stringify(bgObj.skills)),
         learnedSkillNames: [],
@@ -1049,11 +1102,16 @@
 
       // 洞府與坊市每季固定收益
       if (state.caveLv > 0) {
-        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * (1 + (state.arts.array || 0) * 0.15);
+        const mapMult = state.innateTreasure?.id === 'mountain_map' ? 1.4 : state.innateTreasure?.id === 'hetu' ? 1.2 : 1.0;
+        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * (1 + (state.arts.array || 0) * 0.15) * mapMult;
         gainMana(Math.round(caveMana), true);
       }
+      if (state.innateTreasure?.id === 'wood_heart') {
+        state.herbs.spirit = (state.herbs.spirit || 0) + 1;
+      }
       if (state.shopLv > 0) {
-        const shopGain = state.shopLv * (15 + state.stageIdx * 12) * (1 + (state.arts.talisman || 0) * 0.12);
+        const bowlMult = state.innateTreasure?.id === 'wealth_bowl' ? 1.45 : 1.0;
+        const shopGain = state.shopLv * (15 + state.stageIdx * 12) * (1 + (state.arts.talisman || 0) * 0.12) * bowlMult;
         state.wealth += Math.round(shopGain);
       }
 
@@ -1171,7 +1229,8 @@
       if (!state) return;
       const aff = getQiAffinity();
       const skillBonus = Object.values(state.skills).reduce((sum, s) => sum + (s ? s.power * (1 + ((s.level || 1) - 1) * 0.25) : 0), 0);
-      const treasMult = state.innateTreasure?.id === 'pearl' ? 1.25 : 1.0;
+      const treasMultMap = { pearl: 1.25, star_orb: 1.18, gourd: 1.20, time_hourglass: 1.22, chaos_jade_disc: 1.18 };
+      const treasMult = treasMultMap[state.innateTreasure?.id] || 1.0;
       const gain = Math.round((24 + state.comprehension * 2.2 + skillBonus * 0.45) * state.root.rate * state.physique.cultMult * aff.mult * treasMult);
       advanceTime(1);
       gainMana(gain);
@@ -1187,7 +1246,7 @@
         return;
       }
       advanceTime(400); // 100年 = 400季
-      const compGain = state.physique.id === 39 ? 12 : 6;
+      const compGain = (state.physique.id === 39 ? 12 : 6) + (state.innateTreasure?.id === 'lotus' ? 3 : 0);
       state.comprehension += compGain;
       state.daoHeart = 100;
       const manaGain = Math.round(state.maxMana * 0.65);
@@ -1259,7 +1318,6 @@
       const addPow = Math.max(3, Math.round(sk.power * 0.25));
       sk.power += addPow;
       state.power += addPow;
-      // 同步更新道藏庫中的熟練度與威能
       syncArchiveRecords();
       const masteryTitle = SKILL_MASTERY_LABELS[sk.level] || `Lv.${sk.level}`;
       addLog(`📖 耗費 ${cost} ${realm.currency}潛心研習【${sk.name}】，熟練度晉升至 Lv.${sk.level}（${masteryTitle}），威能提升 +${addPow}！`, 'text-sky-300 font-semibold');
@@ -1527,6 +1585,9 @@
               level: 1
             };
             syncArchiveRecords();
+            if (state.innateTreasure?.id === 'six_soul_fan') {
+              gainMana(Math.round(state.maxMana * 0.15), true);
+            }
             addLog(`在古修遺府中參透石壁道紋，成功悟得全新${pickSk.label}【${pickSk.name}（Lv.1 初窺門徑）】！`, 'text-purple-300 font-semibold');
             showToast(`悟得新道法【${pickSk.name}】！`, 'success');
           }
@@ -1556,7 +1617,8 @@
         action: () => {
           advanceTime(1);
           const miningBonus = 1 + (state.arts.mining || 0) * 0.35;
-          const wealthGain = Math.round((45 + curTier * 65) * miningBonus);
+          const mirrorBonus = state.innateTreasure?.id === 'mirror' ? 1.25 : state.innateTreasure?.id === 'wealth_bowl' ? 1.20 : 1.0;
+          const wealthGain = Math.round((45 + curTier * 65) * miningBonus * mirrorBonus);
           state.wealth += wealthGain;
           const herbKey = curTier >= 5 ? 'heaven' : curTier >= 3 ? 'earth' : curTier >= 1 ? 'spirit' : 'common';
           const herbQty = 1 + Math.floor((state.arts.mining || 0) / 2);
@@ -1790,16 +1852,17 @@
         return;
       }
       const ratio = (state.allocRatio ?? 50) / 100;
+      const royalMult = state.innateTreasure?.id === 'xuanyuan_sword' ? 1.5 : 1.0;
       if (kind === 'pill') {
         if (state.pills <= 0) return showToast('目前無庫存丹藥可分配！', 'warn');
         const used = state.pills;
         state.pills = 0;
         if (state.companion && ratio > 0) {
-          state.companion.level += Math.max(1, Math.round(used * ratio));
+          state.companion.level += Math.max(1, Math.round(used * ratio * royalMult));
           state.companion.intimacy = Math.min(100, state.companion.intimacy + 10);
         }
         if (state.disciples.length > 0 && ratio < 1) {
-          state.disciples.forEach(d => d.level += Math.max(1, Math.round((used * (1 - ratio)) / state.disciples.length)));
+          state.disciples.forEach(d => d.level += Math.max(1, Math.round(((used * (1 - ratio)) / state.disciples.length) * royalMult)));
         }
         addLog(`💊 將 ${used} 顆庫存丹藥按比例分配給道侶與弟子，眾人修為齊齊大進！`, 'text-emerald-300 font-semibold');
       } else {
@@ -1809,8 +1872,8 @@
           state.herbs[h.key] = 0;
         });
         if (totalHerbs <= 0) return showToast('目前無藥草庫存可分配！', 'warn');
-        if (state.companion && ratio > 0) state.companion.level += 1;
-        if (state.disciples.length > 0 && ratio < 1) state.disciples.forEach(d => d.level += 1);
+        if (state.companion && ratio > 0) state.companion.level += Math.round(1 * royalMult);
+        if (state.disciples.length > 0 && ratio < 1) state.disciples.forEach(d => d.level += Math.round(1 * royalMult));
         addLog(`🌱 將 ${totalHerbs} 株藥草按比例賞賜給道侶與弟子煉化，門下底蘊大幅提升！`, 'text-teal-300 font-semibold');
       }
       renderAll();
