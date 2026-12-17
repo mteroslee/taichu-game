@@ -321,6 +321,10 @@
           <span id="craft-turn-badge" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">本季可產出</span>
         </div>
 
+        <button id="train-primary-art-btn" onclick="trainPrimaryArt()" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600/35 to-amber-500/35 hover:from-emerald-600/50 hover:to-amber-500/50 text-amber-200 border border-amber-500/45 transition num-tabular">
+          🧘 專心修煉主修八藝（1季產出＋靈石收入）
+        </button>
+
         <div class="bg-slate-950/90 border border-amber-500/35 rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-amber-300">⚙️ 八藝獨有機制操作台</span>
@@ -1862,9 +1866,10 @@
 
       if (state.caveLv > 0) {
         const arrayMult = 1 + (state.arts.array || 0) * 0.12;
+        const miningCaveMult = 1 + (state.arts.mining || 0) * 0.15;
         const gatherModeMult = ws.array?.mode === 'gather' ? 1.35 : 1.0;
         const caveTreasMult = 1 + (treasMeta?.cavePct || 0);
-        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * arrayMult * gatherModeMult * caveTreasMult * realmMult;
+        const caveMana = state.caveLv * (12 + state.stageIdx * 18) * arrayMult * miningCaveMult * gatherModeMult * caveTreasMult * realmMult;
         gainMana(Math.round(caveMana), true);
       }
 
@@ -2207,8 +2212,7 @@
         renderAll();
       }
     }
-
-    // 中央「抉擇 1：順應當季天時吐納」：引動節氣靈潮法力額外 +12%，不額外回復道心
+    // 中央「抉擇 1：順應當季天時吐納」：引動節氣靈潮，法力吸納加成隨大境界、小層級與尋脈等級動態提升
     function seasonalTuna() {
       if (!state || state.isDead) return;
       const aff = getQiAffinity();
@@ -2216,10 +2220,15 @@
       const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
       const treasMult = 1 + (treasMeta?.cultPct || 0);
       const realmMult = REALMS[state.realmId]?.mult || 1;
-      const rawGain = (24 + state.comprehension * 2.2 + skillBonus * 0.45) * state.root.rate * state.physique.cultMult * aff.mult * treasMult * realmMult * 1.12;
+      const curTier = state.stageIdx || 0;
+      const curLayer = state.subLayer || 1;
+      const miningLv = state.arts?.mining || 0;
+      const boostPct = 25 + curTier * 10 + curLayer * 5 + miningLv * 8;
+      const boostMult = 1 + boostPct / 100;
+      const rawGain = (24 + state.comprehension * 2.2 + skillBonus * 0.45) * state.root.rate * state.physique.cultMult * aff.mult * treasMult * realmMult * boostMult;
       const actualGain = gainMana(rawGain);
       const injuredNote = (state.injuryTurns || 0) > 0 ? '（傷勢期間法力收益 -30%）' : '';
-      addLog(`🌸 順應【${SEASONS[state.seasonIdx].name}】天地節氣引動${state.envQi}靈潮吐納，法力衝刺 +${actualGain}（天時共鳴 +12%）${injuredNote}。`, 'text-emerald-300');
+      addLog(`🌸 順應【${SEASONS[state.seasonIdx].name}】天地節氣引動${state.envQi}靈潮吐納，法力衝刺 +${actualGain}（天時共鳴 +${boostPct}%：25 + 境界×10 + 層級×5 + 尋脈Lv.${miningLv}×8）${injuredNote}。`, 'text-emerald-300');
       advanceTime(1);
     }
 
@@ -2489,20 +2498,25 @@
       const realm = REALMS[state.realmId];
       const realmMult = realm.mult || 1;
       const curTier = state.stageIdx;
+      const curLayer = state.subLayer || 1;
       const curTierName = STAGES[curTier].name;
+      const miningLv = state.arts?.mining || 0;
+      const divinationLv = state.arts?.divination || 0;
+      const beastLv = state.arts?.spiritBeast || 0;
+      const seasonalBoostPct = 25 + curTier * 10 + curLayer * 5 + miningLv * 8;
       const seed = state.encounterRerollSeed || 0;
       const myEffPower = getEffectivePower();
       const ws = state.workshop || {};
       const options = [];
 
-      // 1. 順應當季天時吐納（法力 +12%，與左側閉關一季道心 +2% 區隔）
+      // 1. 順應當季天時吐納（法力加成隨大境界、小層級與尋脈等級同步大幅提升）
       options.push({
-        title: `順應【${SEASONS[state.seasonIdx].name}】天時閉關吐納（法力額外 +12%）`,
-        desc: `引動當季【${state.envQi}系靈潮】共鳴吐納，法力獲取額外 +12%（單季總法力上限40%），適合衝刺境界！`,
+        title: `順應【${SEASONS[state.seasonIdx].name}】天時閉關吐納（法力額外 +${seasonalBoostPct}%）`,
+        desc: `引動當季【${state.envQi}系靈潮】共鳴吐納，依【${curTierName}第${curLayer}層】與尋脈(Lv.${miningLv})獲法力吸納 +${seasonalBoostPct}%（單季總法力上限40%），適合衝刺境界！`,
         action: () => seasonalTuna()
       });
 
-      // 2. 因果善惡抉擇
+      // 2. 因果善惡抉擇（與占卜連動提高收益）
       const activeIds = new Set((state.karmaChains || []).filter(k => k.stage < 3).map(k => k.id));
       const availableChains = CAUSAL_CHAINS.filter(c => !activeIds.has(c.id));
       const chainPick = availableChains.length > 0
@@ -2511,10 +2525,11 @@
 
       const isDarkKarma = ['blood_feud', 'usury_debt', 'betrayal_chain', 'vein_exhaust', 'loot_treasure'].includes(chainPick.id);
       if (isDarkKarma) {
-        const gainW = Math.round(95 * Math.pow(1.4, curTier) * realmMult);
+        const divWealthMult = 1 + divinationLv * 0.15;
+        const gainW = Math.round(95 * Math.pow(1.4, curTier) * realmMult * divWealthMult);
         options.push({
-          title: `☯️ 因果抉擇【${chainPick.category}・${chainPick.title}】・趁勢取利（道心扣減・種下果報）`,
-          desc: `${chainPick.node1} 可立得 ${gainW} ${realm.currency}，但會折損道心，數十季後迎來因果清算！`,
+          title: `☯️ 因果抉擇【${chainPick.category}・${chainPick.title}】・趁勢取利（占卜Lv.${divinationLv}加成・靈石+${gainW}）`,
+          desc: `${chainPick.node1} 借占卜趨利（收益 +${divinationLv * 15}%）可立得 ${gainW} ${realm.currency}，但會折損道心，數十季後迎來因果清算！`,
           action: () => {
             state.wealth += gainW;
             const heartLoss = chainPick.id === 'blood_feud' ? -10 : chainPick.id === 'loot_treasure' ? -9 : -6;
@@ -2525,12 +2540,13 @@
         });
       } else {
         const costW = Math.round(35 * Math.pow(1.35, curTier) * realmMult);
+        const heartGain = 6 + divinationLv;
         options.push({
-          title: `☯️ 因果抉擇【${chainPick.category}・${chainPick.title}】・結善緣施恩（道心回升・種下善果）`,
-          desc: `${chainPick.node1} 耗費少量 ${costW} ${realm.currency}結下善因，道心回升並於數十季後迎來助力！`,
+          title: `☯️ 因果抉擇【${chainPick.category}・${chainPick.title}】・結善緣施恩（占卜Lv.${divinationLv}・道心+${heartGain}）`,
+          desc: `${chainPick.node1} 耗費少量 ${costW} ${realm.currency}結下善因，借占卜順應天機使道心回升 +${heartGain}%，數十季後迎來助力！`,
           action: () => {
             state.wealth = Math.max(0, state.wealth - costW);
-            adjustDaoHeart(6, `行【${chainPick.title}】結善緣`);
+            adjustDaoHeart(heartGain, `行【${chainPick.title}】結善緣（占卜Lv.${divinationLv}加持）`);
             seedCausalChain(chainPick.id, '抉擇種因');
             advanceTime(1);
           }
@@ -2609,12 +2625,20 @@
           adjustDaoHeart(-4, `強闖高危${realmKindLabel}【${realmTitle}】`);
           const winRate = calcBattleWinRate(myEffPower, secretEnemyPower);
           if (Math.random() > winRate) {
+            const escapeChance = Math.min(0.65, beastLv * 0.10);
+            if (beastLv > 0 && Math.random() < escapeChance) {
+              addLog(`🦅 【靈獸護主脫身】闖蕩${realmKindLabel}【${realmTitle}】失利之際，靈獸（Lv.${beastLv}）奮力斷後帶你安然逃脫，免去道傷與壽元折損！`, 'text-amber-300 font-semibold');
+              showToast(`靈獸成功掩護脫逃（脫逃率 ${Math.round(escapeChance * 100)}%）！`, 'info');
+              advanceTime(1);
+              return;
+            }
             const arrayReduce = ws.array?.mode === 'guard' ? 2 : 0;
-            const inj = Math.max(2, 4 + Math.floor(Math.random() * 3) - arrayReduce);
+            const beastReduce = Math.min(2, Math.floor(beastLv / 2));
+            const inj = Math.max(1, 4 + Math.floor(Math.random() * 3) - arrayReduce - beastReduce);
             const manaLossPct = 0.20 + Math.random() * 0.05;
             const lostMana = Math.round(state.mana * manaLossPct);
             const talLoad = TALISMAN_LOADOUTS.find(t => t.key === ws.talisman?.equippedKey);
-            const lifeLoss = talLoad?.key === 'aegis_burst' ? 0 : Math.max(1, 2 + Math.floor(curTier * 0.6) - arrayReduce);
+            const lifeLoss = talLoad?.key === 'aegis_burst' ? 0 : Math.max(0, 2 + Math.floor(curTier * 0.6) - arrayReduce - beastReduce);
             state.injuryTurns = Math.max(state.injuryTurns || 0, inj);
             state.mana = Math.max(0, state.mana - lostMana);
             state.maxLifespan = Math.max(state.age + 1, state.maxLifespan - lifeLoss);
@@ -2736,12 +2760,20 @@
           damagePuppetIfTargeted(foeName);
           const winRate = calcBattleWinRate(myEffPower, duelEnemyPower);
           if (Math.random() > winRate) {
+            const escapeChance = Math.min(0.65, beastLv * 0.10);
+            if (beastLv > 0 && Math.random() < escapeChance) {
+              addLog(`🦅 【靈獸護主脫身】與【${curTierName}境・${foeName}】搏殺失利，靈獸（Lv.${beastLv}）及時驚擾敵手助你安然脫身，免除傷勢與壽元折損！`, 'text-amber-300 font-semibold');
+              showToast(`靈獸成功掩護脫逃（脫逃率 ${Math.round(escapeChance * 100)}%）！`, 'info');
+              advanceTime(1);
+              return;
+            }
             const arrayReduce = ws.array?.mode === 'guard' ? 2 : 0;
-            const inj = Math.max(2, 4 + Math.floor(Math.random() * 3) - arrayReduce);
+            const beastReduce = Math.min(2, Math.floor(beastLv / 2));
+            const inj = Math.max(1, 4 + Math.floor(Math.random() * 3) - arrayReduce - beastReduce);
             const manaLossPct = 0.20 + Math.random() * 0.05;
             const lostMana = Math.round(state.mana * manaLossPct);
             const talLoad = TALISMAN_LOADOUTS.find(t => t.key === ws.talisman?.equippedKey);
-            const lifeLoss = talLoad?.key === 'aegis_burst' ? 0 : Math.max(1, 2 + Math.floor(curTier * 0.5) - arrayReduce);
+            const lifeLoss = talLoad?.key === 'aegis_burst' ? 0 : Math.max(0, 2 + Math.floor(curTier * 0.5) - arrayReduce - beastReduce);
             state.injuryTurns = Math.max(state.injuryTurns || 0, inj);
             state.mana = Math.max(0, state.mana - lostMana);
             state.maxLifespan = Math.max(state.age + 1, state.maxLifespan - lifeLoss);
@@ -3190,20 +3222,23 @@
       }
 
       const prodMap = {
-        alchemy: { prodKey: 'pill', label: '極品靈丹', extra: () => { state.pills += 1; } },
-        forging: { prodKey: 'treasure', label: '靈紋法寶', extra: () => { state.power += 10 * lv; } },
-        talisman: { prodKey: 'talisman', label: '破邪神符', extra: () => { state.power += 8 * lv; } },
-        spiritBeast: { prodKey: 'beast', label: '靈獸馴化契', extra: () => { state.power += 12 * lv; } },
-        divination: { prodKey: 'divination', label: '天機卦象玉簡', extra: () => { state.comprehension += 1; } },
-        puppet: { prodKey: 'mechanism', label: '機關靈傀', extra: () => { state.workshop.puppet.count = (state.workshop.puppet.count || 0) + 1; } },
-        array: { prodKey: 'array', label: '聚靈陣盤', extra: () => { state.caveLv += 1; } },
-        mining: { prodKey: 'vein', label: '地脈靈礦晶', extra: () => { state.wealth += 60 * lv * (REALMS[state.realmId]?.mult || 1); } }
+        alchemy: { prodKey: 'pill', label: '極品靈丹', incomeMult: 42, extra: () => { state.pills += 1; } },
+        forging: { prodKey: 'treasure', label: '靈紋法寶', incomeMult: 45, extra: () => { state.power += 10 * lv; } },
+        talisman: { prodKey: 'talisman', label: '破邪神符', incomeMult: 38, extra: () => { state.power += 8 * lv; } },
+        spiritBeast: { prodKey: 'beast', label: '靈獸馴化契', incomeMult: 28, extra: () => { state.power += 12 * lv; } },
+        divination: { prodKey: 'divination', label: '天機卦象玉簡', incomeMult: 22, extra: () => { state.comprehension += 1; } },
+        puppet: { prodKey: 'mechanism', label: '機關靈傀', incomeMult: 32, extra: () => { state.workshop.puppet.count = (state.workshop.puppet.count || 0) + 1; } },
+        array: { prodKey: 'array', label: '聚靈陣盤', incomeMult: 25, extra: () => { state.caveLv += 1; } },
+        mining: { prodKey: 'vein', label: '地脈靈礦晶', incomeMult: 60, extra: () => {} }
       };
       const info = prodMap[key];
+      const realm = REALMS[state.realmId];
+      const income = Math.round(info.incomeMult * lv * Math.pow(1.35, state.stageIdx) * (realm.mult || 1));
+      state.wealth += income;
       state.artProducts[info.prodKey] = (state.artProducts[info.prodKey] || 0) + 1;
       info.extra();
 
-      addLog(`耗費一季專心修煉主修【${meta.name}（Lv.${state.arts[key]}）】，成功產出「${info.label} ×1」（本季產出額度已用畢）！`, 'text-emerald-300');
+      addLog(`耗費一季專心修煉主修【${meta.name}（Lv.${state.arts[key]}）】，成功產出「${info.label} ×1」並賺取收入 +${income.toLocaleString()} ${realm.currency}（本季產出額度已用畢）！`, 'text-emerald-300');
       advanceTime(1);
       if (!state.isDead) {
         generateEncounter(false);
@@ -3533,13 +3568,15 @@
       }
       state.pills -= 1;
       state.artProducts.pill = Math.max(0, (state.artProducts.pill || 0) - 1);
+      const alchemyLv = state.arts?.alchemy || 0;
+      const alchemyPillMult = 1 + alchemyLv * 0.12;
       const treasMeta = ALL_INNATE_TREASURES.find(t => t.id === state.innateTreasure?.id);
       const pillTreasMult = 1 + (treasMeta?.pillPct || 0);
       const compPillMult = state.companion?.abilityKey === 'pill_assist' ? 1.15 : 1.0;
-      const baseGain = Math.round(state.maxMana * 0.28 * pillTreasMult * compPillMult);
+      const baseGain = Math.round(state.maxMana * 0.28 * alchemyPillMult * pillTreasMult * compPillMult);
       const actualGain = gainMana(baseGain);
       state.rootStrain = (state.rootStrain || 0) + 1;
-      addLog(`服食一顆聚氣靈丹（耗一季運化），法力精進 +${actualGain}（丹毒 +1，當前丹毒 ${state.rootStrain}）！`, 'text-emerald-300');
+      addLog(`服食一顆聚氣靈丹（丹道Lv.${alchemyLv} 藥力 +${alchemyLv * 12}%），法力精進 +${actualGain}（丹毒 +1，當前丹毒 ${state.rootStrain}）！`, 'text-emerald-300');
       advanceTime(1);
       if (!state.isDead) {
         generateEncounter(false);
@@ -4130,6 +4167,22 @@
         } else {
           craftBadge.textContent = '本季可專修產出';
           craftBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+      }
+
+      const trainBtn = document.getElementById('train-primary-art-btn');
+      if (trainBtn) {
+        const pKey = state.primaryArt || EIGHT_ARTS_META.find(m => state.arts[m.key] > 0)?.key;
+        const pMeta = EIGHT_ARTS_META.find(m => m.key === pKey);
+        if (pMeta) {
+          const pLv = Math.max(1, state.arts[pKey] || 1);
+          const multMap = { mining: 60, forging: 45, alchemy: 42, talisman: 38, puppet: 32, spiritBeast: 28, array: 25, divination: 22 };
+          const estIncome = Math.round((multMap[pKey] || 25) * pLv * Math.pow(1.35, state.stageIdx) * realmMult);
+          trainBtn.textContent = state.craftedThisTurn
+            ? `⏳ 本季已專修產出【${pMeta.icon} ${pMeta.name}】（下季可再煉製）`
+            : `🧘 專修主修【${pMeta.icon} ${pMeta.name}】（1季・產物＋預計 +${estIncome.toLocaleString()} ${realm.currency}）`;
+        } else {
+          trainBtn.textContent = `🧘 請先設主修八藝或進階 Lv.1（1季產出＋靈石收入）`;
         }
       }
 
