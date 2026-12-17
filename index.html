@@ -1096,6 +1096,80 @@
       if (canBreakMajor) {
         btnBreak.textContent = `✨ 突破至【${STAGES[state.stageIdx + 1].name}】`;
       }
+
+      // 七大裝備欄
+      document.getElementById('ui-equips').innerHTML = EQUIP_SLOTS.map(slot => {
+        const eq = state.equips[slot];
+        return `<div class="p-1.5 rounded-xl bg-slate-950/60 border border-slate-800">
+          <div class="text-[10px] text-slate-400">${slot}</div>
+          <div class="font-bold text-amber-200 truncate">${eq ? eq.name : '空缺'}</div>
+          <div class="text-[10px] text-sky-300">戰力 +${eq ? eq.pow : 0}</div>
+        </div>`;
+      }).join('');
+
+      // 七大因果抉擇（單欄直列）
+      const totalShops = getTotalShops();
+      const choices = [
+        { id: 1, icon: '🧘', name: '閉關吐納', sub: `預計修為 +${baseTunaAmount().toLocaleString()}` },
+        { id: 2, icon: '☯️', name: '紅塵因果', sub: '結緣道侶 / 收徒 / 互動提升與靈石' },
+        { id: 3, icon: '🌿', name: '採集靈草', sub: '入山採集煉丹靈草（受靈獸加成）' },
+        { id: 4, icon: '🗝️', name: '探索秘境', sub: '掉落當前修為裝備 + 功法（入儲物袋）' },
+        { id: 5, icon: '💰', name: '坊市經商', sub: `連動仙坊 ${totalShops} 間（倍率 ×${(1 + totalShops * 0.15).toFixed(2)}）` },
+        { id: 6, icon: '⚔️', name: '雲遊鬥法', sub: '歷練永久戰力 + 戰利品 + 道心' },
+        { id: 7, icon: '🔥', name: '宗門爭鬥', sub: '永久戰力 + 宗門嘉獎（受陣道/傀儡加成）' }
+      ];
+      document.getElementById('ui-choices').innerHTML = choices.map(c => `
+        <button onclick="pickChoice(${c.id})" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-amber-950/50 border border-slate-700/80 hover:border-amber-500/60 flex items-center justify-between text-left transition">
+          <div class="font-bold text-xs text-amber-100">${c.icon} ${c.name}</div>
+          <div class="text-[10px] text-slate-400">${c.sub}</div>
+        </button>`).join('');
+
+      // 先天八藝工坊
+      document.getElementById('ui-arts').innerHTML = ARTS.map(a => `
+        <button onclick="trainArt('${a.key}')" class="p-2 rounded-xl bg-slate-950/60 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500/50 text-left transition">
+          <div class="flex justify-between items-center text-xs font-bold"><span class="text-emerald-200">${a.icon} ${a.name}</span><span class="text-amber-300">Lv.${state.arts[a.key] || 1}</span></div>
+          <div class="text-[10px] text-slate-400 truncate mt-0.5">${a.desc}</div>
+        </button>`).join('');
+
+      // 洞府眷屬（道侶・徒弟）
+      const famHtml = [
+        ...state.spouses.map(s => `<div class="px-2 py-1 rounded-lg bg-pink-950/40 border border-pink-500/20 flex justify-between"><span class="text-pink-200">💖 ${s.name}</span><span class="text-slate-300">好感 ${s.favor}｜護道 +${s.bonus}</span></div>`),
+        ...state.disciples.map(d => `<div class="px-2 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/20 flex justify-between"><span class="text-cyan-200">🌱 ${d.name}</span><span class="text-slate-300">Lv.${d.lv}｜護道 +${d.bonus}</span></div>`)
+      ].join('');
+      document.getElementById('ui-family').innerHTML = famHtml || '<div class="text-slate-500 text-center py-1">尚未結緣或收徒</div>';
+
+      // 功法欄・六大修煉欄位
+      document.getElementById('ui-skills').innerHTML = state.skills.map(k => `
+        <div class="p-1.5 rounded-xl bg-slate-950/60 border border-slate-800">
+          <div class="text-[10px] text-violet-300/80">${k.slot}</div>
+          <div class="font-bold text-slate-100 truncate">${k.name} ${k.lv > 0 ? `Lv.${k.lv}` : ''}</div>
+          <div class="text-[10px] text-sky-300">戰力 +${k.pow || 0}</div>
+        </div>`).join('');
+
+      // 儲物袋庫存
+      renderInventory();
+
+      // 仙坊產業（隨八藝開八家）
+      document.getElementById('ui-shop-total').textContent = totalShops;
+      document.getElementById('ui-shops').innerHTML = SHOPS.map(s => {
+        const cnt = state.shops[s.key] || 0;
+        const cost = Math.round(s.baseCost * Math.pow(1.25, cnt) * REALMS[state.realmIdx].mult);
+        return `<button onclick="buyShop('${s.key}')" class="p-2 rounded-xl bg-slate-950/60 hover:bg-yellow-950/40 border border-slate-800 hover:border-yellow-500/40 text-left transition">
+          <div class="flex justify-between font-bold text-yellow-200"><span>${s.name}</span><span>×${cnt}</span></div>
+          <div class="text-[10px] text-slate-400">${s.art}・價 ${cost.toLocaleString()}</div>
+        </button>`;
+      }).join('');
+
+      // 三界勢力／宗門標題與飛升按鈕
+      const titleMap = ['下界 12 宗', '仙界 9 庭', '神界 6 族'];
+      document.getElementById('ui-faction-title').textContent = `三界勢力 / 宗門（${titleMap[state.realmIdx]}）`;
+      const btnAsc = document.getElementById('btn-ascend');
+      if (btnAsc) {
+        if (state.realmIdx === 0) btnAsc.textContent = '飛升仙界';
+        else if (state.realmIdx === 1) btnAsc.textContent = '飛升神界';
+        else btnAsc.textContent = '已登神界';
+      }
+
       document.getElementById('ui-factions').innerHTML = state.factions.map(f => `
         <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2">
           <div>
