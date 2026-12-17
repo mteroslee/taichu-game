@@ -144,26 +144,21 @@
             <div id="ui-power" class="font-bold text-rose-300">0</div>
           </div>
           <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-            <div class="text-[10px] text-slate-400">壽元</div>
-            <div id="ui-life" class="text-base font-black text-emerald-300 leading-tight mt-0.5">16 / 100</div>
-          </div>
-          <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
             <div class="text-[10px] text-slate-400">道心</div>
             <div id="ui-mind" class="font-bold text-sky-300">100</div>
           </div>
-          <div class="col-span-2 bg-slate-950/60 rounded-xl p-2 border border-slate-800 flex justify-between items-center">
-            <span class="text-[10px] text-slate-400" id="ui-unit">下界靈石</span>
-            <span id="ui-wealth" class="font-bold text-yellow-300">0</span>
+          <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800 flex flex-col justify-center">
+            <div class="text-[10px] text-slate-400" id="ui-unit">下界靈石</div>
+            <div id="ui-wealth" class="font-bold text-yellow-300">0</div>
           </div>
         </div>
 
-        <!-- 壽元進度條（與修為條同等大小、醒目顯示） -->
-        <div class="bg-slate-950/70 rounded-xl p-2 border border-emerald-500/30">
-          <div class="flex justify-between items-baseline mb-1">
-            <span class="text-xs font-bold text-emerald-300">⏳ 壽元</span>
-            <span id="ui-life" class="text-base font-black text-emerald-200 tracking-wide">16 / 100 歲</span>
+        <!-- 壽元進度條（與修為條完全同寬、一模一樣大） -->
+        <div>
+          <div class="flex justify-between text-[10px] text-emerald-300 font-bold mb-0.5">
+            <span>⏳ 壽元進度</span><span id="ui-life">16 / 100 歲</span>
           </div>
-          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
             <div id="ui-life-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-300 transition-all" style="width:16%"></div>
           </div>
         </div>
@@ -1065,8 +1060,8 @@
       const lifeEl = document.getElementById('ui-life');
       lifeEl.textContent = `${state.age} / ${mLife} 歲`;
       lifeEl.className = lifePct >= 85
-        ? 'text-base font-black text-rose-400 tracking-wide'
-        : (lifePct >= 65 ? 'text-base font-black text-amber-300 tracking-wide' : 'text-base font-black text-emerald-200 tracking-wide');
+        ? 'text-rose-400 font-bold'
+        : (lifePct >= 65 ? 'text-amber-300 font-bold' : 'text-emerald-300 font-bold');
       const lifeBar = document.getElementById('ui-life-bar');
       if (lifeBar) {
         lifeBar.style.width = `${lifePct}%`;
