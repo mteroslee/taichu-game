@@ -156,6 +156,20 @@
     </aside>
 
     <!-- 中欄：六方因果抉擇 & 編年日誌 -->
+    <main class="lg:col-span-5 space-y-3">
+      <div class="glass rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h2 class="text-sm font-bold text-amber-300">當季因果抉擇（六擇一推進一季）</h2>
+        </div>
+        <div id="ui-choices" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 space-y-2">
+        <h2 class="text-sm font-bold text-cyan-300 border-b border-slate-800 pb-1.5">太初編年日誌</h2>
+        <div id="ui-log" class="space-y-1.5 max-h-[340px] overflow-y-auto scroll-thin pr-1 text-xs"></div>
+      </div>
+    </main>
+
     <!-- 右欄：先天八藝工坊 & 洞府道侶弟子 -->
     <aside class="lg:col-span-4 space-y-3">
       <div class="glass rounded-2xl p-3.5 space-y-2.5">
@@ -450,7 +464,22 @@
     });
 
     // ====== 遊戲狀態 ======
-    const RANK_COST = { '凡品': 0, '靈品': 2, '王品': 4, '聖品': 7, '神品': 11 };
+    const RANK_COST = { '凡品': 0, '靈品': 2, '地品': 3, '天品': 5, '王品': 4, '聖品': 7, '神品': 11 };
+
+    function getRootCost(r) {
+      if (!r) return 0;
+      return r.cost !== undefined ? r.cost : (RANK_COST[r.rank] ?? 1);
+    }
+
+    function getRelicCost(r) {
+      if (!r) return 0;
+      if (r.cost !== undefined) return r.cost;
+      const score = (r.powerPct || 0) + (r.manaPct || 0);
+      if (score >= 25) return 7;
+      if (score >= 21) return 5;
+      if (score >= 18) return 4;
+      return 3;
+    }
 
     function sampleUnique(arr, count) {
       const copy = [...arr];
@@ -532,10 +561,12 @@
     }
 
     function getRemainPts() {
+      const root = rootPool[creation.rootIdx] || ROOTS[0];
+      const relic = relicPool[creation.relicIdx] || RELICS[0];
       const bg = bgPool[creation.bgIdx] || BACKGROUNDS[0];
       const phy = physiquePool[creation.physiqueIdx] || PHYSIQUES[0];
       const phyCost = phy.cost !== undefined ? phy.cost : (RANK_COST[phy.rank] ?? 2);
-      return Math.max(0, 25 - (bg.cost || 0) - phyCost);
+      return Math.max(0, 25 - getRootCost(root) - getRelicCost(relic) - (bg.cost || 0) - phyCost);
     }
 
     function renderCreation() {
@@ -548,8 +579,8 @@
       document.getElementById('root-selector').innerHTML = rootPool.map((r, i) => `
         <button type="button" onclick="creation.rootIdx=${i};renderCreation()" class="text-left p-2.5 rounded-xl text-xs border transition leading-relaxed ${creation.rootIdx===i ? 'bg-amber-500/25 border-amber-400 text-amber-100 font-bold shadow-md' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'}">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm">${r.name}</span>
-            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-950/90 text-amber-300 shrink-0">${r.rank}</span>
+            <span class="text-sm">${r.name} <span class="text-[11px] text-amber-300 font-normal">[${r.rank}]</span></span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-950/90 text-amber-300 shrink-0">-${getRootCost(r)}點</span>
           </div>
           <div class="text-xs text-emerald-300 mt-1 font-normal">關聯：${artName(r.artKey)}｜吐納×${r.mult.toFixed(2)}｜戰力 +${r.powerPct}%</div>
         </button>
@@ -557,7 +588,10 @@
 
       document.getElementById('relic-selector').innerHTML = relicPool.map((r, i) => `
         <button type="button" onclick="creation.relicIdx=${i};renderCreation()" class="text-left p-2.5 rounded-xl text-xs border transition leading-relaxed ${creation.relicIdx===i ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100 font-bold shadow-md' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'}">
-          <div class="text-sm">${r.name}</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm">${r.name}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-950/90 text-cyan-300 shrink-0">-${getRelicCost(r)}點</span>
+          </div>
           <div class="text-xs text-cyan-200/90 font-normal mt-1">${r.desc}</div>
         </button>
       `).join('');
