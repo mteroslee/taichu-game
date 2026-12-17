@@ -272,230 +272,247 @@
 
       <!-- 三界勢力／宗門 -->
       <div class="bg-slate-900/80 border border-sky-500/25 rounded-2xl p-3">
-        <h3 class="text-xs font-bold text-sky-300 mb-2">三界勢力 / 宗門</h3>
-        <div id="ui-factions" class="space-y-1.5 text-[11px]"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 id="ui-faction-title" class="text-xs font-bold text-sky-300">三界勢力 / 宗門（下界 12 宗）</h3>
+          <button onclick="ascendRealm()" id="btn-ascend" class="text-[10px] px-2 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-slate-950 font-bold">飛升仙界</button>
+        </div>
+        <div id="ui-factions" class="space-y-1.5 text-[11px] max-h-72 overflow-y-auto pr-1"></div>
       </div>
     </aside>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 基礎世界觀與資料表
+    // 0. 基礎常數、隨機表與全域狀態
     // =========================================================================
-    const REALMS = [
-      { name: '下界', unit: '下界靈石', mult: 1 },
-      { name: '中界', unit: '中界靈晶', mult: 10 },
-      { name: '上界', unit: '上界仙晶', mult: 100 }
+    const RANDOM_NAMES = [
+      '太初散人', '青雲子', '紫陽真人', '玄冥道君', '落塵居士', '雲中君',
+      '孤鴻劍仙', '問心道人', '南華老仙', '北冥散修', '太虛真君', '無塵子',
+      '丹霞老祖', '星河道長', '凌霄客', '赤松子', '白雲道人', '清微散人'
     ];
-
     const SEASONS = ['春', '夏', '秋', '冬'];
+    const EQUIP_SLOTS = ['兵器', '道袍', '頭冠', '護腕', '靴履', '法寶1', '法寶2'];
+    const SKILL_SLOTS = ['主修', '身法', '劍訣', '護體', '秘術', '神通'];
 
     const STAGES = [
       { name: '練氣', exp: 100, life: 100 },
-      { name: '築基', exp: 260, life: 180 },
-      { name: '金丹', exp: 650, life: 360 },
-      { name: '元嬰', exp: 1500, life: 680 },
-      { name: '化神', exp: 3400, life: 1200 },
-      { name: '煉虛', exp: 7800, life: 2000 },
-      { name: '合體', exp: 18000, life: 3200 },
-      { name: '大乘', exp: 42000, life: 5000 },
-      { name: '渡劫', exp: 96000, life: 8000 },
-      { name: '真仙', exp: 220000, life: 15000 }
+      { name: '築基', exp: 260, life: 200 },
+      { name: '金丹', exp: 650, life: 500 },
+      { name: '元嬰', exp: 1500, life: 1000 },
+      { name: '化神', exp: 3500, life: 2000 },
+      { name: '煉虛', exp: 8000, life: 4000 },
+      { name: '合體', exp: 18000, life: 8000 },
+      { name: '大乘', exp: 40000, life: 15000 },
+      { name: '渡劫', exp: 90000, life: 30000 },
+      { name: '真仙', exp: 200000, life: 100000 }
     ];
 
-    const RANDOM_NAMES = [
-      '青雲子', '玄微散人', '太初子', '雲中君', '凌霄客', '赤松子',
-      '太素真人', '碧落仙翁', '紫虛道人', '玉衡子', '歸元散人', '孤鴻子',
-      '星河道君', '九幽客', '清風道人', '滄溟子', '玄黃子', '太虛真人'
+    const ARTS = [
+      { key: 'alchemy', icon: '🌿', name: '丹道', desc: '專修煉丹，煉丹加成' },
+      { key: 'smith', icon: '🔨', name: '器道', desc: '秘境裝備戰力強化' },
+      { key: 'array', icon: '🌀', name: '陣道', desc: '強化洞府吐納與鬥爭' },
+      { key: 'talisman', icon: '📜', name: '符籙', desc: '強化雲遊鬥法戰利品' },
+      { key: 'beast', icon: '🐺', name: '靈獸', desc: '專修採集靈草輔助' },
+      { key: 'puppet', icon: '🪆', name: '傀儡', desc: '強化宗門爭鬥收益' },
+      { key: 'mining', icon: '⛏️', name: '尋脈', desc: '洞府靈石與聚靈提升' },
+      { key: 'divination', icon: '🔮', name: '占卜', desc: '紅塵因果與靈石收益' }
     ];
 
-    // 先天靈根
+    const SHOPS = [
+      { key: 'dan', name: '丹香閣', art: '丹道', baseCost: 120, baseInc: 18 },
+      { key: 'qi', name: '百煉坊', art: '器道', baseCost: 150, baseInc: 22 },
+      { key: 'zhen', name: '玄陣樓', art: '陣道', baseCost: 180, baseInc: 28 },
+      { key: 'fu', name: '天符堂', art: '符籙', baseCost: 200, baseInc: 32 },
+      { key: 'shou', name: '馭獸閣', art: '靈獸', baseCost: 220, baseInc: 36 },
+      { key: 'kui', name: '千機閣', art: '傀儡', baseCost: 260, baseInc: 42 },
+      { key: 'kuang', name: '尋脈齋', art: '尋脈', baseCost: 300, baseInc: 50 },
+      { key: 'bu', name: '觀星樓', art: '占卜', baseCost: 350, baseInc: 60 }
+    ];
+
     const ROOTS = [
-      { rank: '凡品', name: '五行雜靈根', cost: 0, tuna: 0.9, pwr: 0, seasonBal: 2 },
-      { rank: '凡品', name: '四靈偽靈根', cost: 0, tuna: 1.0, pwr: 2, seasonBal: 3 },
-      { rank: '靈品', name: '金木水三靈根', cost: 1, tuna: 1.15, pwr: 5, seasonBal: 5 },
-      { rank: '靈品', name: '火土風三靈根', cost: 1, tuna: 1.15, pwr: 5, seasonBal: 5 },
-      { rank: '地品', name: '陰陽雙靈根', cost: 2, tuna: 1.35, pwr: 10, seasonBal: 8 },
-      { rank: '地品', name: '冰風雙靈根', cost: 2, tuna: 1.35, pwr: 10, seasonBal: 8 },
-      { rank: '天品', name: '單系天金靈根', cost: 3, tuna: 1.6, pwr: 16, seasonBal: 12 },
-      { rank: '天品', name: '單系天火靈根', cost: 3, tuna: 1.6, pwr: 16, seasonBal: 12 },
-      { rank: '天品', name: '單系天木靈根', cost: 3, tuna: 1.6, pwr: 15, seasonBal: 14 },
-      { rank: '天品', name: '單系天水靈根', cost: 3, tuna: 1.6, pwr: 15, seasonBal: 14 },
-      { rank: '天品', name: '單系天土靈根', cost: 3, tuna: 1.55, pwr: 16, seasonBal: 13 },
-      { rank: '異品', name: '紫霄雷靈根', cost: 4, tuna: 1.8, pwr: 22, seasonBal: 15 },
-      { rank: '異品', name: '玄冰異靈根', cost: 4, tuna: 1.75, pwr: 20, seasonBal: 16 },
-      { rank: '異品', name: '九霄罡風靈根', cost: 4, tuna: 1.8, pwr: 20, seasonBal: 16 },
-      { rank: '神品', name: '混沌大道靈根', cost: 6, tuna: 2.2, pwr: 32, seasonBal: 22 },
-      { rank: '神品', name: '鴻蒙太初靈根', cost: 7, tuna: 2.5, pwr: 38, seasonBal: 25 }
+      { rank: '凡品', name: '五系雜靈根', cost: 0, tuna: 0.9, pwr: 0, seasonBal: 0 },
+      { rank: '靈品', name: '雙系木水靈根', cost: 2, tuna: 1.15, pwr: 6, seasonBal: 4 },
+      { rank: '地品', name: '雙系金火靈根', cost: 4, tuna: 1.35, pwr: 12, seasonBal: 6 },
+      { rank: '天品', name: '單系天水靈根', cost: 6, tuna: 1.65, pwr: 20, seasonBal: 10 },
+      { rank: '天品', name: '單系天火靈根', cost: 6, tuna: 1.65, pwr: 22, seasonBal: 10 },
+      { rank: '聖品', name: '紫霄雷靈根', cost: 8, tuna: 1.9, pwr: 28, seasonBal: 12 },
+      { rank: '聖品', name: '太陰冰靈根', cost: 8, tuna: 1.9, pwr: 26, seasonBal: 14 },
+      { rank: '神品', name: '太初混沌靈根', cost: 10, tuna: 2.3, pwr: 38, seasonBal: 18 }
     ];
 
-    // 先天道體（含新增 30 種與靈根契合連動的先天道體，總計 39 種）
     const PHYSIQUES = [
-      { rank: '凡品', name: '凡俗之軀', cost: 0, lifePct: 0, atkPct: 0, defPct: 0, recReduce: 0, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
-      { rank: '靈品', name: '清風靈體', cost: 1, lifePct: 10, atkPct: 6, defPct: 5, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0 },
-      { rank: '靈品', name: '厚土岩體', cost: 1, lifePct: 10, atkPct: 4, defPct: 10, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0 },
-      { rank: '地品', name: '百草藥體', cost: 2, lifePct: 15, atkPct: 8, defPct: 8, recReduce: 1, pillBonus: 1, herbPerSeason: 2, mindSeason: 0 },
-      { rank: '王品', name: '赤炎戰體', cost: 3, lifePct: 20, atkPct: 16, defPct: 12, recReduce: 1, pillBonus: 1, herbPerSeason: 1, mindSeason: 0 },
-      { rank: '王品', name: '玄冰玉骨', cost: 3, lifePct: 20, atkPct: 12, defPct: 16, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 0 },
-      { rank: '天品', name: '九陽神脈', cost: 4, lifePct: 25, atkPct: 22, defPct: 18, recReduce: 2, pillBonus: 1, herbPerSeason: 2, mindSeason: 1 },
-      { rank: '聖品', name: '荒古聖體', cost: 5, lifePct: 35, atkPct: 28, defPct: 25, recReduce: 2, pillBonus: 2, herbPerSeason: 2, mindSeason: 1 },
-      { rank: '神品', name: '太初混沌體', cost: 6, lifePct: 50, atkPct: 35, defPct: 30, recReduce: 3, pillBonus: 2, herbPerSeason: 3, mindSeason: 2 },
-      // 金系連動
-      { rank: '靈品', name: '銳金劍體', cost: 1, lifePct: 8, atkPct: 9, defPct: 5, recReduce: 1, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['金', '鋒'], affinityBonus: 10, affinityLabel: '金系靈根' },
-      { rank: '地品', name: '庚金白虎體', cost: 2, lifePct: 14, atkPct: 14, defPct: 8, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['金', '鋒'], affinityBonus: 15, affinityLabel: '金系靈根' },
-      { rank: '天品', name: '太白神劍體', cost: 4, lifePct: 22, atkPct: 24, defPct: 14, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['金', '鋒'], affinityBonus: 22, affinityLabel: '金系靈根' },
-      // 木系連動
-      { rank: '靈品', name: '青木長生體', cost: 1, lifePct: 14, atkPct: 5, defPct: 7, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['木'], affinityBonus: 10, affinityLabel: '木系靈根' },
-      { rank: '地品', name: '乙木靈藤體', cost: 2, lifePct: 18, atkPct: 8, defPct: 10, recReduce: 1, pillBonus: 1, herbPerSeason: 2, mindSeason: 0, affinity: ['木'], affinityBonus: 15, affinityLabel: '木系靈根' },
-      { rank: '王品', name: '建木通天體', cost: 3, lifePct: 24, atkPct: 12, defPct: 15, recReduce: 2, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['木'], affinityBonus: 20, affinityLabel: '木系靈根' },
-      // 水系連動
-      { rank: '靈品', name: '柔水靈軀', cost: 1, lifePct: 12, atkPct: 5, defPct: 8, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityBonus: 10, affinityLabel: '水系靈根' },
-      { rank: '地品', name: '碧海玄冥體', cost: 2, lifePct: 16, atkPct: 10, defPct: 12, recReduce: 1, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityBonus: 15, affinityLabel: '水系靈根' },
-      { rank: '天品', name: '太陰弱水體', cost: 4, lifePct: 26, atkPct: 18, defPct: 22, recReduce: 2, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['水', '太陰'], affinityBonus: 22, affinityLabel: '水/太陰靈根' },
-      // 火系連動
-      { rank: '靈品', name: '烈火炎軀', cost: 1, lifePct: 8, atkPct: 10, defPct: 4, recReduce: 1, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['火'], affinityBonus: 10, affinityLabel: '火系靈根' },
-      { rank: '地品', name: '離火焚天體', cost: 2, lifePct: 14, atkPct: 15, defPct: 7, recReduce: 1, pillBonus: 1, herbPerSeason: 0, mindSeason: 0, affinity: ['火', '離火'], affinityBonus: 16, affinityLabel: '火/離火靈根' },
-      { rank: '聖品', name: '南明朱雀體', cost: 5, lifePct: 32, atkPct: 30, defPct: 20, recReduce: 2, pillBonus: 2, herbPerSeason: 1, mindSeason: 1, affinity: ['火', '純陽'], affinityBonus: 25, affinityLabel: '火/純陽靈根' },
-      // 土系連動
-      { rank: '靈品', name: '戊土厚重體', cost: 1, lifePct: 14, atkPct: 4, defPct: 11, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['土'], affinityBonus: 10, affinityLabel: '土系靈根' },
-      { rank: '地品', name: '鎮嶽玄黃體', cost: 2, lifePct: 20, atkPct: 7, defPct: 16, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['土'], affinityBonus: 15, affinityLabel: '土系靈根' },
-      { rank: '王品', name: '不周山神體', cost: 3, lifePct: 26, atkPct: 11, defPct: 22, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['土'], affinityBonus: 20, affinityLabel: '土系靈根' },
-      // 風系連動
-      { rank: '靈品', name: '疾風御氣體', cost: 1, lifePct: 10, atkPct: 7, defPct: 6, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['風'], affinityBonus: 10, affinityLabel: '風系靈根' },
-      { rank: '地品', name: '九霄罡風體', cost: 2, lifePct: 15, atkPct: 12, defPct: 9, recReduce: 1, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['風', '罡風'], affinityBonus: 16, affinityLabel: '風/罡風靈根' },
-      { rank: '聖品', name: '鯤鵬扶搖體', cost: 5, lifePct: 30, atkPct: 26, defPct: 22, recReduce: 2, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['風', '罡風'], affinityBonus: 24, affinityLabel: '風/罡風靈根' },
-      // 雷系連動
-      { rank: '地品', name: '青雷淬骨體', cost: 2, lifePct: 14, atkPct: 15, defPct: 10, recReduce: 1, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['雷'], affinityBonus: 15, affinityLabel: '雷系靈根' },
-      { rank: '王品', name: '紫霄雷神體', cost: 3, lifePct: 20, atkPct: 20, defPct: 14, recReduce: 1, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['雷', '紫霄'], affinityBonus: 20, affinityLabel: '雷/紫霄靈根' },
-      { rank: '天品', name: '九天劫雷體', cost: 4, lifePct: 26, atkPct: 26, defPct: 18, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['雷', '紫霄'], affinityBonus: 25, affinityLabel: '雷/紫霄靈根' },
-      // 冰系連動
-      { rank: '地品', name: '寒霜凝玉體', cost: 2, lifePct: 16, atkPct: 11, defPct: 14, recReduce: 2, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['冰', '水'], affinityBonus: 15, affinityLabel: '冰/水靈根' },
-      { rank: '王品', name: '玄冰太素體', cost: 3, lifePct: 22, atkPct: 15, defPct: 19, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['冰', '玄冰'], affinityBonus: 20, affinityLabel: '冰/玄冰靈根' },
-      { rank: '天品', name: '萬載冰魄體', cost: 4, lifePct: 28, atkPct: 20, defPct: 24, recReduce: 2, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['冰', '玄冰'], affinityBonus: 24, affinityLabel: '冰/玄冰靈根' },
-      // 陰陽／雙靈根連動
-      { rank: '王品', name: '陰陽兩儀體', cost: 3, lifePct: 22, atkPct: 16, defPct: 16, recReduce: 2, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['雙', '陰陽'], affinityBonus: 18, affinityLabel: '雙/陰陽靈根' },
-      { rank: '聖品', name: '太極玄真體', cost: 5, lifePct: 34, atkPct: 24, defPct: 24, recReduce: 2, pillBonus: 2, herbPerSeason: 2, mindSeason: 1, affinity: ['陰陽', '混沌'], affinityBonus: 24, affinityLabel: '陰陽/混沌靈根' },
-      { rank: '神品', name: '乾坤陰陽聖體', cost: 6, lifePct: 46, atkPct: 32, defPct: 30, recReduce: 3, pillBonus: 2, herbPerSeason: 2, mindSeason: 2, affinity: ['陰陽', '大道'], affinityBonus: 28, affinityLabel: '陰陽/大道靈根' },
-      // 五行／雜靈根・造化連動
-      { rank: '地品', name: '五行均衡體', cost: 2, lifePct: 18, atkPct: 11, defPct: 11, recReduce: 1, pillBonus: 1, herbPerSeason: 2, mindSeason: 0, affinity: ['五行', '雜', '四靈'], affinityBonus: 18, affinityLabel: '五行/雜靈根' },
-      { rank: '聖品', name: '造化萬象體', cost: 5, lifePct: 36, atkPct: 25, defPct: 25, recReduce: 2, pillBonus: 2, herbPerSeason: 2, mindSeason: 1, affinity: ['造化', '大道', '鴻蒙'], affinityBonus: 25, affinityLabel: '大道/造化靈根' },
-      { rank: '神品', name: '鴻蒙先天道體', cost: 6, lifePct: 52, atkPct: 36, defPct: 32, recReduce: 3, pillBonus: 2, herbPerSeason: 3, mindSeason: 2, affinity: ['鴻蒙', '太初', '混沌'], affinityBonus: 30, affinityLabel: '鴻蒙/太初靈根' }
+      { rank: '凡品', name: '凡俗之軀', cost: 0, lifePct: 0, atkPct: 0, defPct: 0, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
+      { rank: '靈品', name: '清風靈體', cost: 1, lifePct: 10, atkPct: 6, defPct: 5, pillBonus: 0, herbPerSeason: 1, mindSeason: 0 },
+      { rank: '靈品', name: '柔水靈軀', cost: 1, lifePct: 10, atkPct: 5, defPct: 8, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityLabel: '水靈根', affinityBonus: 10 },
+      { rank: '地品', name: '百草藥體', cost: 2, lifePct: 15, atkPct: 8, defPct: 8, pillBonus: 1, herbPerSeason: 2, mindSeason: 0, affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12 },
+      { rank: '王品', name: '離火焚天體', cost: 3, lifePct: 20, atkPct: 18, defPct: 12, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 15 },
+      { rank: '王品', name: '玄冰玉骨', cost: 3, lifePct: 20, atkPct: 12, defPct: 16, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['冰', '水'], affinityLabel: '冰/水靈根', affinityBonus: 15 },
+      { rank: '天品', name: '紫霄雷神體', cost: 4, lifePct: 25, atkPct: 24, defPct: 18, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['雷'], affinityLabel: '雷靈根', affinityBonus: 18 },
+      { rank: '聖品', name: '荒古聖體', cost: 5, lifePct: 35, atkPct: 28, defPct: 25, pillBonus: 2, herbPerSeason: 2, mindSeason: 1 },
+      { rank: '神品', name: '太初混沌體', cost: 6, lifePct: 50, atkPct: 35, defPct: 30, pillBonus: 2, herbPerSeason: 3, mindSeason: 2, affinity: ['混沌', '五系'], affinityLabel: '混沌/五系靈根', affinityBonus: 25 }
     ];
 
-    // 29 種出身背景
     const BACKGROUNDS = [
       { key: 'bg_al1', artKey: 'alchemy', name: '丹房藥童', cost: 1, wealth: 1800, mind: 100, pillBonus: 1, desc: '丹道+1｜丹藥產出+1｜開局+1,800' },
-      { key: 'bg_al2', artKey: 'alchemy', name: '丹尊關門', cost: 5, wealth: 12000, mind: 98, pillBonus: 2, desc: '丹道+1｜丹藥產出+2｜開局+12,000' },
       { key: 'bg_sm1', artKey: 'smith', name: '鐵匠傳人', cost: 1, wealth: 1500, mind: 98, smithGearPct: 12, desc: '器道+1｜裝備數值+12%｜開局+1,500' },
-      { key: 'bg_sm2', artKey: 'smith', name: '神匠世家', cost: 5, wealth: 11500, mind: 96, smithGearPct: 22, desc: '器道+1｜裝備數值+22%｜開局+11,500' },
       { key: 'bg_ar1', artKey: 'array', name: '陣道學徒', cost: 2, wealth: 2200, mind: 99, arrayWarPct: 12, caveBonusPct: 8, desc: '陣道+1｜宗門鬥爭+12%・洞府+8%' },
-      { key: 'bg_ar2', artKey: 'array', name: '九宮世家', cost: 4, wealth: 8500, mind: 98, arrayWarPct: 20, caveBonusPct: 15, desc: '陣道+1｜宗門鬥爭+20%・洞府+15%' },
-      { key: 'bg_ta1', artKey: 'talisman', name: '道觀符童', cost: 1, wealth: 1600, mind: 100, luckWinPct: 10, desc: '符籙+1｜鬥法暴勝+10%｜開局+1,600' },
-      { key: 'bg_ta2', artKey: 'talisman', name: '天師遺脈', cost: 4, wealth: 9000, mind: 100, luckWinPct: 18, desc: '符籙+1｜鬥法暴勝+18%｜開局+9,000' },
-      { key: 'bg_be1', artKey: 'beast', name: '山野獵戶', cost: 0, wealth: 800, mind: 98, luckWinPct: 6, desc: '靈獸+1｜鬥法暴勝+6%｜開局+800' },
-      { key: 'bg_be2', artKey: 'beast', name: '馭獸部落', cost: 3, wealth: 5500, mind: 95, luckWinPct: 12, desc: '靈獸+1｜鬥法暴勝+12%｜開局+5,500' },
+      { key: 'bg_ta1', artKey: 'talisman', name: '道觀符童', cost: 1, wealth: 1600, mind: 100, luckWinPct: 10, desc: '符籙+1｜鬥法勝率+10%｜開局+1,600' },
+      { key: 'bg_be1', artKey: 'beast', name: '山野獵戶', cost: 0, wealth: 800, mind: 98, luckWinPct: 6, desc: '靈獸+1｜鬥法勝率+6%｜開局+800' },
       { key: 'bg_pu1', artKey: 'puppet', name: '百工巧匠', cost: 2, wealth: 2600, mind: 97, puppetWarPct: 15, desc: '傀儡+1｜宗門鬥爭+15%｜開局+2,600' },
-      { key: 'bg_pu2', artKey: 'puppet', name: '機關世家', cost: 4, wealth: 9500, mind: 96, puppetWarPct: 25, desc: '傀儡+1｜宗門鬥爭+25%｜開局+9,500' },
-      { key: 'bg_mi1', artKey: 'mining', name: '山村礦童', cost: 0, wealth: 1200, mind: 99, caveBonusPct: 10, desc: '尋脈+1｜洞府吸納+10%｜開局+1,200' },
-      { key: 'bg_mi2', artKey: 'mining', name: '摸金校尉', cost: 3, wealth: 7500, mind: 92, caveBonusPct: 18, luckWinPct: 10, desc: '尋脈+1｜洞府+18%・暴勝+10%' },
-      { key: 'bg_di1', artKey: 'divination', name: '江湖術士', cost: 1, wealth: 2000, mind: 94, divBonusPct: 15, desc: '占卜+1｜占卜收益+15%｜開局+2,000' },
-      { key: 'bg_di2', artKey: 'divination', name: '觀星傳人', cost: 5, wealth: 10000, mind: 100, divBonusPct: 28, desc: '占卜+1｜占卜收益+28%｜開局+10,000' },
-      { key: 'bg_g1', artKey: null, name: '寒門散修', cost: 0, wealth: 1000, mind: 100, caveBonusPct: 5, desc: '通用｜洞府吸納+5%｜開局+1,000' },
-      { key: 'bg_g2', artKey: null, name: '書香世家', cost: 1, wealth: 3500, mind: 100, divBonusPct: 10, desc: '通用｜占卜收益+10%｜+3,500' },
-      { key: 'bg_g3', artKey: null, name: '宗門棄徒', cost: 1, wealth: 2000, mind: 90, arrayWarPct: 8, desc: '通用｜宗門鬥爭+8%｜+2,000' },
-      { key: 'bg_g4', artKey: null, name: '古修遺孤', cost: 3, wealth: 8000, mind: 96, smithGearPct: 10, luckWinPct: 10, desc: '通用｜裝備+10%・暴勝+10%' },
-      { key: 'bg_g5', artKey: null, name: '皇朝遺脈', cost: 4, wealth: 15000, mind: 95, puppetWarPct: 12, desc: '通用｜宗門鬥爭+12%｜+15,000' },
-      { key: 'bg_g6', artKey: null, name: '魔門叛徒', cost: 2, wealth: 6500, mind: 85, arrayWarPct: 10, smithGearPct: 8, desc: '通用｜鬥爭+10%・裝備+8%｜+6,500' },
-      { key: 'bg_g7', artKey: null, name: '長生仙裔', cost: 6, wealth: 18000, mind: 100, pillBonus: 1, caveBonusPct: 12, luckWinPct: 12, desc: '通用｜丹藥+1・洞府+12%・暴勝+12%' },
-      { key: 'bg_g8', artKey: null, name: '流浪劍客', cost: 2, wealth: 2800, mind: 99, smithGearPct: 10, desc: '通用｜裝備數值+10%｜+2,800' },
-      { key: 'bg_g9', artKey: null, name: '邊關將種', cost: 1, wealth: 2400, mind: 97, puppetWarPct: 10, desc: '通用｜宗門鬥爭+10%｜+2,400' },
-      { key: 'bg_g10', artKey: null, name: '商賈巨室', cost: 3, wealth: 20000, mind: 94, divBonusPct: 12, desc: '通用｜占卜收益+12%｜+20,000' },
-      { key: 'bg_g11', artKey: null, name: '漁家子弟', cost: 0, wealth: 900, mind: 99, luckWinPct: 8, desc: '通用｜福祿・暴勝+8%｜+900' },
-      { key: 'bg_g12', artKey: null, name: '牧馬少年', cost: 0, wealth: 1100, mind: 98, caveBonusPct: 6, desc: '通用｜洞府吸納+6%｜+1,100' },
-      { key: 'bg_g13', artKey: null, name: '佛門俗家', cost: 1, wealth: 1600, mind: 100, pillBonus: 1, divBonusPct: 8, desc: '通用｜丹藥+1・占卜+8%｜+1,600' }
+      { key: 'bg_mi1', artKey: 'mining', name: '山村礦童', cost: 0, wealth: 1200, mind: 99, caveBonusPct: 10, desc: '尋脈+1｜洞府+10%｜開局+1,200' },
+      { key: 'bg_di1', artKey: 'divination', name: '江湖術士', cost: 1, wealth: 2000, mind: 94, divBonusPct: 15, desc: '占卜+1｜占卜收益+15%｜開局+2,000' }
     ];
 
-    // 先天至寶
     const TREASURES = [
-      { name: '破損玉簡', cost: 0, tunaPct: 3, pwrPct: 2, desc: '吐納+3%・戰力+2%' },
-      { name: '聚靈珠', cost: 1, tunaPct: 8, pwrPct: 3, desc: '吐納+8%・戰力+3%' },
-      { name: '玄鐵小劍', cost: 1, tunaPct: 3, pwrPct: 8, desc: '吐納+3%・戰力+8%' },
-      { name: '造化葫蘆', cost: 2, tunaPct: 10, pwrPct: 6, desc: '吐納+10%・戰力+6%' },
-      { name: '太極星盤', cost: 3, tunaPct: 14, pwrPct: 10, desc: '吐納+14%・戰力+10%' },
-      { name: '青蓮寶燈', cost: 3, tunaPct: 12, pwrPct: 12, desc: '吐納+12%・戰力+12%' },
-      { name: '山河社稷圖殘卷', cost: 4, tunaPct: 18, pwrPct: 14, desc: '吐納+18%・戰力+14%' },
-      { name: '混沌鐘碎片', cost: 5, tunaPct: 16, pwrPct: 22, desc: '吐納+16%・戰力+22%' },
-      { name: '鴻蒙紫氣珠', cost: 6, tunaPct: 25, pwrPct: 24, desc: '吐納+25%・戰力+24%' },
-      { name: '太初造化鼎', cost: 7, tunaPct: 30, pwrPct: 30, desc: '吐納+30%・戰力+30%' }
+      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, desc: '戰力+4%・吐納+6%' },
+      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, desc: '戰力+6%・吐納+10%' },
+      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, desc: '戰力+12%・吐納+15%' },
+      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, desc: '戰力+16%・吐納+18%' },
+      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, desc: '戰力+24%・吐納+22%' },
+      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, desc: '戰力+30%・吐納+35%' }
     ];
 
-    // 先天八藝
-    const ARTS = [
-      { key: 'alchemy', name: '丹道', icon: '🧪', desc: '專修贈丹・煉丹加成' },
-      { key: 'smith', name: '器道', icon: '⚒️', desc: '秘境裝備戰力強化' },
-      { key: 'array', name: '陣道', icon: '🌀', desc: '強化洞府吐納與鬥爭' },
-      { key: 'talisman', name: '符籙', icon: '📜', desc: '強化雲遊鬥法戰利品' },
-      { key: 'beast', name: '靈獸', icon: '🐺', desc: '專修採集靈草輔助' },
-      { key: 'puppet', name: '傀儡', icon: '🤖', desc: '強化宗門爭鬥收益' },
-      { key: 'mining', name: '尋脈', icon: '⛏️', desc: '洞府靈石與聚靈提升' },
-      { key: 'divination', name: '占卜', icon: '🔮', desc: '紅塵因果與靈石收益' }
-    ];
-
-    // 仙坊產業（隨八藝開八家）
-    const SHOPS = [
-      { key: 'shop_al', name: '丹香閣', art: '丹道', baseCost: 120, baseInc: 28 },
-      { key: 'shop_sm', name: '百煉坊', art: '器道', baseCost: 150, baseInc: 34 },
-      { key: 'shop_ar', name: '玄陣樓', art: '陣道', baseCost: 180, baseInc: 42 },
-      { key: 'shop_ta', name: '天符堂', art: '符籙', baseCost: 200, baseInc: 46 },
-      { key: 'shop_be', name: '馭獸園', art: '靈獸', baseCost: 220, baseInc: 50 },
-      { key: 'shop_pu', name: '千機閣', art: '傀儡', baseCost: 260, baseInc: 60 },
-      { key: 'shop_mi', name: '靈脈莊', art: '尋脈', baseCost: 300, baseInc: 70 },
-      { key: 'shop_di', name: '天機館', art: '占卜', baseCost: 350, baseInc: 82 }
-    ];
-
-    // 15 個大階段裝備取名表
     const EQUIP_PREFIX = [
-      '精鐵', '靈紋', '法韻', '寶光', '玄靈',
-      '古淵', '仙光', '道蘊', '半仙', '真仙',
-      '金仙', '王道', '帝階', '混沌', '創世'
+      '精鐵', '青銅', '靈木', '玄鐵', '紫金', '星辰', '太乙',
+      '太清', '造化', '太初', '鴻蒙', '混沌', '至高', '無上', '永恆'
     ];
     const EQUIP_NAMES = {
-      '兵器': ['青鋒劍', '玄鐵刀', '紫電槍', '赤霄鋒', '太初斬道劍'],
-      '道袍': ['雲紋袍', '玄天衣', '星河羽衣', '道蘊長袍', '鴻蒙帝袍'],
-      '頭冠': ['白玉冠', '紫金冠', '通天寶冠', '凌霄冠', '鴻蒙帝冕'],
-      '護腕': ['玄鐵腕', '龍鱗腕', '天蠶靈腕', '鎮嶽護腕', '太虛神腕'],
-      '靴履': ['疾風靴', '踏雲履', '流光遁靴', '星步履', '破空神履'],
-      '法寶1': ['聚靈佩', '八卦鏡', '紫金葫蘆', '玄黃塔', '混沌開天鐘'],
-      '法寶2': ['定風珠', '混元印', '陰陽圖', '造化鼎', '鴻蒙紫氣珠']
+      '兵器': ['青鋒劍', '玄重尺', '斬仙刀', '盤古斧', '誅仙劍'],
+      '道袍': ['雲紋袍', '八卦衣', '星辰袍', '乾坤甲', '混沌袍'],
+      '頭冠': ['紫金冠', '道玄冠', '星輝冠', '帝冕', '鴻蒙冠'],
+      '護腕': ['玄鐵腕', '龍鱗腕', '雷紋腕', '太極腕', '造化腕'],
+      '靴履': ['踏雲靴', '縮地履', '流光靴', '虛空履', '太初靴'],
+      '法寶1': ['乾坤袋', '八卦鏡', '翻天印', '落寶錢', '東皇鐘'],
+      '法寶2': ['聚靈珠', '護心鏡', '山河圖', '定海珠', '盤古幡']
     };
-    const EQUIP_SLOTS = ['兵器', '道袍', '頭冠', '護腕', '靴履', '法寶1', '法寶2'];
-
-    // 功法取名表
-    const SKILL_SLOTS = ['主修', '身法', '劍訣', '護體', '秘術', '神通'];
     const SKILL_NAMES = {
-      '主修': ['太初吐納訣', '玄元混元功', '九轉金丹錄', '紫極大道經', '鴻蒙創世典'],
-      '身法': ['踏雲步', '流光遁影', '鯤鵬九天步', '縮地成寸', '太虛橫渡訣'],
-      '劍訣': ['青鋒三式', '破空劍訣', '紫霄斬天劍', '萬劍歸宗', '太初開天劍'],
-      '護體': ['鐵布金鐘', '玄武真罡', '不動明王體', '星辰不滅身', '混沌萬法衣'],
-      '秘術': ['燃血秘術', '天眼通', '九幽奪靈術', '化神分身訣', '時光逆流術'],
-      '神通': ['掌心雷', '袖裡乾坤', '法天象地', '一氣化三清', '太初創生印']
+      '主修': ['太初吐納訣', '長生真經', '紫微帝典', '太清仙經', '鴻蒙造化經'],
+      '身法': ['踏雲步', '鬼影迷蹤', '縮地成寸', '鯤鵬極速', '虛空大挪移'],
+      '劍訣': ['青鋒三式', '太白劍歌', '萬劍歸宗', '九霄神劍', '誅仙劍陣'],
+      '護體': ['鐵布金鐘', '玄武真罡', '不動明王', '九轉玄功', '混沌不滅體'],
+      '秘術': ['望氣術', '燃血秘法', '天機卜算', '星辰牽引', '逆轉陰陽'],
+      '神通': ['掌心雷', '法天象地', '袖裡乾坤', '一氣化三清', '開天闢地']
     };
 
-    // 創角狀態
-    let rootPool = [], phyPool = [], bgPool = [], treasurePool = [];
-    let selRoot = null, selPhy = null, selBg = null, selTreasure = null;
-    let selArts = ['alchemy', 'mining'];
-    let invOpen = false, invTab = 'equip';
-    let state = null;
-
-    // 工具函式
-    function pickRandom(arr, n) {
+    function pickRandom(arr, count) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return copy.slice(0, Math.min(n, copy.length));
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    let state = null;
+    let rootPool = [], phyPool = [], bgPool = [], treasurePool = [];
+    let selRoot = null, selPhy = null, selBg = null, selTreasure = null, selArts = [];
+    let invTab = 'equip';
+
+    function toggleInvPanel() {
+      const body = document.getElementById('ui-inv-body');
+      const txt = document.getElementById('ui-inv-toggle-txt');
+      const hidden = body.classList.toggle('hidden');
+      txt.textContent = hidden ? '展開' : '收起';
+    }
+
+    function equipFromInv(idx) {
+      const eq = state.invEquips.splice(idx, 1)[0];
+      if (!eq) return;
+      const old = state.equips[eq.slot];
+      if (old) state.invEquips.push(old);
+      state.equips[eq.slot] = eq;
+      addLog(`🛡️ 換上【${eq.slot}】<b>${eq.name}</b>(戰+${eq.pow})${old ? `，換下的 ${old.name} 已放回儲物袋。` : '。'}`, 'text-amber-200');
+      renderAll();
+    }
+
+    function equipSkillFromInv(idx) {
+      const sk = state.invSkills.splice(idx, 1)[0];
+      if (!sk) return;
+      const targetIdx = state.skills.findIndex(s => s.slot === sk.slot);
+      if (targetIdx >= 0) {
+        const old = state.skills[targetIdx];
+        if (old && old.lv > 0) state.invSkills.push(old);
+        state.skills[targetIdx] = sk;
+      }
+      addLog(`📘 改為修煉【${sk.slot}】<b>${sk.name}</b>(戰+${sk.pow})。`, 'text-violet-200');
+      renderAll();
+    }
+
+    function giftItem(type, idx, target) {
+      if (target === 'spouse' && !state.spouses.length) return showToast('目前尚無道侶！');
+      if (target === 'disciple' && !state.disciples.length) return showToast('目前尚無徒弟！');
+      const item = type === 'equip' ? state.invEquips.splice(idx, 1)[0] : state.invSkills.splice(idx, 1)[0];
+      if (!item) return;
+      if (target === 'spouse') {
+        const sp = state.spouses[0];
+        sp.favor += 15;
+        sp.bonus += Math.round(item.pow * 0.5);
+        addLog(`🎁 將 <b>${item.name}</b> 賜予道侶 <b>${sp.name}</b>，好感+15！`, 'text-pink-300');
+      } else {
+        const d = state.disciples[0];
+        d.lv += 1;
+        d.bonus += Math.round(item.pow * 0.5);
+        addLog(`🎁 將 <b>${item.name}</b> 賜予弟子 <b>${d.name}</b>，修為升至 Lv.${d.lv}！`, 'text-cyan-300');
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 1. 基礎世界觀與資料表
+    // =========================================================================
+    const REALMS = [
+      { name: '下界', unit: '下界靈石', mult: 1 },
+      { name: '仙界', unit: '仙界仙晶', mult: 10 },
+      { name: '神界', unit: '神界神晶', mult: 100 }
+    ];
+
+    // 下界 12 大宗門・隨機池
+    const MORTAL_POOL = [
+      '青雲劍宗', '丹鼎仙門', '九幽魔宮', '太虛道觀', '天劍門', '百花谷',
+      '千機堂', '玄陣宗', '禦獸山莊', '天符宗', '星辰閣', '血煞盟',
+      '落雲宗', '天音閣', '紫陽殿', '玄冥教', '蒼穹門', '萬劍山莊',
+      '藥王谷', '凌雲堡', '神霄派', '焚天谷', '寒冰宮', '鬼王宗'
+    ];
+
+    // 仙界九大仙庭・隨機池
+    const IMMORTAL_POOL = [
+      '凌霄仙庭', '瑤池聖地', '紫微帝宮', '兜率天宮', '九重天閣',
+      '太乙仙門', '劍霄仙宗', '萬獸仙山', '丹霞仙府', '玄元神機',
+      '星宿仙宮', '幽冥魔仙', '南天仙庭', '北極仙宮', '東華帝庭',
+      '西王聖庭', '玉清仙境', '上清仙宮', '太清道庭', '鈞天仙閣'
+    ];
+
+    // 神界六大神族／古界・隨機池
+    const GOD_POOL = [
+      '太初神庭', '鴻蒙道宮', '混沌古族', '造化神殿', '太陽神族',
+      '太陰神教', '祖龍神域', '鳳凰神巢', '雷帝神國', '空間神閣',
+      '時光神殿', '毀滅魔神', '無上古界', '永恆神朝', '荒古神族',
+      '創世神殿', '星海古界', '輪迴神域'
+    ];
+
+    function generateRealmFactions(realmIdx) {
+      if (realmIdx === 0) {
+        return pickRandom(MORTAL_POOL, 12).map((name, i) => ({
+          id: `f${i + 1}`,
+          name,
+          score: 9500 + Math.floor(Math.random() * 4000),
+          relation: 0
+        }));
+      }
+      if (realmIdx === 1) {
+        return pickRandom(IMMORTAL_POOL, 9).map((name, i) => ({
+          id: `x${i + 1}`,
+          name,
+          score: 120000 + Math.floor(Math.random() * 50000),
+          relation: 0
+        }));
+      }
+      return pickRandom(GOD_POOL, 6).map((name, i) => ({
+        id: `g${i + 1}`,
+        name,
+        score: 1500000 + Math.floor(Math.random() * 500000),
+        relation: 0
+      }));
     }
 
     function showToast(msg) {
@@ -657,11 +674,7 @@
         spouses: [],
         disciples: [],
         myFactionId: null,
-        factions: [
-          { id: 'f1', name: '青雲劍宗', score: 12000, relation: 0 },
-          { id: 'f2', name: '丹鼎仙門', score: 10500, relation: 0 },
-          { id: 'f3', name: '九幽魔宮', score: 11200, relation: 0 }
-        ]
+        factions: generateRealmFactions(0)
       };
 
       document.getElementById('creation-modal').classList.add('hidden');
@@ -838,7 +851,17 @@
         const pGain = Math.max(4, Math.round(5 * Math.pow(1.25, state.stageIdx)));
         state.wealth += gain;
         state.combatPowerBonus += pGain;
-        addLog(`🔥 宗門爭鬥建功！永久戰力 <b>+${pGain}</b>，獲嘉獎 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-rose-300 font-bold');
+        let facMsg = '';
+        if (state.myFactionId) {
+          const myFac = state.factions.find(f => f.id === state.myFactionId);
+          if (myFac) {
+            const swing = Math.round(120 * Math.pow(1.3, state.stageIdx) * (0.8 + Math.random() * 0.5));
+            myFac.score += swing;
+            myFac.relation += 5;
+            facMsg = `代表【${myFac.name}】（分數 +${swing.toLocaleString()}、關係 +5）`;
+          }
+        }
+        addLog(`🔥 宗門爭鬥建功！${facMsg}永久戰力 <b>+${pGain}</b>，獲嘉獎 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-rose-300 font-bold');
       }
 
       advanceSeason();
@@ -942,49 +965,21 @@
       renderAll();
     }
 
-    // 儲物袋（更換 & 賜予）
-    function toggleInvPanel() {
-      invOpen = !invOpen;
-      document.getElementById('ui-inv-body').classList.toggle('hidden', !invOpen);
-      document.getElementById('ui-inv-toggle-txt').textContent = invOpen ? '收起' : '展開';
-    }
-
-    function equipFromInv(idx) {
-      const item = state.invEquips.splice(idx, 1)[0];
-      const old = state.equips[item.slot];
-      if (old) state.invEquips.push({ slot: item.slot, name: old.name, pow: old.pow });
-      state.equips[item.slot] = { name: item.name, pow: item.pow };
-      addLog(`🗡️ 更換【${item.slot}】為 <b>${item.name}</b>（戰力 +${item.pow}）！`, 'text-amber-200');
-      renderAll();
-    }
-
-    function equipSkillFromInv(idx) {
-      const sk = state.invSkills.splice(idx, 1)[0];
-      const sIdx = state.skills.findIndex(x => x.slot === sk.slot);
-      if (sIdx >= 0) {
-        const old = state.skills[sIdx];
-        if (old.lv > 0) state.invSkills.push({ ...old });
-        state.skills[sIdx] = sk;
-      }
-      addLog(`📘 改修【${sk.slot}】功法：<b>${sk.name}</b>（戰力 +${sk.pow}）！`, 'text-violet-200');
-      renderAll();
-    }
-
-    function giftItem(type, idx, target) {
-      const arr = type === 'equip' ? state.invEquips : state.invSkills;
-      const item = arr[idx];
-      if (target === 'spouse') {
-        if (!state.spouses.length) return showToast('目前沒有道侶可賜予！');
-        arr.splice(idx, 1);
-        state.spouses[0].favor += 15;
-        state.spouses[0].bonus += item.pow;
-        addLog(`💝 將 <b>${item.name}</b> 賜予道侶 <b>${state.spouses[0].name}</b>，好感+15！`, 'text-pink-300');
+    function ascendRealm() {
+      if (state.realmIdx === 0) {
+        if (state.stageIdx < 4) return showToast('需達到【化神期】方可飛升仙界！');
+        state.realmIdx = 1;
+        state.myFactionId = null;
+        state.factions = generateRealmFactions(1);
+        addLog(`🌟 <b>白日飛升！</b>道友成功打破下界壁壘，踏入 <b>【仙界】</b>！貨幣與勢力已隨機生成為 <b>仙界九大仙庭</b>。`, 'text-amber-300 font-black');
+      } else if (state.realmIdx === 1) {
+        if (state.stageIdx < 9) return showToast('需達到【真仙期】方可飛升神界！');
+        state.realmIdx = 2;
+        state.myFactionId = null;
+        state.factions = generateRealmFactions(2);
+        addLog(`🌌 <b>超脫仙界！</b>道友歷經無上神劫，降臨 <b>【神界】</b>！貨幣與勢力已隨機生成為 <b>神界六大神族／古界</b>。`, 'text-violet-300 font-black');
       } else {
-        if (!state.disciples.length) return showToast('目前沒有徒弟可賜予！');
-        arr.splice(idx, 1);
-        state.disciples[0].lv += 1;
-        state.disciples[0].bonus += item.pow;
-        addLog(`🎁 將 <b>${item.name}</b> 賜予徒弟 <b>${state.disciples[0].name}</b>，修為升至 Lv.${state.disciples[0].lv}！`, 'text-cyan-300');
+        return showToast('你已身處至高神界！');
       }
       renderAll();
     }
@@ -1147,10 +1142,25 @@
       }).join('');
 
       // 宗門
+      const realmLabel = state.realmIdx === 0 ? '下界 12 宗' : (state.realmIdx === 1 ? '仙界 9 庭' : '神界 6 族');
+      document.getElementById('ui-faction-title').textContent = `三界勢力 / 宗門（${realmLabel}）`;
+      const btnAsc = document.getElementById('btn-ascend');
+      if (state.realmIdx === 0) {
+        btnAsc.textContent = '飛升仙界';
+        btnAsc.classList.remove('hidden');
+      } else if (state.realmIdx === 1) {
+        btnAsc.textContent = '飛升神界';
+        btnAsc.classList.remove('hidden');
+      } else {
+        btnAsc.classList.add('hidden');
+      }
       document.getElementById('ui-factions').innerHTML = state.factions.map(f => `
-        <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
-          <div><b class="text-sky-200">${f.name}</b> ${state.myFactionId === f.id ? '<span class="text-[10px] text-amber-300">(本宗)</span>' : ''}</div>
-          <button onclick="joinFaction('${f.id}')" class="px-2 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100">拜入</button>
+        <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div><b class="text-sky-200">${f.name}</b> ${state.myFactionId === f.id ? '<span class="text-[10px] text-amber-300">(本宗)</span>' : ''}</div>
+            <div class="text-[10px] text-slate-400">分數 <span class="text-amber-300 font-bold">${(f.score || 0).toLocaleString()}</span> ・ 關係 <span class="text-emerald-300 font-bold">${f.relation || 0}</span></div>
+          </div>
+          <button onclick="joinFaction('${f.id}')" class="px-2 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100 shrink-0">${state.myFactionId === f.id ? '已拜入' : '拜入'}</button>
         </div>`).join('');
     }
 
