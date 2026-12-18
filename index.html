@@ -226,7 +226,7 @@
       <!-- 洞府與眷屬 -->
       <div class="bg-slate-900/80 border border-pink-500/25 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-pink-300">洞府眷屬（道侶・徒弟）</h3>
+          <h3 class="text-xs font-bold text-pink-300">洞府眷屬與人緣（道侶・師徒・宿敵）</h3>
           <span class="text-[10px] text-amber-200">洞府 Lv.<span id="ui-cave-lv">1</span></span>
         </div>
         <div class="flex gap-1.5">
@@ -235,29 +235,34 @@
           <button onclick="recruitDisciple()" class="flex-1 py-1 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-500/30 text-[10px] text-cyan-200">招收徒弟</button>
         </div>
         <div id="ui-family" class="space-y-1 text-[11px] max-h-28 overflow-y-auto"></div>
+        <!-- 人緣系統清單 -->
+        <div class="pt-1.5 border-t border-slate-800">
+          <div class="text-[10px] text-slate-400 mb-1">人緣因果（共 <span id="ui-rel-count">0</span> 人）</div>
+          <div id="ui-relations" class="space-y-1 text-[10px] max-h-40 overflow-y-auto pr-0.5"></div>
+        </div>
       </div>
 
-      <!-- 功法欄（六大修煉欄位） -->
+      <!-- 功法欄・六大修煉欄位 -->
       <div class="bg-slate-900/80 border border-violet-500/25 rounded-2xl p-3">
         <h3 class="text-xs font-bold text-violet-300 mb-2">功法欄・六大修煉欄位</h3>
         <div id="ui-skills" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
       </div>
 
-      <!-- 儲物袋（摺疊面板，預設收起） -->
-      <div class="bg-slate-900/80 border border-amber-500/25 rounded-2xl p-3">
+      <!-- 儲物袋・裝備 / 功法庫存（預設收起） -->
+      <div class="bg-slate-900/80 border border-pink-500/25 rounded-2xl p-3 space-y-2">
         <button onclick="toggleInvPanel()" class="w-full flex items-center justify-between text-left">
-          <h3 class="text-xs font-bold text-amber-300">🎒 儲物袋・裝備 / 功法庫存</h3>
-          <span class="flex items-center gap-2">
-            <span id="ui-inv-summary" class="text-[10px] text-slate-400">裝 0 / 功 0</span>
-            <span id="ui-inv-toggle-txt" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">展開</span>
+          <span class="text-xs font-bold text-pink-300">🎒 儲物袋・裝備 / 功法庫存</span>
+          <span class="flex items-center gap-2 text-[10px] text-slate-300">
+            <span id="ui-inv-summary">裝 0 / 功 0</span>
+            <span id="ui-inv-toggle-txt" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">展開</span>
           </span>
         </button>
-        <div id="ui-inv-body" class="hidden mt-2.5 space-y-2">
-          <div class="flex gap-1.5 text-[10px]">
-            <button onclick="invTab='equip';renderInventory()" id="tab-inv-eq" class="flex-1 py-1 rounded-lg bg-amber-600 text-slate-950 font-bold">裝備庫存</button>
-            <button onclick="invTab='skill';renderInventory()" id="tab-inv-sk" class="flex-1 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">功法庫存</button>
+        <div id="ui-inv-body" class="hidden space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex gap-1.5 text-[11px]">
+            <button id="tab-inv-eq" onclick="invTab='equip';renderInventory()" class="flex-1 py-1 rounded-lg bg-amber-600 text-slate-950 font-bold">裝備庫存</button>
+            <button id="tab-inv-sk" onclick="invTab='skill';renderInventory()" class="flex-1 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">功法庫存</button>
           </div>
-          <div id="ui-inv-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1 text-[11px]"></div>
+          <div id="ui-inv-list" class="space-y-1.5 max-h-48 overflow-y-auto text-[11px] pr-1"></div>
         </div>
       </div>
 
@@ -490,6 +495,43 @@
       '創世神殿', '星海古界', '輪迴神域'
     ];
 
+    // 人緣系統：7 大身分與隨機名詞池
+    const RELATION_TYPES = [
+      { key: 'spouse', label: '道侶', icon: '💖', cls: 'text-pink-300', bg: 'bg-pink-950/40 border-pink-500/30', desc: '護道戰力・同遊增道心' },
+      { key: 'master', label: '師傅', icon: '👴', cls: 'text-amber-300', bg: 'bg-amber-950/40 border-amber-500/30', desc: '指點修為・傳授功法' },
+      { key: 'disciple', label: '徒弟', icon: '🌱', cls: 'text-cyan-300', bg: 'bg-cyan-950/40 border-cyan-500/30', desc: '護道輔助・孝敬靈石' },
+      { key: 'sibling', label: '師兄弟姊妹', icon: '🤝', cls: 'text-emerald-300', bg: 'bg-emerald-950/40 border-emerald-500/30', desc: '切磋戰力・共享機緣' },
+      { key: 'enemy', label: '敵人', icon: '⚔️', cls: 'text-orange-300', bg: 'bg-orange-950/40 border-orange-500/30', desc: '劫掠威脅・擊退獲戰力' },
+      { key: 'nemesis', label: '宿敵', icon: '🔥', cls: 'text-rose-400', bg: 'bg-rose-950/40 border-rose-500/30', desc: '道心動搖・決戰獲重賞' },
+      { key: 'villain', label: '小人', icon: '🐍', cls: 'text-purple-300', bg: 'bg-purple-950/40 border-purple-500/30', desc: '暗算損財・識破得賠償' }
+    ];
+    const REL_NAMES = [
+      '顧長青', '柳如霜', '陳無涯', '蘇晚晴', '趙玄機', '葉孤城',
+      '南宮羽', '林小凡', '白淺墨', '楚狂人', '謝清風', '蕭無敵',
+      '陸雪琪', '韓立雲', '秦牧天', '段譽川', '唐三少', '花滿樓'
+    ];
+
+    function createRandomRelation(forcedTypeKey = null) {
+      const t = forcedTypeKey
+        ? RELATION_TYPES.find(x => x.key === forcedTypeKey)
+        : RELATION_TYPES[Math.floor(Math.random() * RELATION_TYPES.length)];
+      const name = REL_NAMES[Math.floor(Math.random() * REL_NAMES.length)];
+      const favor = ['enemy', 'nemesis', 'villain'].includes(t.key)
+        ? -(20 + Math.floor(Math.random() * 40))
+        : (20 + Math.floor(Math.random() * 40));
+      return {
+        id: 'rel_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+        type: t.key,
+        label: t.label,
+        icon: t.icon,
+        cls: t.cls,
+        bg: t.bg,
+        name,
+        favor,
+        bonus: 8 + state.stageIdx * 8
+      };
+    }
+
     function generateRealmFactions(realmIdx) {
       if (realmIdx === 0) {
         return pickRandom(MORTAL_POOL, 12).map((name, i) => ({
@@ -673,10 +715,11 @@
         invSkills: [],
         spouses: [],
         disciples: [],
+        relations: [],
         myFactionId: null,
         factions: generateRealmFactions(0)
       };
-
+      // 開局保持人緣為空，右側固定顯示七大身分欄位（虛位以待），隨遊歷／互動陸續填滿
       document.getElementById('creation-modal').classList.add('hidden');
       document.getElementById('game-app').classList.remove('hidden');
       document.getElementById('ui-log').innerHTML = '';
@@ -768,6 +811,19 @@
       // 洞府靈石
       const caveInc = Math.round(10 * state.caveLv * (1 + ((state.arts.mining || 1) - 1) * 0.15 + ((state.bg.caveBonusPct || 0) / 100)) * REALMS[state.realmIdx].mult);
       state.wealth += caveInc;
+
+      // 人緣系統每季被動影響
+      if (!state.relations) state.relations = [];
+      state.relations.forEach(rel => {
+        if (rel.type === 'villain' && Math.random() < 0.25) {
+          const loss = Math.min(state.wealth, 20 * REALMS[state.realmIdx].mult);
+          state.wealth -= loss;
+          if (loss > 0) addLog(`🐍 小人 <b>${rel.name}</b> 暗中使絆，損失 ${loss.toLocaleString()} ${REALMS[state.realmIdx].unit}。`, 'text-purple-300');
+        } else if (rel.type === 'nemesis' && Math.random() < 0.18) {
+          state.mind = Math.max(40, state.mind - 2);
+          addLog(`🔥 宿敵 <b>${rel.name}</b> 殺機隱現，道心微顫 (-2)。`, 'text-rose-300');
+        }
+      });
 
       if (state.age >= maxLife()) {
         addLog(`💀 壽元已盡（${state.age}/${maxLife()}），道友坐化於天地之間。`, 'text-rose-400 font-bold');
@@ -863,6 +919,54 @@
           }
         }
         addLog(`🔥 宗門爭鬥大捷！${facMsg}永久戰力 <b>+${pGain}</b>，獲戰利品 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-rose-300 font-bold');
+      } else if (idx === 8) {
+        // 第 8 項：人緣往來（固定新增選項）
+        if (!state.relations) state.relations = [];
+        if (state.relations.length === 0 || (state.relations.length < 12 && Math.random() < 0.35)) {
+          const nr = createRandomRelation();
+          state.relations.push(nr);
+          addLog(`🤝 <b>人緣新遇！</b>結識了【${nr.label}】${nr.icon} <b>${nr.name}</b>（關係值 ${nr.favor}）。`, nr.cls + ' font-bold');
+        } else {
+          const rel = state.relations[Math.floor(Math.random() * state.relations.length)];
+          if (rel.type === 'spouse') {
+            rel.favor += 10;
+            state.mind = Math.min(100, state.mind + 5);
+            addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊，好感+10，道心+5！`, 'text-pink-300');
+          } else if (rel.type === 'master') {
+            const gain = Math.round(baseTunaAmount() * 1.2);
+            state.exp += gain;
+            rel.favor += 6;
+            addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-amber-300');
+            autoAdvanceSubLayer();
+          } else if (rel.type === 'disciple') {
+            const gift = Math.round(60 * stageScale);
+            state.wealth += gift;
+            rel.favor += 8;
+            addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石 <b>+${gift.toLocaleString()} ${unit}</b>！`, 'text-cyan-300');
+          } else if (rel.type === 'sibling') {
+            const pGain = Math.max(5, Math.round(6 * Math.pow(1.25, state.stageIdx)));
+            state.combatPowerBonus += pGain;
+            rel.favor += 8;
+            addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證，永久戰力 <b>+${pGain}</b>！`, 'text-emerald-300');
+          } else if (rel.type === 'enemy') {
+            const pGain = Math.max(6, Math.round(8 * Math.pow(1.25, state.stageIdx)));
+            state.combatPowerBonus += pGain;
+            rel.favor -= 5;
+            addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
+          } else if (rel.type === 'nemesis') {
+            const pGain = Math.max(10, Math.round(14 * Math.pow(1.3, state.stageIdx)));
+            const loot = Math.round(110 * stageScale);
+            state.combatPowerBonus += pGain;
+            state.wealth += loot;
+            rel.favor -= 10;
+            addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
+          } else if (rel.type === 'villain') {
+            const loot = Math.round(80 * stageScale);
+            state.wealth += loot;
+            state.mind = Math.min(100, state.mind + 2);
+            addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計，反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+2！`, 'text-purple-300');
+          }
+        }
       }
       advanceSeason();
       renderAll();
@@ -1116,7 +1220,8 @@
         { id: 4, icon: '🗝️', name: '探索秘境', sub: '掉落當前修為裝備 + 功法（入儲物袋）' },
         { id: 5, icon: '💰', name: '坊市經商', sub: `連動仙坊 ${totalShops} 間（倍率 ×${(1 + totalShops * 0.15).toFixed(2)}）` },
         { id: 6, icon: '⚔️', name: '雲遊鬥法', sub: '歷練永久戰力 + 戰利品 + 道心' },
-        { id: 7, icon: '🔥', name: '宗門爭鬥', sub: '永久戰力 + 宗門嘉獎（受陣道/傀儡加成）' }
+        { id: 7, icon: '🔥', name: '宗門爭鬥', sub: '永久戰力 + 宗門嘉獎（受陣道/傀儡加成）' },
+        { id: 8, icon: '🤝', name: '人緣往來', sub: `互動／結識（現有 ${(state.relations || []).length} 位因果）` }
       ];
       document.getElementById('ui-choices').innerHTML = choices.map(c => `
         <button onclick="pickChoice(${c.id})" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-amber-950/50 border border-slate-700/80 hover:border-amber-500/60 flex items-center justify-between text-left transition">
@@ -1128,15 +1233,35 @@
       document.getElementById('ui-arts').innerHTML = ARTS.map(a => `
         <button onclick="trainArt('${a.key}')" class="p-2 rounded-xl bg-slate-950/60 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500/50 text-left transition">
           <div class="flex justify-between items-center text-xs font-bold"><span class="text-emerald-200">${a.icon} ${a.name}</span><span class="text-amber-300">Lv.${state.arts[a.key] || 1}</span></div>
-          <div class="text-[10px] text-slate-400 truncate mt-0.5">${a.desc}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${a.desc}</div>
         </button>`).join('');
 
       // 洞府眷屬（道侶・徒弟）
-      const famHtml = [
-        ...state.spouses.map(s => `<div class="px-2 py-1 rounded-lg bg-pink-950/40 border border-pink-500/20 flex justify-between"><span class="text-pink-200">💖 ${s.name}</span><span class="text-slate-300">好感 ${s.favor}｜護道 +${s.bonus}</span></div>`),
-        ...state.disciples.map(d => `<div class="px-2 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/20 flex justify-between"><span class="text-cyan-200">🌱 ${d.name}</span><span class="text-slate-300">Lv.${d.lv}｜護道 +${d.bonus}</span></div>`)
-      ].join('');
-      document.getElementById('ui-family').innerHTML = famHtml || '<div class="text-slate-500 text-center py-1">尚未結緣或收徒</div>';
+      const fam = [];
+      state.spouses.forEach(sp => fam.push(`<div class="px-2 py-1 rounded-lg bg-pink-950/40 border border-pink-500/30 flex justify-between"><span>💖 道侶 <b>${sp.name}</b></span><span class="text-pink-200">好感 ${sp.favor}</span></div>`));
+      state.disciples.forEach(d => fam.push(`<div class="px-2 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 flex justify-between"><span>🌱 徒弟 <b>${d.name}</b></span><span class="text-cyan-200">Lv.${d.lv}</span></div>`));
+      document.getElementById('ui-family').innerHTML = fam.length ? fam.join('') : '<div class="text-slate-500 text-center py-1">尚未結緣或收徒</div>';
+
+      // 人緣系統列表渲染（固定顯示七大身分欄位，空位標示虛位以待）
+      const relList = state.relations || [];
+      const relCountEl = document.getElementById('ui-rel-count');
+      if (relCountEl) relCountEl.textContent = relList.length;
+      const relBox = document.getElementById('ui-relations');
+      if (relBox) {
+        relBox.innerHTML = RELATION_TYPES.map(t => {
+          const members = relList.filter(r => r.type === t.key);
+          if (members.length === 0) {
+            return `<div class="px-2 py-1 rounded-lg border border-dashed border-slate-700/80 bg-slate-950/30 flex justify-between items-center text-slate-500">
+              <span>${t.icon} [${t.label}]</span>
+              <span class="text-[10px]">虛位以待</span>
+            </div>`;
+          }
+          return members.map(r => `<div class="px-2 py-1 rounded-lg border flex justify-between items-center ${r.bg}">
+            <span class="${r.cls} font-bold">${r.icon} [${r.label}] ${r.name}</span>
+            <span class="text-slate-300">關係 ${r.favor}</span>
+          </div>`).join('');
+        }).join('');
+      }
 
       // 功法欄・六大修煉欄位
       document.getElementById('ui-skills').innerHTML = state.skills.map(k => `
