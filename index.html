@@ -531,49 +531,6 @@
       { key: 'bu', name: '觀星樓', art: '占卜', baseCost: 350, baseInc: 60 }
     ];
 
-    const ROOTS = [
-      { rank: '凡品', name: '五系雜靈根', cost: 0, tuna: 0.9, pwr: 0, seasonBal: 0 },
-      { rank: '靈品', name: '雙系木水靈根', cost: 2, tuna: 1.15, pwr: 6, seasonBal: 4 },
-      { rank: '地品', name: '雙系金火靈根', cost: 4, tuna: 1.35, pwr: 12, seasonBal: 6 },
-      { rank: '天品', name: '單系天水靈根', cost: 6, tuna: 1.65, pwr: 20, seasonBal: 10 },
-      { rank: '天品', name: '單系天火靈根', cost: 6, tuna: 1.65, pwr: 22, seasonBal: 10 },
-      { rank: '聖品', name: '紫霄雷靈根', cost: 8, tuna: 1.9, pwr: 28, seasonBal: 12 },
-      { rank: '聖品', name: '太陰冰靈根', cost: 8, tuna: 1.9, pwr: 26, seasonBal: 14 },
-      { rank: '神品', name: '太初混沌靈根', cost: 10, tuna: 2.3, pwr: 38, seasonBal: 18 }
-    ];
-
-    const PHYSIQUES = [
-      { rank: '凡品', name: '凡俗之軀', cost: 0, lifePct: 0, atkPct: 0, defPct: 0, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
-      { rank: '靈品', name: '清風靈體', cost: 1, lifePct: 10, atkPct: 6, defPct: 5, pillBonus: 0, herbPerSeason: 1, mindSeason: 0 },
-      { rank: '靈品', name: '柔水靈軀', cost: 1, lifePct: 10, atkPct: 5, defPct: 8, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityLabel: '水靈根', affinityBonus: 10 },
-      { rank: '地品', name: '百草藥體', cost: 2, lifePct: 15, atkPct: 8, defPct: 8, pillBonus: 1, herbPerSeason: 2, mindSeason: 0, affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12 },
-      { rank: '王品', name: '離火焚天體', cost: 3, lifePct: 20, atkPct: 18, defPct: 12, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 15 },
-      { rank: '王品', name: '玄冰玉骨', cost: 3, lifePct: 20, atkPct: 12, defPct: 16, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['冰', '水'], affinityLabel: '冰/水靈根', affinityBonus: 15 },
-      { rank: '天品', name: '紫霄雷神體', cost: 4, lifePct: 25, atkPct: 24, defPct: 18, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['雷'], affinityLabel: '雷靈根', affinityBonus: 18 },
-      { rank: '聖品', name: '荒古聖體', cost: 5, lifePct: 35, atkPct: 28, defPct: 25, pillBonus: 2, herbPerSeason: 2, mindSeason: 1 },
-      { rank: '神品', name: '太初混沌體', cost: 6, lifePct: 50, atkPct: 35, defPct: 30, pillBonus: 2, herbPerSeason: 3, mindSeason: 2, affinity: ['混沌', '五系'], affinityLabel: '混沌/五系靈根', affinityBonus: 25 }
-    ];
-
-    const BACKGROUNDS = [
-      { key: 'bg_al1', artKey: 'alchemy', name: '丹房藥童', cost: 1, wealth: 1800, mind: 100, pillBonus: 1, desc: '丹道+1｜丹藥產出+1｜開局+1,800' },
-      { key: 'bg_sm1', artKey: 'smith', name: '鐵匠傳人', cost: 1, wealth: 1500, mind: 98, smithGearPct: 12, desc: '器道+1｜裝備數值+12%｜開局+1,500' },
-      { key: 'bg_ar1', artKey: 'array', name: '陣道學徒', cost: 2, wealth: 2200, mind: 99, arrayWarPct: 12, caveBonusPct: 8, desc: '陣道+1｜宗門鬥爭+12%・洞府+8%' },
-      { key: 'bg_ta1', artKey: 'talisman', name: '道觀符童', cost: 1, wealth: 1600, mind: 100, luckWinPct: 10, desc: '符籙+1｜鬥法勝率+10%｜開局+1,600' },
-      { key: 'bg_be1', artKey: 'beast', name: '山野獵戶', cost: 0, wealth: 800, mind: 98, luckWinPct: 6, desc: '靈獸+1｜鬥法勝率+6%｜開局+800' },
-      { key: 'bg_pu1', artKey: 'puppet', name: '百工巧匠', cost: 2, wealth: 2600, mind: 97, puppetWarPct: 15, desc: '傀儡+1｜宗門鬥爭+15%｜開局+2,600' },
-      { key: 'bg_mi1', artKey: 'mining', name: '山村礦童', cost: 0, wealth: 1200, mind: 99, caveBonusPct: 10, desc: '尋脈+1｜洞府+10%｜開局+1,200' },
-      { key: 'bg_di1', artKey: 'divination', name: '江湖術士', cost: 1, wealth: 2000, mind: 94, divBonusPct: 15, desc: '占卜+1｜占卜收益+15%｜開局+2,000' }
-    ];
-
-    const TREASURES = [
-      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, desc: '戰力+4%・吐納+6%' },
-      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, desc: '戰力+6%・吐納+10%' },
-      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, desc: '戰力+12%・吐納+15%' },
-      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, desc: '戰力+16%・吐納+18%' },
-      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, desc: '戰力+24%・吐納+22%' },
-      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, desc: '戰力+30%・吐納+35%' }
-    ];
-
     const EQUIP_PREFIX = [
       '精鐵', '青銅', '靈木', '玄鐵', '紫金', '星辰', '太乙',
       '太清', '造化', '太初', '鴻蒙', '混沌', '至高', '無上', '永恆'
