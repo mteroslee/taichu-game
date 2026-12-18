@@ -290,15 +290,24 @@
     // =========================================================================
     // 0. 基礎常數、隨機表與全域狀態
     // =========================================================================
+    // 100 個純「名字」（無道人、散人、真君等稱呼）
     const RANDOM_NAMES = [
-      '太初散人', '青雲子', '紫陽真人', '玄冥道君', '落塵居士', '雲中君',
-      '孤鴻劍仙', '問心道人', '南華老仙', '北冥散修', '太虛真君', '無塵子',
-      '丹霞老祖', '星河道長', '凌霄客', '赤松子', '白雲道人', '清微散人'
+      '林辰', '蘇清瑤', '顧長青', '柳如霜', '陳無涯', '蘇晚晴', '趙玄機', '葉孤城', '南宮羽', '林小凡',
+      '白淺墨', '楚狂人', '謝清風', '蕭無敵', '陸雪琪', '韓立雲', '秦牧天', '段譽川', '唐三少', '花滿樓',
+      '葉凡塵', '石昊天', '蕭炎武', '孟浩然', '蘇銘', '王林', '白小純', '張小凡', '方源', '陳平安',
+      '寧姚', '李火旺', '楊間', '周明瑞', '克萊恩', '徐缺', '江離', '呂樹', '呂小魚', '江哲',
+      '沈長青', '江玄', '楚風', '葉辰', '林動', '牧塵', '羅峰', '紀寧', '東伯雪鷹', '秦羽',
+      '林雷', '鴻蒙', '孟奇', '顧少傷', '方寒', '楊奇', '洪易', '白子岳', '李長壽', '雲霄',
+      '瓊霄', '碧霄', '趙公明', '陸壓', '姜子牙', '楊戩', '哪吒', '孫悟空', '沈追', '周玄',
+      '徐行', '溫知新', '顧采薇', '裴錢', '崔東山', '齊靜春', '阿良', '左右', '阮秀', '宋集薪',
+      '稚圭', '謝狗', '魏晉', '鄭居中', '陳靈均', '朱斂', '盧白象', '隋右邊', '賀小涼', '姚近之',
+      '夏真', '周仕', '李槐', '林守一', '董水井', '劉羨陽', '顧璨', '張山峰', '徐遠霞', '曹晴朗'
     ];
     const SEASONS = ['春', '夏', '秋', '冬'];
     const EQUIP_SLOTS = ['兵器', '道袍', '頭冠', '護腕', '靴履', '法寶1', '法寶2'];
     const SKILL_SLOTS = ['主修', '身法', '劍訣', '護體', '秘術', '神通'];
 
+    // 完整 15 大境界
     const STAGES = [
       { name: '練氣', exp: 100, life: 100 },
       { name: '築基', exp: 260, life: 200 },
@@ -308,8 +317,196 @@
       { name: '煉虛', exp: 8000, life: 4000 },
       { name: '合體', exp: 18000, life: 8000 },
       { name: '大乘', exp: 40000, life: 15000 },
-      { name: '渡劫', exp: 90000, life: 30000 },
-      { name: '真仙', exp: 200000, life: 100000 }
+      { name: '人仙', exp: 90000, life: 30000 },
+      { name: '地仙', exp: 200000, life: 60000 },
+      { name: '真仙', exp: 450000, life: 120000 },
+      { name: '金仙', exp: 1000000, life: 250000 },
+      { name: '太乙玉仙', exp: 2200000, life: 500000 },
+      { name: '大羅', exp: 5000000, life: 1000000 },
+      { name: '合道', exp: 12000000, life: 9999999 }
+    ];
+    // 48 種先天靈根（前 16 種與八藝直接關聯，每藝 2 種）
+    const ROOTS = [
+      { rank: '靈品', name: '青木丹火靈根', cost: 2, tuna: 1.2, pwr: 8, seasonBal: 5, artKey: 'alchemy', desc: '丹道+1' },
+      { rank: '地品', name: '赤木百草靈根', cost: 4, tuna: 1.4, pwr: 12, seasonBal: 8, artKey: 'alchemy', desc: '丹道+1' },
+      { rank: '靈品', name: '庚金地火靈根', cost: 2, tuna: 1.2, pwr: 10, seasonBal: 4, artKey: 'smith', desc: '器道+1' },
+      { rank: '地品', name: '玄金熔岩靈根', cost: 4, tuna: 1.4, pwr: 16, seasonBal: 6, artKey: 'smith', desc: '器道+1' },
+      { rank: '靈品', name: '五行周天靈根', cost: 2, tuna: 1.25, pwr: 8, seasonBal: 6, artKey: 'array', desc: '陣道+1' },
+      { rank: '地品', name: '八卦乾坤靈根', cost: 4, tuna: 1.45, pwr: 14, seasonBal: 8, artKey: 'array', desc: '陣道+1' },
+      { rank: '靈品', name: '天風朱砂靈根', cost: 2, tuna: 1.2, pwr: 9, seasonBal: 5, artKey: 'talisman', desc: '符籙+1' },
+      { rank: '地品', name: '雷火靈符靈根', cost: 4, tuna: 1.4, pwr: 15, seasonBal: 7, artKey: 'talisman', desc: '符籙+1' },
+      { rank: '靈品', name: '厚土百獸靈根', cost: 2, tuna: 1.15, pwr: 9, seasonBal: 6, artKey: 'beast', desc: '靈獸+1' },
+      { rank: '地品', name: '萬木靈韻靈根', cost: 4, tuna: 1.35, pwr: 13, seasonBal: 9, artKey: 'beast', desc: '靈獸+1' },
+      { rank: '靈品', name: '精金玄木靈根', cost: 2, tuna: 1.2, pwr: 10, seasonBal: 5, artKey: 'puppet', desc: '傀儡+1' },
+      { rank: '地品', name: '天工機括靈根', cost: 4, tuna: 1.4, pwr: 15, seasonBal: 7, artKey: 'puppet', desc: '傀儡+1' },
+      { rank: '靈品', name: '戊土尋脈靈根', cost: 2, tuna: 1.18, pwr: 7, seasonBal: 8, artKey: 'mining', desc: '尋脈+1' },
+      { rank: '地品', name: '地脈玄晶靈根', cost: 4, tuna: 1.38, pwr: 12, seasonBal: 10, artKey: 'mining', desc: '尋脈+1' },
+      { rank: '靈品', name: '星辰太陰靈根', cost: 2, tuna: 1.22, pwr: 8, seasonBal: 7, artKey: 'divination', desc: '占卜+1' },
+      { rank: '地品', name: '天機易數靈根', cost: 4, tuna: 1.42, pwr: 12, seasonBal: 9, artKey: 'divination', desc: '占卜+1' },
+      { rank: '凡品', name: '五系雜靈根', cost: 0, tuna: 0.9, pwr: 0, seasonBal: 0 },
+      { rank: '凡品', name: '四系混靈根', cost: 0, tuna: 0.95, pwr: 2, seasonBal: 1 },
+      { rank: '凡品', name: '三系駁雜靈根', cost: 1, tuna: 1.05, pwr: 4, seasonBal: 2 },
+      { rank: '靈品', name: '雙系木水靈根', cost: 2, tuna: 1.15, pwr: 6, seasonBal: 4 },
+      { rank: '靈品', name: '雙系水火靈根', cost: 2, tuna: 1.15, pwr: 8, seasonBal: 4 },
+      { rank: '靈品', name: '雙系金土靈根', cost: 2, tuna: 1.15, pwr: 7, seasonBal: 5 },
+      { rank: '靈品', name: '雙系木火靈根', cost: 2, tuna: 1.18, pwr: 9, seasonBal: 4 },
+      { rank: '地品', name: '雙系金火靈根', cost: 4, tuna: 1.35, pwr: 12, seasonBal: 6 },
+      { rank: '地品', name: '雙系風雷靈根', cost: 4, tuna: 1.4, pwr: 16, seasonBal: 6 },
+      { rank: '地品', name: '雙系冰水靈根', cost: 4, tuna: 1.38, pwr: 14, seasonBal: 7 },
+      { rank: '地品', name: '雙系岩土靈根', cost: 4, tuna: 1.32, pwr: 11, seasonBal: 8 },
+      { rank: '天品', name: '單系天金靈根', cost: 6, tuna: 1.65, pwr: 22, seasonBal: 10 },
+      { rank: '天品', name: '單系天木靈根', cost: 6, tuna: 1.65, pwr: 18, seasonBal: 12 },
+      { rank: '天品', name: '單系天水靈根', cost: 6, tuna: 1.65, pwr: 20, seasonBal: 10 },
+      { rank: '天品', name: '單系天火靈根', cost: 6, tuna: 1.65, pwr: 24, seasonBal: 10 },
+      { rank: '天品', name: '單系天土靈根', cost: 6, tuna: 1.65, pwr: 19, seasonBal: 12 },
+      { rank: '天品', name: '極品清風靈根', cost: 6, tuna: 1.7, pwr: 20, seasonBal: 11 },
+      { rank: '天品', name: '極品青蓮靈根', cost: 6, tuna: 1.68, pwr: 21, seasonBal: 11 },
+      { rank: '聖品', name: '紫霄雷靈根', cost: 8, tuna: 1.9, pwr: 28, seasonBal: 12 },
+      { rank: '聖品', name: '太陰冰靈根', cost: 8, tuna: 1.9, pwr: 26, seasonBal: 14 },
+      { rank: '聖品', name: '太陽真火靈根', cost: 8, tuna: 1.95, pwr: 30, seasonBal: 12 },
+      { rank: '聖品', name: '九幽冥水靈根', cost: 8, tuna: 1.9, pwr: 27, seasonBal: 13 },
+      { rank: '聖品', name: '庚金劍脈靈根', cost: 8, tuna: 1.92, pwr: 32, seasonBal: 11 },
+      { rank: '聖品', name: '建木長生靈根', cost: 8, tuna: 1.95, pwr: 25, seasonBal: 16 },
+      { rank: '聖品', name: '玄陰寒鐵靈根', cost: 8, tuna: 1.88, pwr: 28, seasonBal: 13 },
+      { rank: '聖品', name: '巽風破空靈根', cost: 8, tuna: 1.9, pwr: 29, seasonBal: 12 },
+      { rank: '神品', name: '太初混沌靈根', cost: 10, tuna: 2.3, pwr: 38, seasonBal: 18 },
+      { rank: '神品', name: '鴻蒙造化靈根', cost: 10, tuna: 2.35, pwr: 36, seasonBal: 20 },
+      { rank: '神品', name: '陰陽兩儀靈根', cost: 10, tuna: 2.25, pwr: 35, seasonBal: 19 },
+      { rank: '神品', name: '周天星斗靈根', cost: 10, tuna: 2.28, pwr: 37, seasonBal: 18 },
+      { rank: '神品', name: '時空虛無靈根', cost: 10, tuna: 2.4, pwr: 40, seasonBal: 17 },
+      { rank: '神品', name: '萬法歸一靈根', cost: 10, tuna: 2.32, pwr: 39, seasonBal: 19 }
+    ];
+
+    // 48 種先天道體（前 16 種與八藝直接關聯，每藝 2 種）
+    const PHYSIQUES = [
+      { rank: '靈品', name: '百草藥體', cost: 2, lifePct: 15, atkPct: 8, defPct: 8, pillBonus: 1, herbPerSeason: 2, mindSeason: 0, artKey: 'alchemy', affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12 },
+      { rank: '地品', name: '神農靈軀', cost: 3, lifePct: 20, atkPct: 10, defPct: 10, pillBonus: 2, herbPerSeason: 2, mindSeason: 1, artKey: 'alchemy', affinity: ['木', '火'], affinityLabel: '木/火靈根', affinityBonus: 14 },
+      { rank: '靈品', name: '赤銅鍛骨體', cost: 2, lifePct: 12, atkPct: 14, defPct: 12, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, artKey: 'smith', affinity: ['金', '火'], affinityLabel: '金/火靈根', affinityBonus: 12 },
+      { rank: '地品', name: '百煉神兵體', cost: 3, lifePct: 18, atkPct: 18, defPct: 16, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, artKey: 'smith', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15 },
+      { rank: '靈品', name: '靈紋陣軀', cost: 2, lifePct: 14, atkPct: 10, defPct: 12, pillBonus: 0, herbPerSeason: 1, mindSeason: 1, artKey: 'array', affinity: ['五系', '五行'], affinityLabel: '五系/五行', affinityBonus: 12 },
+      { rank: '地品', name: '八門遁甲體', cost: 3, lifePct: 18, atkPct: 14, defPct: 16, pillBonus: 0, herbPerSeason: 1, mindSeason: 1, artKey: 'array', affinity: ['八卦', '土'], affinityLabel: '八卦/土', affinityBonus: 14 },
+      { rank: '靈品', name: '朱砂道軀', cost: 2, lifePct: 12, atkPct: 12, defPct: 10, pillBonus: 0, herbPerSeason: 1, mindSeason: 1, artKey: 'talisman', affinity: ['風', '雷'], affinityLabel: '風/雷靈根', affinityBonus: 12 },
+      { rank: '地品', name: '天師畫符體', cost: 3, lifePct: 16, atkPct: 15, defPct: 14, pillBonus: 0, herbPerSeason: 1, mindSeason: 2, artKey: 'talisman', affinity: ['雷', '火'], affinityLabel: '雷/火靈根', affinityBonus: 15 },
+      { rank: '靈品', name: '馭獸靈體', cost: 2, lifePct: 15, atkPct: 12, defPct: 10, pillBonus: 0, herbPerSeason: 2, mindSeason: 0, artKey: 'beast', affinity: ['木', '土'], affinityLabel: '木/土靈根', affinityBonus: 12 },
+      { rank: '地品', name: '萬獸聖軀', cost: 3, lifePct: 22, atkPct: 16, defPct: 14, pillBonus: 0, herbPerSeason: 3, mindSeason: 0, artKey: 'beast', affinity: ['木', '土'], affinityLabel: '木/土靈根', affinityBonus: 14 },
+      { rank: '靈品', name: '巧工機關體', cost: 2, lifePct: 14, atkPct: 13, defPct: 13, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, artKey: 'puppet', affinity: ['金', '木'], affinityLabel: '金/木靈根', affinityBonus: 12 },
+      { rank: '地品', name: '千機傀儡軀', cost: 3, lifePct: 20, atkPct: 17, defPct: 17, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, artKey: 'puppet', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15 },
+      { rank: '靈品', name: '靈瞳尋脈體', cost: 2, lifePct: 14, atkPct: 9, defPct: 11, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, artKey: 'mining', affinity: ['土'], affinityLabel: '土靈根', affinityBonus: 12 },
+      { rank: '地品', name: '地皇厚土體', cost: 3, lifePct: 22, atkPct: 12, defPct: 18, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, artKey: 'mining', affinity: ['土', '岩'], affinityLabel: '土/岩靈根', affinityBonus: 15 },
+      { rank: '靈品', name: '星象感靈體', cost: 2, lifePct: 14, atkPct: 10, defPct: 10, pillBonus: 0, herbPerSeason: 0, mindSeason: 2, artKey: 'divination', affinity: ['星辰', '太陰'], affinityLabel: '星辰/太陰', affinityBonus: 12 },
+      { rank: '地品', name: '天機演算體', cost: 3, lifePct: 18, atkPct: 14, defPct: 14, pillBonus: 0, herbPerSeason: 0, mindSeason: 2, artKey: 'divination', affinity: ['天機', '陰陽'], affinityLabel: '天機/陰陽', affinityBonus: 15 },
+      { rank: '凡品', name: '凡俗之軀', cost: 0, lifePct: 0, atkPct: 0, defPct: 0, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
+      { rank: '凡品', name: '強健體魄', cost: 0, lifePct: 5, atkPct: 3, defPct: 3, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
+      { rank: '凡品', name: '靈敏之軀', cost: 0, lifePct: 4, atkPct: 4, defPct: 2, pillBonus: 0, herbPerSeason: 0, mindSeason: 0 },
+      { rank: '靈品', name: '清風靈體', cost: 1, lifePct: 10, atkPct: 6, defPct: 5, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['風'], affinityLabel: '風靈根', affinityBonus: 10 },
+      { rank: '靈品', name: '柔水靈軀', cost: 1, lifePct: 10, atkPct: 5, defPct: 8, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityLabel: '水靈根', affinityBonus: 10 },
+      { rank: '靈品', name: '厚土岩體', cost: 1, lifePct: 10, atkPct: 4, defPct: 10, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['土'], affinityLabel: '土靈根', affinityBonus: 10 },
+      { rank: '靈品', name: '青木靈身', cost: 1, lifePct: 12, atkPct: 5, defPct: 6, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 10 },
+      { rank: '靈品', name: '火靈戰體', cost: 1, lifePct: 8, atkPct: 10, defPct: 6, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 10 },
+      { rank: '靈品', name: '金鋒鐵軀', cost: 1, lifePct: 8, atkPct: 11, defPct: 7, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 10 },
+      { rank: '地品', name: '玄水真體', cost: 2, lifePct: 16, atkPct: 10, defPct: 14, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['水'], affinityLabel: '水靈根', affinityBonus: 12 },
+      { rank: '地品', name: '烈焰金身', cost: 2, lifePct: 14, atkPct: 16, defPct: 10, pillBonus: 0, herbPerSeason: 0, mindSeason: 0, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 12 },
+      { rank: '地品', name: '青蓮劍體', cost: 2, lifePct: 15, atkPct: 18, defPct: 12, pillBonus: 0, herbPerSeason: 1, mindSeason: 1, affinity: ['金', '木'], affinityLabel: '金/木靈根', affinityBonus: 12 },
+      { rank: '地品', name: '寒玉冰心體', cost: 2, lifePct: 16, atkPct: 12, defPct: 14, pillBonus: 0, herbPerSeason: 1, mindSeason: 1, affinity: ['冰'], affinityLabel: '冰靈根', affinityBonus: 12 },
+      { rank: '地品', name: '疾風幻影體', cost: 2, lifePct: 14, atkPct: 15, defPct: 11, pillBonus: 0, herbPerSeason: 1, mindSeason: 0, affinity: ['風'], affinityLabel: '風靈根', affinityBonus: 12 },
+      { rank: '王品', name: '離火焚天體', cost: 3, lifePct: 20, atkPct: 18, defPct: 12, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 15 },
+      { rank: '王品', name: '玄冰玉骨', cost: 3, lifePct: 20, atkPct: 12, defPct: 16, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['冰', '水'], affinityLabel: '冰/水靈根', affinityBonus: 15 },
+      { rank: '王品', name: '赤炎戰體', cost: 3, lifePct: 20, atkPct: 20, defPct: 14, pillBonus: 1, herbPerSeason: 1, mindSeason: 0, affinity: ['火', '雷'], affinityLabel: '火/雷靈根', affinityBonus: 15 },
+      { rank: '王品', name: '庚金劍骨', cost: 3, lifePct: 18, atkPct: 22, defPct: 14, pillBonus: 0, herbPerSeason: 0, mindSeason: 1, affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15 },
+      { rank: '王品', name: '長生青木體', cost: 3, lifePct: 28, atkPct: 12, defPct: 16, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 15 },
+      { rank: '天品', name: '紫霄雷神體', cost: 4, lifePct: 25, atkPct: 24, defPct: 18, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['雷'], affinityLabel: '雷靈根', affinityBonus: 18 },
+      { rank: '天品', name: '太陰玄陰體', cost: 4, lifePct: 24, atkPct: 20, defPct: 22, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['太陰', '冰'], affinityLabel: '太陰/冰', affinityBonus: 18 },
+      { rank: '天品', name: '太陽真陽體', cost: 4, lifePct: 26, atkPct: 26, defPct: 18, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['太陽', '火'], affinityLabel: '太陽/火', affinityBonus: 18 },
+      { rank: '天品', name: '九陽神脈', cost: 4, lifePct: 25, atkPct: 22, defPct: 18, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 18 },
+      { rank: '天品', name: '玄武不壞體', cost: 4, lifePct: 30, atkPct: 16, defPct: 26, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['水', '土'], affinityLabel: '水/土靈根', affinityBonus: 18 },
+      { rank: '聖品', name: '荒古聖體', cost: 5, lifePct: 35, atkPct: 28, defPct: 25, pillBonus: 2, herbPerSeason: 2, mindSeason: 1 },
+      { rank: '聖品', name: '先天道體', cost: 5, lifePct: 32, atkPct: 26, defPct: 26, pillBonus: 2, herbPerSeason: 2, mindSeason: 2 },
+      { rank: '聖品', name: '蒼天霸體', cost: 5, lifePct: 34, atkPct: 32, defPct: 22, pillBonus: 1, herbPerSeason: 1, mindSeason: 1 },
+      { rank: '聖品', name: '九幽冥體', cost: 5, lifePct: 30, atkPct: 30, defPct: 24, pillBonus: 1, herbPerSeason: 2, mindSeason: 1, affinity: ['幽', '水'], affinityLabel: '幽/水靈根', affinityBonus: 20 },
+      { rank: '聖品', name: '萬劫雷軀', cost: 5, lifePct: 32, atkPct: 31, defPct: 23, pillBonus: 1, herbPerSeason: 1, mindSeason: 1, affinity: ['雷'], affinityLabel: '雷靈根', affinityBonus: 20 },
+      { rank: '神品', name: '太初混沌體', cost: 6, lifePct: 50, atkPct: 35, defPct: 30, pillBonus: 2, herbPerSeason: 3, mindSeason: 2, affinity: ['混沌', '五系'], affinityLabel: '混沌/五系靈根', affinityBonus: 25 },
+      { rank: '神品', name: '鴻蒙道尊體', cost: 6, lifePct: 48, atkPct: 36, defPct: 32, pillBonus: 2, herbPerSeason: 3, mindSeason: 2, affinity: ['鴻蒙', '造化'], affinityLabel: '鴻蒙/造化', affinityBonus: 25 },
+      { rank: '神品', name: '太上忘情體', cost: 6, lifePct: 45, atkPct: 38, defPct: 30, pillBonus: 2, herbPerSeason: 2, mindSeason: 3, affinity: ['時空', '萬法'], affinityLabel: '時空/萬法', affinityBonus: 25 }
+    ];
+
+    // 48 種出身背景（前 16 種與八藝直接關聯，每藝 2 種）
+    const BACKGROUNDS = [
+      { key: 'bg_al1', artKey: 'alchemy', name: '丹房藥童', cost: 1, wealth: 1800, mind: 100, pillBonus: 1, desc: '丹道+1｜丹藥產出+1｜開局+1,800' },
+      { key: 'bg_al2', artKey: 'alchemy', name: '丹尊關門', cost: 5, wealth: 12000, mind: 98, pillBonus: 2, desc: '丹道+1｜丹藥產出+2｜開局+12,000' },
+      { key: 'bg_sm1', artKey: 'smith', name: '鐵匠傳人', cost: 1, wealth: 1500, mind: 98, smithGearPct: 12, desc: '器道+1｜裝備數值+12%｜開局+1,500' },
+      { key: 'bg_sm2', artKey: 'smith', name: '神匠世家', cost: 5, wealth: 11500, mind: 96, smithGearPct: 22, desc: '器道+1｜裝備數值+22%｜開局+11,500' },
+      { key: 'bg_ar1', artKey: 'array', name: '陣道學徒', cost: 2, wealth: 2200, mind: 99, arrayWarPct: 12, caveBonusPct: 8, desc: '陣道+1｜宗門鬥爭+12%・洞府+8%' },
+      { key: 'bg_ar2', artKey: 'array', name: '九宮世家', cost: 4, wealth: 8500, mind: 98, arrayWarPct: 20, caveBonusPct: 15, desc: '陣道+1｜宗門鬥爭+20%・洞府+15%' },
+      { key: 'bg_ta1', artKey: 'talisman', name: '道觀符童', cost: 1, wealth: 1600, mind: 100, luckWinPct: 10, desc: '符籙+1｜鬥法勝率+10%｜開局+1,600' },
+      { key: 'bg_ta2', artKey: 'talisman', name: '天師遺脈', cost: 4, wealth: 9000, mind: 100, luckWinPct: 18, desc: '符籙+1｜鬥法勝率+18%｜開局+9,000' },
+      { key: 'bg_be1', artKey: 'beast', name: '山野獵戶', cost: 0, wealth: 800, mind: 98, luckWinPct: 6, desc: '靈獸+1｜鬥法勝率+6%｜開局+800' },
+      { key: 'bg_be2', artKey: 'beast', name: '馭獸部落', cost: 3, wealth: 5500, mind: 95, luckWinPct: 12, desc: '靈獸+1｜鬥法勝率+12%｜開局+5,500' },
+      { key: 'bg_pu1', artKey: 'puppet', name: '百工巧匠', cost: 2, wealth: 2600, mind: 97, puppetWarPct: 15, desc: '傀儡+1｜宗門鬥爭+15%｜開局+2,600' },
+      { key: 'bg_pu2', artKey: 'puppet', name: '機關世家', cost: 4, wealth: 9500, mind: 96, puppetWarPct: 25, desc: '傀儡+1｜宗門鬥爭+25%｜開局+9,500' },
+      { key: 'bg_mi1', artKey: 'mining', name: '山村礦童', cost: 0, wealth: 1200, mind: 99, caveBonusPct: 10, desc: '尋脈+1｜洞府+10%｜開局+1,200' },
+      { key: 'bg_mi2', artKey: 'mining', name: '摸金校尉', cost: 3, wealth: 7500, mind: 92, caveBonusPct: 18, luckWinPct: 10, desc: '尋脈+1｜洞府+18%・勝率+10%' },
+      { key: 'bg_di1', artKey: 'divination', name: '江湖術士', cost: 1, wealth: 2000, mind: 94, divBonusPct: 15, desc: '占卜+1｜占卜收益+15%｜開局+2,000' },
+      { key: 'bg_di2', artKey: 'divination', name: '觀星傳人', cost: 5, wealth: 10000, mind: 100, divBonusPct: 28, desc: '占卜+1｜占卜收益+28%｜開局+10,000' },
+      { key: 'bg_g1', artKey: null, name: '寒門散修', cost: 0, wealth: 1000, mind: 100, caveBonusPct: 5, desc: '洞府+5%｜開局+1,000' },
+      { key: 'bg_g2', artKey: null, name: '書香世家', cost: 1, wealth: 3500, mind: 100, divBonusPct: 10, desc: '占卜收益+10%｜+3,500' },
+      { key: 'bg_g3', artKey: null, name: '宗門棄徒', cost: 1, wealth: 2000, mind: 90, arrayWarPct: 8, desc: '鬥爭收益+8%｜+2,000' },
+      { key: 'bg_g4', artKey: null, name: '古修遺孤', cost: 3, wealth: 8000, mind: 96, smithGearPct: 10, luckWinPct: 10, desc: '裝備+10%・勝率+10%' },
+      { key: 'bg_g5', artKey: null, name: '皇朝遺脈', cost: 4, wealth: 15000, mind: 95, puppetWarPct: 12, desc: '鬥爭收益+12%｜+15,000' },
+      { key: 'bg_g6', artKey: null, name: '魔門叛徒', cost: 2, wealth: 6500, mind: 85, arrayWarPct: 10, smithGearPct: 8, desc: '鬥爭+10%・裝備+8%' },
+      { key: 'bg_g7', artKey: null, name: '長生仙裔', cost: 6, wealth: 18000, mind: 100, pillBonus: 1, caveBonusPct: 12, luckWinPct: 12, desc: '丹+1・洞府+12%・勝率+12%' },
+      { key: 'bg_g8', artKey: null, name: '流浪劍客', cost: 2, wealth: 2800, mind: 99, smithGearPct: 10, desc: '裝備數值+10%｜+2,800' },
+      { key: 'bg_g9', artKey: null, name: '邊關將種', cost: 1, wealth: 2400, mind: 97, puppetWarPct: 10, desc: '鬥爭收益+10%｜+2,400' },
+      { key: 'bg_g10', artKey: null, name: '商賈巨室', cost: 3, wealth: 20000, mind: 94, divBonusPct: 12, desc: '占卜收益+12%｜+20,000' },
+      { key: 'bg_g11', artKey: null, name: '漁家子弟', cost: 0, wealth: 900, mind: 99, luckWinPct: 8, desc: '鬥法勝率+8%｜+900' },
+      { key: 'bg_g12', artKey: null, name: '牧馬少年', cost: 0, wealth: 1100, mind: 98, caveBonusPct: 6, desc: '洞府+6%｜+1,100' },
+      { key: 'bg_g13', artKey: null, name: '佛門俗家', cost: 1, wealth: 1600, mind: 100, pillBonus: 1, divBonusPct: 8, desc: '丹+1・占卜+8%｜+1,600' },
+      { key: 'bg_g14', artKey: null, name: '採藥樵夫', cost: 0, wealth: 850, mind: 99, pillBonus: 0, desc: '山林歷練｜+850' },
+      { key: 'bg_g15', artKey: null, name: '落魄書生', cost: 0, wealth: 700, mind: 100, divBonusPct: 6, desc: '占卜+6%｜+700' },
+      { key: 'bg_g16', artKey: null, name: '江湖浪子', cost: 1, wealth: 1500, mind: 96, luckWinPct: 9, desc: '勝率+9%｜+1,500' },
+      { key: 'bg_g17', artKey: null, name: '武林世家', cost: 2, wealth: 4200, mind: 97, smithGearPct: 8, desc: '裝備+8%｜+4,200' },
+      { key: 'bg_g18', artKey: null, name: '隱世家族', cost: 4, wealth: 11000, mind: 99, caveBonusPct: 12, desc: '洞府+12%｜+11,000' },
+      { key: 'bg_g19', artKey: null, name: '前朝皇子', cost: 3, wealth: 9500, mind: 93, puppetWarPct: 10, desc: '鬥爭+10%｜+9,500' },
+      { key: 'bg_g20', artKey: null, name: '鬼谷門生', cost: 3, wealth: 6000, mind: 98, arrayWarPct: 14, desc: '鬥爭+14%｜+6,000' },
+      { key: 'bg_g21', artKey: null, name: '藥谷外門', cost: 1, wealth: 1900, mind: 99, pillBonus: 1, desc: '丹藥+1｜+1,900' },
+      { key: 'bg_g22', artKey: null, name: '鏢局少主', cost: 1, wealth: 3200, mind: 96, luckWinPct: 8, desc: '勝率+8%｜+3,200' },
+      { key: 'bg_g23', artKey: null, name: '荒漠旅人', cost: 1, wealth: 1400, mind: 98, caveBonusPct: 8, desc: '洞府+8%｜+1,400' },
+      { key: 'bg_g24', artKey: null, name: '海島散戶', cost: 1, wealth: 2100, mind: 97, luckWinPct: 7, desc: '勝率+7%｜+2,100' },
+      { key: 'bg_g25', artKey: null, name: '北境孤兒', cost: 0, wealth: 600, mind: 95, arrayWarPct: 6, desc: '鬥爭+6%｜+600' },
+      { key: 'bg_g26', artKey: null, name: '古墓傳人', cost: 2, wealth: 5000, mind: 94, smithGearPct: 10, desc: '裝備+10%｜+5,000' },
+      { key: 'bg_g27', artKey: null, name: '梨園子弟', cost: 0, wealth: 1300, mind: 99, divBonusPct: 5, desc: '占卜+5%｜+1,300' },
+      { key: 'bg_g28', artKey: null, name: '杏林世家', cost: 2, wealth: 4500, mind: 100, pillBonus: 1, desc: '丹藥+1｜+4,500' },
+      { key: 'bg_g29', artKey: null, name: '軍中斥候', cost: 1, wealth: 1700, mind: 96, luckWinPct: 9, desc: '勝率+9%｜+1,700' },
+      { key: 'bg_g30', artKey: null, name: '秘境遺族', cost: 4, wealth: 13000, mind: 98, caveBonusPct: 14, desc: '洞府+14%｜+13,000' },
+      { key: 'bg_g31', artKey: null, name: '仙盟後裔', cost: 5, wealth: 16000, mind: 99, arrayWarPct: 15, desc: '鬥爭+15%｜+16,000' },
+      { key: 'bg_g32', artKey: null, name: '上古神裔', cost: 6, wealth: 22000, mind: 100, smithGearPct: 15, pillBonus: 1, desc: '裝備+15%・丹+1｜+22,000' }
+    ];
+
+    // 24 種先天至寶（前 16 種與八藝直接關聯，每藝 2 種）
+    const TREASURES = [
+      { name: '神農藥鼎', cost: 3, pwrPct: 10, tunaPct: 12, artKey: 'alchemy', desc: '丹道+1｜戰力+10%・吐納+12%' },
+      { name: '八卦煉丹爐', cost: 5, pwrPct: 14, tunaPct: 18, artKey: 'alchemy', desc: '丹道+1｜戰力+14%・吐納+18%' },
+      { name: '造化鍛造錘', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'smith', desc: '器道+1｜戰力+14%・吐納+10%' },
+      { name: '太初神鐵砧', cost: 5, pwrPct: 20, tunaPct: 14, artKey: 'smith', desc: '器道+1｜戰力+20%・吐納+14%' },
+      { name: '河圖洛書', cost: 4, pwrPct: 12, tunaPct: 18, artKey: 'array', desc: '陣道+1｜戰力+12%・吐納+18%' },
+      { name: '周天星斗旗', cost: 5, pwrPct: 18, tunaPct: 20, artKey: 'array', desc: '陣道+1｜戰力+18%・吐納+20%' },
+      { name: '天師玉印', cost: 3, pwrPct: 12, tunaPct: 12, artKey: 'talisman', desc: '符籙+1｜戰力+12%・吐納+12%' },
+      { name: '太清符筆', cost: 5, pwrPct: 16, tunaPct: 18, artKey: 'talisman', desc: '符籙+1｜戰力+16%・吐納+18%' },
+      { name: '煉妖壺', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'beast', desc: '靈獸+1｜戰力+14%・吐納+10%' },
+      { name: '萬獸靈印', cost: 5, pwrPct: 18, tunaPct: 16, artKey: 'beast', desc: '靈獸+1｜戰力+18%・吐納+16%' },
+      { name: '千機傀儡匣', cost: 3, pwrPct: 15, tunaPct: 10, artKey: 'puppet', desc: '傀儡+1｜戰力+15%・吐納+10%' },
+      { name: '太乙機關珠', cost: 5, pwrPct: 20, tunaPct: 15, artKey: 'puppet', desc: '傀儡+1｜戰力+20%・吐納+15%' },
+      { name: '尋龍羅盤', cost: 2, pwrPct: 8, tunaPct: 14, artKey: 'mining', desc: '尋脈+1｜戰力+8%・吐納+14%' },
+      { name: '地脈玄晶盤', cost: 4, pwrPct: 14, tunaPct: 18, artKey: 'mining', desc: '尋脈+1｜戰力+14%・吐納+18%' },
+      { name: '天機龜甲', cost: 3, pwrPct: 10, tunaPct: 14, artKey: 'divination', desc: '占卜+1｜戰力+10%・吐納+14%' },
+      { name: '太衍神算盤', cost: 5, pwrPct: 16, tunaPct: 20, artKey: 'divination', desc: '占卜+1｜戰力+16%・吐納+20%' },
+      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, desc: '戰力+4%・吐納+6%' },
+      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, desc: '戰力+6%・吐納+10%' },
+      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, desc: '戰力+12%・吐納+15%' },
+      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, desc: '戰力+16%・吐納+18%' },
+      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, desc: '戰力+24%・吐納+22%' },
+      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, desc: '戰力+30%・吐納+35%' },
+      { name: '混沌青蓮', cost: 7, pwrPct: 26, tunaPct: 28, desc: '戰力+26%・吐納+28%' },
+      { name: '盤古幡碎片', cost: 8, pwrPct: 34, tunaPct: 26, desc: '戰力+34%・吐納+26%' }
     ];
 
     const ARTS = [
@@ -673,9 +870,9 @@
       ARTS.forEach(a => arts[a.key] = 1);
       selArts.forEach(k => arts[k] = (arts[k] || 1) + 1);
       if (selBg.artKey) arts[selBg.artKey] = (arts[selBg.artKey] || 1) + 1;
-
-      const shops = {};
-      SHOPS.forEach(s => shops[s.key] = 0);
+      if (selRoot.artKey) arts[selRoot.artKey] = (arts[selRoot.artKey] || 1) + 1;
+      if (selPhy.artKey) arts[selPhy.artKey] = (arts[selPhy.artKey] || 1) + 1;
+      if (selTreasure.artKey) arts[selTreasure.artKey] = (arts[selTreasure.artKey] || 1) + 1;
 
       state = {
         name,
@@ -1157,7 +1354,7 @@
         state.factions = generateRealmFactions(1);
         addLog(`🌟 <b>白日飛升！</b>道友成功打破下界壁壘，踏入 <b>【仙界】</b>！貨幣與勢力已隨機生成為 <b>仙界九大仙庭</b>。`, 'text-amber-300 font-black');
       } else if (state.realmIdx === 1) {
-        if (state.stageIdx < 9) return showToast('需達到【真仙期】方可飛升神界！');
+        if (state.stageIdx < 10) return showToast('需達到【真仙期】方可飛升神界！');
         state.realmIdx = 2;
         state.myFactionId = null;
         state.factions = generateRealmFactions(2);
