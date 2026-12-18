@@ -920,8 +920,9 @@
         }
         addLog(`🔥 宗門爭鬥大捷！${facMsg}永久戰力 <b>+${pGain}</b>，獲戰利品 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-rose-300 font-bold');
       } else if (idx === 8) {
-        // 第 8 項：人緣往來（固定新增選項）
+        // 第 8 項：人緣往來（固定新增選項，效果隨境界與小層等級提升）
         if (!state.relations) state.relations = [];
+        const relLvMult = 1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05;
         if (state.relations.length === 0 || (state.relations.length < 12 && Math.random() < 0.35)) {
           const nr = createRandomRelation();
           state.relations.push(nr);
@@ -929,44 +930,108 @@
         } else {
           const rel = state.relations[Math.floor(Math.random() * state.relations.length)];
           if (rel.type === 'spouse') {
-            rel.favor += 10;
-            state.mind = Math.min(100, state.mind + 5);
-            addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊，好感+10，道心+5！`, 'text-pink-300');
+            const favGain = Math.round(10 * (1 + state.stageIdx * 0.1));
+            const mindGain = 5 + Math.floor(state.stageIdx / 2);
+            rel.favor += favGain;
+            state.mind = Math.min(100, state.mind + mindGain);
+            addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊（倍率×${relLvMult.toFixed(2)}），好感+${favGain}，道心+${mindGain}！`, 'text-pink-300');
           } else if (rel.type === 'master') {
-            const gain = Math.round(baseTunaAmount() * 1.2);
+            const gain = Math.round(baseTunaAmount() * (1.2 + state.stageIdx * 0.15));
+            const favGain = 6 + Math.floor(state.stageIdx / 2);
             state.exp += gain;
-            rel.favor += 6;
-            addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-amber-300');
+            rel.favor += favGain;
+            addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點（倍率×${relLvMult.toFixed(2)}），修為 <b>+${gain.toLocaleString()}</b>，好感+${favGain}！`, 'text-amber-300');
             autoAdvanceSubLayer();
           } else if (rel.type === 'disciple') {
-            const gift = Math.round(60 * stageScale);
+            const gift = Math.round(60 * stageScale * relLvMult);
+            const favGain = 8 + Math.floor(state.stageIdx / 2);
             state.wealth += gift;
-            rel.favor += 8;
-            addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石 <b>+${gift.toLocaleString()} ${unit}</b>！`, 'text-cyan-300');
+            rel.favor += favGain;
+            addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石（倍率×${relLvMult.toFixed(2)}）<b>+${gift.toLocaleString()} ${unit}</b>，好感+${favGain}！`, 'text-cyan-300');
           } else if (rel.type === 'sibling') {
-            const pGain = Math.max(5, Math.round(6 * Math.pow(1.25, state.stageIdx)));
+            const pGain = Math.max(5, Math.round(6 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
+            const favGain = 8 + Math.floor(state.stageIdx / 2);
             state.combatPowerBonus += pGain;
-            rel.favor += 8;
-            addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證，永久戰力 <b>+${pGain}</b>！`, 'text-emerald-300');
+            rel.favor += favGain;
+            addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證（倍率×${relLvMult.toFixed(2)}），永久戰力 <b>+${pGain}</b>，好感+${favGain}！`, 'text-emerald-300');
           } else if (rel.type === 'enemy') {
-            const pGain = Math.max(6, Math.round(8 * Math.pow(1.25, state.stageIdx)));
+            const pGain = Math.max(6, Math.round(8 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
             state.combatPowerBonus += pGain;
             rel.favor -= 5;
-            addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
+            addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>（倍率×${relLvMult.toFixed(2)}）！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
           } else if (rel.type === 'nemesis') {
-            const pGain = Math.max(10, Math.round(14 * Math.pow(1.3, state.stageIdx)));
-            const loot = Math.round(110 * stageScale);
+            const pGain = Math.max(10, Math.round(14 * Math.pow(1.32, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
+            const loot = Math.round(110 * stageScale * relLvMult);
             state.combatPowerBonus += pGain;
             state.wealth += loot;
             rel.favor -= 10;
-            addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
+            addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒（倍率×${relLvMult.toFixed(2)}）！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
           } else if (rel.type === 'villain') {
-            const loot = Math.round(80 * stageScale);
+            const loot = Math.round(80 * stageScale * relLvMult);
+            const mindGain = 2 + Math.floor(state.stageIdx / 3);
             state.wealth += loot;
-            state.mind = Math.min(100, state.mind + 2);
-            addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計，反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+2！`, 'text-purple-300');
+            state.mind = Math.min(100, state.mind + mindGain);
+            addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計（倍率×${relLvMult.toFixed(2)}），反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+${mindGain}！`, 'text-purple-300');
           }
         }
+      }
+      advanceSeason();
+      renderAll();
+    }
+
+    // 專屬人緣身分互動（最多 7 樣，點擊對應選項直接觸發）
+    function pickRelationChoice(typeKey) {
+      if (!state) return;
+      const unit = REALMS[state.realmIdx].unit;
+      const stageScale = Math.pow(1.45, state.stageIdx) * REALMS[state.realmIdx].mult;
+      const relLvMult = 1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05;
+      const members = (state.relations || []).filter(r => r.type === typeKey);
+      if (!members.length) return showToast('目前尚無此身分的人物！');
+      const rel = members[Math.floor(Math.random() * members.length)];
+
+      if (rel.type === 'spouse') {
+        const favGain = Math.round(10 * (1 + state.stageIdx * 0.1));
+        const mindGain = 5 + Math.floor(state.stageIdx / 2);
+        rel.favor += favGain;
+        state.mind = Math.min(100, state.mind + mindGain);
+        addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊（倍率×${relLvMult.toFixed(2)}），好感+${favGain}，道心+${mindGain}！`, 'text-pink-300');
+      } else if (rel.type === 'master') {
+        const gain = Math.round(baseTunaAmount() * (1.2 + state.stageIdx * 0.15));
+        const favGain = 6 + Math.floor(state.stageIdx / 2);
+        state.exp += gain;
+        rel.favor += favGain;
+        addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點（倍率×${relLvMult.toFixed(2)}），修為 <b>+${gain.toLocaleString()}</b>，好感+${favGain}！`, 'text-amber-300');
+        autoAdvanceSubLayer();
+      } else if (rel.type === 'disciple') {
+        const gift = Math.round(60 * stageScale * relLvMult);
+        const favGain = 8 + Math.floor(state.stageIdx / 2);
+        state.wealth += gift;
+        rel.favor += favGain;
+        addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石（倍率×${relLvMult.toFixed(2)}）<b>+${gift.toLocaleString()} ${unit}</b>，好感+${favGain}！`, 'text-cyan-300');
+      } else if (rel.type === 'sibling') {
+        const pGain = Math.max(5, Math.round(6 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
+        const favGain = 8 + Math.floor(state.stageIdx / 2);
+        state.combatPowerBonus += pGain;
+        rel.favor += favGain;
+        addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證（倍率×${relLvMult.toFixed(2)}），永久戰力 <b>+${pGain}</b>，好感+${favGain}！`, 'text-emerald-300');
+      } else if (rel.type === 'enemy') {
+        const pGain = Math.max(6, Math.round(8 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
+        state.combatPowerBonus += pGain;
+        rel.favor -= 5;
+        addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>（倍率×${relLvMult.toFixed(2)}）！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
+      } else if (rel.type === 'nemesis') {
+        const pGain = Math.max(10, Math.round(14 * Math.pow(1.32, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
+        const loot = Math.round(110 * stageScale * relLvMult);
+        state.combatPowerBonus += pGain;
+        state.wealth += loot;
+        rel.favor -= 10;
+        addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒（倍率×${relLvMult.toFixed(2)}）！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
+      } else if (rel.type === 'villain') {
+        const loot = Math.round(80 * stageScale * relLvMult);
+        const mindGain = 2 + Math.floor(state.stageIdx / 3);
+        state.wealth += loot;
+        state.mind = Math.min(100, state.mind + mindGain);
+        addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計（倍率×${relLvMult.toFixed(2)}），反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+${mindGain}！`, 'text-purple-300');
       }
       advanceSeason();
       renderAll();
@@ -1213,6 +1278,7 @@
 
       // 七大因果抉擇（單欄直列）
       const totalShops = getTotalShops();
+      const relLvMultStr = (1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05).toFixed(2);
       const choices = [
         { id: 1, icon: '🧘', name: '閉關吐納', sub: `預計修為 +${baseTunaAmount().toLocaleString()}` },
         { id: 2, icon: '☯️', name: '紅塵因果', sub: '結緣道侶 / 收徒 / 互動提升與靈石' },
@@ -1221,13 +1287,33 @@
         { id: 5, icon: '💰', name: '坊市經商', sub: `連動仙坊 ${totalShops} 間（倍率 ×${(1 + totalShops * 0.15).toFixed(2)}）` },
         { id: 6, icon: '⚔️', name: '雲遊鬥法', sub: '歷練永久戰力 + 戰利品 + 道心' },
         { id: 7, icon: '🔥', name: '宗門爭鬥', sub: '永久戰力 + 宗門嘉獎（受陣道/傀儡加成）' },
-        { id: 8, icon: '🤝', name: '人緣往來', sub: `互動／結識（現有 ${(state.relations || []).length} 位因果）` }
+        { id: 8, icon: '🤝', name: '人緣往來', sub: `隨機結識／互動（倍率 ×${relLvMultStr}・現有 ${(state.relations || []).length} 位）` }
       ];
-      document.getElementById('ui-choices').innerHTML = choices.map(c => `
+      // 隨著人際關係解鎖的身分動態新增選項（最多增加到 7 樣）
+      const activeRelTypes = RELATION_TYPES.filter(t => (state.relations || []).some(r => r.type === t.key)).slice(0, 7);
+      const relActionLabel = {
+        spouse: '道侶雙修',
+        master: '師傅指點',
+        disciple: '徒弟孝敬',
+        sibling: '師兄妹切磋',
+        enemy: '討伐敵人',
+        nemesis: '決戰宿敵',
+        villain: '識破小人'
+      };
+      const baseHtml = choices.map(c => `
         <button onclick="pickChoice(${c.id})" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-amber-950/50 border border-slate-700/80 hover:border-amber-500/60 flex items-center justify-between text-left transition">
           <div class="font-bold text-xs text-amber-100">${c.icon} ${c.name}</div>
           <div class="text-[10px] text-slate-400">${c.sub}</div>
         </button>`).join('');
+      const relHtml = activeRelTypes.map(t => {
+        const cnt = (state.relations || []).filter(r => r.type === t.key).length;
+        return `
+        <button onclick="pickRelationChoice('${t.key}')" class="w-full px-3 py-2 rounded-xl border ${t.bg} hover:brightness-125 flex items-center justify-between text-left transition">
+          <div class="font-bold text-xs ${t.cls}">${t.icon} ${relActionLabel[t.key] || t.label} <span class="text-[10px] opacity-75">(${cnt}位)</span></div>
+          <div class="text-[10px] text-slate-300">${t.desc}・倍率 ×${relLvMultStr}</div>
+        </button>`;
+      }).join('');
+      document.getElementById('ui-choices').innerHTML = baseHtml + relHtml;
 
       // 先天八藝工坊
       document.getElementById('ui-arts').innerHTML = ARTS.map(a => `
