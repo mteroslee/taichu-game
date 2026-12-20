@@ -1443,6 +1443,8 @@
     }
 
     function renderAll() {
+      if (!state) return;
+      try {
       const affBonus = getPhyAffinityBonus(state.root, state.physique);
       document.getElementById('ui-name').textContent = state.name;
       document.getElementById('ui-realm-tag').textContent = REALMS[state.realmIdx].name;
@@ -1609,6 +1611,10 @@
           </div>
           <button onclick="joinFaction('${f.id}')" class="px-2 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100 shrink-0">${state.myFactionId === f.id ? '已拜入' : '拜入'}</button>
         </div>`).join('');
+      } catch (err) {
+        console.error('renderAll error:', err);
+        showToast('畫面渲染錯誤：' + err.message);
+      }
     }
 
     // 啟動創角
