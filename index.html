@@ -873,12 +873,17 @@
 
       const affNow = getPhyAffinityBonus(selRoot, selPhy);
       const trAffNow = getTreasureAffinityBonus(selRoot, selTreasure);
+      const remPts = getRemainPts();
+      const bonusWealth = Math.max(0, remPts) * 10000;
+      document.getElementById('cr-pts').textContent = remPts;
       document.getElementById('cr-summary').innerHTML =
-        `靈根：<b class="text-amber-200">${selRoot.name}</b> ｜ 道體：<b class="text-violet-200">${selPhy.name}</b>${affNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${affNow}%）</span>` : ''} ｜ 出身：<b class="text-cyan-200">${selBg.name}</b> ｜ 至寶：<b class="text-orange-200">${selTreasure.name}</b>${trAffNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${trAffNow}%）</span>` : ''}`;
+        `靈根：<b class="text-amber-200">${selRoot.name}</b> ｜ 道體：<b class="text-violet-200">${selPhy.name}</b>${affNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${affNow}%）</span>` : ''} ｜ 出身：<b class="text-cyan-200">${selBg.name}</b> ｜ 至寶：<b class="text-orange-200">${selTreasure.name}</b>${trAffNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${trAffNow}%）</span>` : ''} ｜ <span class="text-yellow-300 font-bold">剩餘 ${remPts} 點 = +${bonusWealth.toLocaleString()} 靈石</span>`;
     }
 
     function startGame() {
-      if (getRemainPts() < 0) return showToast('道韻點不足！請重新搭配或重擲。');
+      const remPts = getRemainPts();
+      if (remPts < 0) return showToast('道韻點不足！請重新搭配或重擲。');
+      const bonusWealth = remPts * 10000;
       const name = document.getElementById('cr-name').value.trim() || '太初散人';
       const arts = {};
       ARTS.forEach(a => arts[a.key] = 1);
@@ -897,7 +902,7 @@
         stageIdx: 0,
         subLayer: 1,
         exp: 0,
-        wealth: selBg.wealth || 1000,
+        wealth: (selBg.wealth || 1000) + bonusWealth,
         mind: selBg.mind || 100,
         herbs: 3,
         pills: 2,
@@ -935,7 +940,7 @@
       document.getElementById('creation-modal').classList.add('hidden');
       document.getElementById('game-app').classList.remove('hidden');
       document.getElementById('ui-log').innerHTML = '';
-      addLog(`✨ 道友 <b>${state.name}</b> 踏入仙途！身負 [${state.root.rank}]${state.root.name} 與 [${state.physique.rank}]${state.physique.name}，持 ${state.treasure.name}，自【${state.bg.name}】啟程。`, 'text-amber-200 font-bold');
+      addLog(`✨ 道友 <b>${state.name}</b> 踏入仙途！身負 [${state.root.rank}]${state.root.name} 與 [${state.physique.rank}]${state.physique.name}，持 ${state.treasure.name}，自【${state.bg.name}】啟程。${bonusWealth > 0 ? `（剩餘 ${remPts} 道韻點，折算開局靈石 +${bonusWealth.toLocaleString()}！）` : ''}`, 'text-amber-200 font-bold');
       renderAll();
     }
 
