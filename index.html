@@ -277,60 +277,57 @@
       </div>
 
       <!-- 三界勢力 / 宗門 -->
-      <div class="bg-slate-900/80 border border-sky-500/25 rounded-2xl p-3">
-        <div class="flex items-center justify-between mb-2">
+      <div class="bg-slate-900/80 border border-sky-500/25 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
           <h3 id="ui-faction-title" class="text-xs font-bold text-sky-300">三界勢力 / 宗門（下界 12 宗）</h3>
-          <button id="btn-ascend" onclick="ascendRealm()" class="px-2 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-[10px] text-slate-950 font-bold">飛升仙界</button>
+          <button id="btn-ascend" onclick="ascendRealm()" class="px-2.5 py-1 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-slate-950 text-[10px] font-black transition">飛升仙界</button>
         </div>
-        <div id="ui-factions" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1"></div>
+        <div id="ui-factions" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px] pr-1"></div>
       </div>
     </aside>
   </div>
 
   <script>
-    // 100 個純仙俠姓名（不使用道人/散人等稱呼）
+    // 100 個真實仙俠姓名池（非稱號）
     const RANDOM_NAMES = [
-      '林辰', '蘇清瑤', '蕭炎', '葉凡', '陳長生', '柳如煙', '顧青雲', '白小純',
-      '韓立', '楚風', '孟浩', '王林', '石昊', '秦牧', '李慕婉', '陸雪琪',
-      '雲曦', '月嬋', '火靈兒', '柳神', '紀寧', '余薇', '東伯雪鷹', '余靖秋',
-      '羅峰', '徐欣', '唐三', '小舞', '林動', '應歡歡', '綾清竹', '牧塵',
-      '洛璃', '周元', '夭夭', '蘇幼微', '陳平安', '寧姚', '齊靜春', '阮秀',
-      '崔東山', '裴錢', '李寶瓶', '謝狗', '魏晉', '阿良', '左右', '景清',
-      '蘇明', '蘇玄', '許青', '隊長', '姜雲', '道尊', '李青', '張若塵',
-      '池瑤', '紀梵心', '木靈希', '羅乷', '白卿兒', '鳳彩翼', '黃煙塵', '龍主',
-      '趙無極', '沈浪', '花無缺', '陸小鳳', '西門吹雪', '葉孤城', '楚留香', '胡鐵花',
-      '李尋歡', '林詩音', '阿飛', '傅紅雪', '周伯通', '楊過', '小龍女', '郭靖',
-      '黃蓉', '張無忌', '趙敏', '周芷若', '令狐沖', '任盈盈', '段譽', '王語嫣',
-      '蕭峰', '阿朱', '虛竹', '夢姑', '韋小寶', '雙兒', '蘇荃', '沐劍屏',
-      '陳近南', '袁承志', '夏青青', '胡斐'
+      '林辰', '蘇清瑤', '蕭炎', '葉凡', '陳長生', '顧長青', '柳如霜', '韓立', '陸雪琪', '白小純',
+      '孟浩', '蘇銘', '王林', '秦牧', '唐三', '石昊', '羅峰', '許七安', '張小凡', '林動',
+      '周元', '牧塵', '楊奇', '方寒', '紀寧', '東伯雪鷹', '李七夜', '寧缺', '桑桑', '葉紅魚',
+      '徐鳳年', '薑泥', '陳平安', '寧姚', '魏晉', '齊靜春', '李純罡', '洪洗象', '南宮僕射', '青鳥',
+      '楚風', '夏晟', '洛璃', '清衍靜', '溫清璇', '唐芊兒', '靈溪', '林靜', '蕭瀟', '彩鱗',
+      '雲韻', '雅妃', '納蘭嫣然', '小醫仙', '紫妍', '青鱗', '薰兒', '唐柔', '沐澄', '沈輕鴻',
+      '謝清風', '段譽川', '花滿樓', '江楓', '花無缺', '蘇櫻', '燕南天', '楚留香', '陸小鳳', '西門吹雪',
+      '葉孤城', '傅紅雪', '阿飛', '林仙兒', '孫小紅', '沈璧君', '朱七七', '沈浪', '白飛飛', '王憐花',
+      '李尋歡', '林詩音', '上官金虹', '荆無命', '顧惜朝', '戚少商', '無情', '鐵手', '追命', '冷血',
+      '雲曦', '火靈兒', '清漪', '月嬋', '柳神', '安瀾', '俞陀', '曹雨生', '徐長卿', '紫萱'
     ];
 
-    // 24 種先天至寶（前 16 種與八藝直接關聯，每藝 2 種，全部含單一或多屬性靈根契合加成）
+    // 24 種先天至寶（前 16 種與八藝直接關聯，每藝 2 種，全部含單一或多屬性靈根契合加成，戰力與吐納已全面 +30%）
     const TREASURES = [
-      { name: '神農藥鼎', cost: 3, pwrPct: 10, tunaPct: 12, artKey: 'alchemy', affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12, desc: '丹道+1｜戰力+10%・吐納+12%' },
-      { name: '八卦煉丹爐', cost: 5, pwrPct: 14, tunaPct: 18, artKey: 'alchemy', affinity: ['木', '火'], affinityLabel: '木/火靈根', affinityBonus: 15, desc: '丹道+1｜戰力+14%・吐納+18%' },
-      { name: '造化鍛造錘', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'smith', affinity: ['金', '火'], affinityLabel: '金/火靈根', affinityBonus: 12, desc: '器道+1｜戰力+14%・吐納+10%' },
-      { name: '太初神鐵砧', cost: 5, pwrPct: 20, tunaPct: 14, artKey: 'smith', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '器道+1｜戰力+20%・吐納+14%' },
-      { name: '河圖洛書', cost: 4, pwrPct: 12, tunaPct: 18, artKey: 'array', affinity: ['五系', '五行', '八卦'], affinityLabel: '五系/五行/八卦', affinityBonus: 14, desc: '陣道+1｜戰力+12%・吐納+18%' },
-      { name: '周天星斗旗', cost: 5, pwrPct: 18, tunaPct: 20, artKey: 'array', affinity: ['星斗', '星辰'], affinityLabel: '星斗/星辰', affinityBonus: 16, desc: '陣道+1｜戰力+18%・吐納+20%' },
-      { name: '天師玉印', cost: 3, pwrPct: 12, tunaPct: 12, artKey: 'talisman', affinity: ['風', '雷'], affinityLabel: '風/雷靈根', affinityBonus: 12, desc: '符籙+1｜戰力+12%・吐納+12%' },
-      { name: '太清符筆', cost: 5, pwrPct: 16, tunaPct: 18, artKey: 'talisman', affinity: ['雷', '火'], affinityLabel: '雷/火靈根', affinityBonus: 15, desc: '符籙+1｜戰力+16%・吐納+18%' },
-      { name: '煉妖壺', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'beast', affinity: ['木', '土'], affinityLabel: '木/土靈根', affinityBonus: 12, desc: '靈獸+1｜戰力+14%・吐納+10%' },
-      { name: '萬獸靈印', cost: 5, pwrPct: 18, tunaPct: 16, artKey: 'beast', affinity: ['木', '土', '水'], affinityLabel: '木/土/水靈根', affinityBonus: 15, desc: '靈獸+1｜戰力+18%・吐納+16%' },
-      { name: '千機傀儡匣', cost: 3, pwrPct: 15, tunaPct: 10, artKey: 'puppet', affinity: ['金', '木'], affinityLabel: '金/木靈根', affinityBonus: 12, desc: '傀儡+1｜戰力+15%・吐納+10%' },
-      { name: '太乙機關珠', cost: 5, pwrPct: 20, tunaPct: 15, artKey: 'puppet', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '傀儡+1｜戰力+20%・吐納+15%' },
-      { name: '尋龍羅盤', cost: 2, pwrPct: 8, tunaPct: 14, artKey: 'mining', affinity: ['土'], affinityLabel: '土靈根', affinityBonus: 12, desc: '尋脈+1｜戰力+8%・吐納+14%' },
-      { name: '地脈玄晶盤', cost: 4, pwrPct: 14, tunaPct: 18, artKey: 'mining', affinity: ['土', '岩'], affinityLabel: '土/岩靈根', affinityBonus: 15, desc: '尋脈+1｜戰力+14%・吐納+18%' },
-      { name: '天機龜甲', cost: 3, pwrPct: 10, tunaPct: 14, artKey: 'divination', affinity: ['天機', '太陰'], affinityLabel: '天機/太陰', affinityBonus: 12, desc: '占卜+1｜戰力+10%・吐納+14%' },
-      { name: '太衍神算盤', cost: 5, pwrPct: 16, tunaPct: 20, artKey: 'divination', affinity: ['陰陽', '星辰'], affinityLabel: '陰陽/星辰', affinityBonus: 15, desc: '占卜+1｜戰力+16%・吐納+20%' },
-      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 8, desc: '戰力+4%・吐納+6%' },
-      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, affinity: ['水', '冰'], affinityLabel: '水/冰靈根', affinityBonus: 10, desc: '戰力+6%・吐納+10%' },
-      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, affinity: ['木', '火', '土'], affinityLabel: '木/火/土靈根', affinityBonus: 14, desc: '戰力+12%・吐納+15%' },
-      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, affinity: ['水', '金', '風'], affinityLabel: '水/金/風靈根', affinityBonus: 15, desc: '戰力+16%・吐納+18%' },
-      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, affinity: ['太陽', '雷', '火'], affinityLabel: '太陽/雷/火', affinityBonus: 18, desc: '戰力+24%・吐納+22%' },
-      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, affinity: ['混沌', '鴻蒙', '造化'], affinityLabel: '混沌/鴻蒙/造化', affinityBonus: 22, desc: '戰力+30%・吐納+35%' },
-      { name: '混沌青蓮', cost: 7, pwrPct: 26, tunaPct: 28, affinity: ['混沌', '青蓮', '木'], affinityLabel: '混沌/青蓮/木', affinityBonus: 20, desc: '戰力+26%・吐納+28%' },
-      { name: '盤古幡碎片', cost: 8, pwrPct: 34, tunaPct: 26, affinity: ['混沌', '時空', '萬法'], affinityLabel: '混沌/時空/萬法', affinityBonus: 22, desc: '戰力+34%・吐納+26%' }
+      { name: '神農藥鼎', cost: 3, pwrPct: 40, tunaPct: 42, artKey: 'alchemy', affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12, desc: '丹道+1｜戰力+40%・吐納+42%' },
+      { name: '八卦煉丹爐', cost: 5, pwrPct: 44, tunaPct: 48, artKey: 'alchemy', affinity: ['木', '火'], affinityLabel: '木/火靈根', affinityBonus: 15, desc: '丹道+1｜戰力+44%・吐納+48%' },
+      { name: '造化鍛造錘', cost: 3, pwrPct: 44, tunaPct: 40, artKey: 'smith', affinity: ['金', '火'], affinityLabel: '金/火靈根', affinityBonus: 12, desc: '器道+1｜戰力+44%・吐納+40%' },
+      { name: '太初神鐵砧', cost: 5, pwrPct: 50, tunaPct: 44, artKey: 'smith', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '器道+1｜戰力+50%・吐納+44%' },
+      { name: '河圖洛書', cost: 4, pwrPct: 42, tunaPct: 48, artKey: 'array', affinity: ['五系', '五行', '八卦'], affinityLabel: '五系/五行/八卦', affinityBonus: 14, desc: '陣道+1｜戰力+42%・吐納+48%' },
+      { name: '周天星斗旗', cost: 5, pwrPct: 48, tunaPct: 50, artKey: 'array', affinity: ['星斗', '星辰'], affinityLabel: '星斗/星辰', affinityBonus: 16, desc: '陣道+1｜戰力+48%・吐納+50%' },
+      { name: '天師玉印', cost: 3, pwrPct: 42, tunaPct: 42, artKey: 'talisman', affinity: ['風', '雷'], affinityLabel: '風/雷靈根', affinityBonus: 12, desc: '符籙+1｜戰力+42%・吐納+42%' },
+      { name: '太清符筆', cost: 5, pwrPct: 46, tunaPct: 48, artKey: 'talisman', affinity: ['雷', '火'], affinityLabel: '雷/火靈根', affinityBonus: 15, desc: '符籙+1｜戰力+46%・吐納+48%' },
+      { name: '煉妖壺', cost: 3, pwrPct: 44, tunaPct: 40, artKey: 'beast', affinity: ['木', '土'], affinityLabel: '木/土靈根', affinityBonus: 12, desc: '靈獸+1｜戰力+44%・吐納+40%' },
+      { name: '萬獸靈印', cost: 5, pwrPct: 48, tunaPct: 46, artKey: 'beast', affinity: ['木', '土', '水'], affinityLabel: '木/土/水靈根', affinityBonus: 15, desc: '靈獸+1｜戰力+48%・吐納+46%' },
+      { name: '千機傀儡匣', cost: 3, pwrPct: 45, tunaPct: 40, artKey: 'puppet', affinity: ['金', '木'], affinityLabel: '金/木靈根', affinityBonus: 12, desc: '傀儡+1｜戰力+45%・吐納+40%' },
+      { name: '太乙機關珠', cost: 5, pwrPct: 50, tunaPct: 45, artKey: 'puppet', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '傀儡+1｜戰力+50%・吐納+45%' },
+      { name: '尋龍羅盤', cost: 2, pwrPct: 38, tunaPct: 44, artKey: 'mining', affinity: ['土'], affinityLabel: '土靈根', affinityBonus: 12, desc: '尋脈+1｜戰力+38%・吐納+44%' },
+      { name: '地脈玄晶盤', cost: 4, pwrPct: 44, tunaPct: 48, artKey: 'mining', affinity: ['土', '岩'], affinityLabel: '土/岩靈根', affinityBonus: 15, desc: '尋脈+1｜戰力+44%・吐納+48%' },
+      { name: '天機龜甲', cost: 3, pwrPct: 40, tunaPct: 44, artKey: 'divination', affinity: ['天機', '太陰'], affinityLabel: '天機/太陰', affinityBonus: 12, desc: '占卜+1｜戰力+40%・吐納+44%' },
+      { name: '太衍神算盤', cost: 5, pwrPct: 46, tunaPct: 50, artKey: 'divination', affinity: ['陰陽', '星辰'], affinityLabel: '陰陽/星辰', affinityBonus: 15, desc: '占卜+1｜戰力+46%・吐納+50%' },
+      { name: '青銅古燈', cost: 0, pwrPct: 34, tunaPct: 36, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 8, desc: '戰力+34%・吐納+36%' },
+      { name: '玄元玉珮', cost: 1, pwrPct: 36, tunaPct: 40, affinity: ['水', '冰'], affinityLabel: '水/冰靈根', affinityBonus: 10, desc: '戰力+36%・吐納+40%' },
+      { name: '太初造化鼎', cost: 3, pwrPct: 42, tunaPct: 45, affinity: ['木', '火', '土'], affinityLabel: '木/火/土靈根', affinityBonus: 14, desc: '戰力+42%・吐納+45%' },
+      { name: '混元珍珠傘', cost: 4, pwrPct: 46, tunaPct: 48, affinity: ['水', '金', '風'], affinityLabel: '水/金/風靈根', affinityBonus: 15, desc: '戰力+46%・吐納+48%' },
+      { name: '東皇鐘殘片', cost: 6, pwrPct: 54, tunaPct: 52, affinity: ['太陽', '雷', '火'], affinityLabel: '太陽/雷/火', affinityBonus: 18, desc: '戰力+54%・吐納+52%' },
+      { name: '造化玉碟', cost: 8, pwrPct: 60, tunaPct: 65, affinity: ['混沌', '鴻蒙', '造化'], affinityLabel: '混沌/鴻蒙/造化', affinityBonus: 22, desc: '戰力+60%・吐納+65%' },
+      { name: '混沌青蓮', cost: 7, pwrPct: 56, tunaPct: 58, affinity: ['混沌', '青蓮', '木'], affinityLabel: '混沌/青蓮/木', affinityBonus: 20, desc: '戰力+56%・吐納+58%' },
+      { name: '盤古幡碎片', cost: 8, pwrPct: 64, tunaPct: 56, affinity: ['混沌', '時空', '萬法'], affinityLabel: '混沌/時空/萬法', affinityBonus: 22, desc: '戰力+64%・吐納+56%' }
     ];
 
     const ENV_AURAS = [
