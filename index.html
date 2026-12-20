@@ -132,6 +132,7 @@
           <div><span class="text-slate-400">道體：</span><span id="ui-physique" class="text-violet-200 font-bold"></span></div>
           <div><span class="text-slate-400">出身：</span><span id="ui-bg" class="text-cyan-200 font-bold"></span></div>
           <div><span class="text-slate-400">至寶：</span><span id="ui-treasure" class="text-orange-200 font-bold"></span></div>
+          <div><span class="text-slate-400">環境：</span><span id="ui-env" class="text-emerald-300 font-bold"></span></div>
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 text-xs">
@@ -275,34 +276,88 @@
         <div id="ui-shops" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
       </div>
 
-      <!-- 三界勢力／宗門 -->
+      <!-- 三界勢力 / 宗門 -->
       <div class="bg-slate-900/80 border border-sky-500/25 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-2">
           <h3 id="ui-faction-title" class="text-xs font-bold text-sky-300">三界勢力 / 宗門（下界 12 宗）</h3>
-          <button onclick="ascendRealm()" id="btn-ascend" class="text-[10px] px-2 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-slate-950 font-bold">飛升仙界</button>
+          <button id="btn-ascend" onclick="ascendRealm()" class="px-2 py-0.5 rounded bg-amber-600/80 hover:bg-amber-500 text-[10px] text-slate-950 font-bold">飛升仙界</button>
         </div>
-        <div id="ui-factions" class="space-y-1.5 text-[11px] max-h-72 overflow-y-auto pr-1"></div>
+        <div id="ui-factions" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1"></div>
       </div>
     </aside>
   </div>
 
   <script>
-    // =========================================================================
-    // 0. 基礎常數、隨機表與全域狀態
-    // =========================================================================
-    // 100 個純「名字」（無道人、散人、真君等稱呼）
+    // 100 個純仙俠姓名（不使用道人/散人等稱呼）
     const RANDOM_NAMES = [
-      '林辰', '蘇清瑤', '顧長青', '柳如霜', '陳無涯', '蘇晚晴', '趙玄機', '葉孤城', '南宮羽', '林小凡',
-      '白淺墨', '楚狂人', '謝清風', '蕭無敵', '陸雪琪', '韓立雲', '秦牧天', '段譽川', '唐三少', '花滿樓',
-      '葉凡塵', '石昊天', '蕭炎武', '孟浩然', '蘇銘', '王林', '白小純', '張小凡', '方源', '陳平安',
-      '寧姚', '李火旺', '楊間', '周明瑞', '克萊恩', '徐缺', '江離', '呂樹', '呂小魚', '江哲',
-      '沈長青', '江玄', '楚風', '葉辰', '林動', '牧塵', '羅峰', '紀寧', '東伯雪鷹', '秦羽',
-      '林雷', '鴻蒙', '孟奇', '顧少傷', '方寒', '楊奇', '洪易', '白子岳', '李長壽', '雲霄',
-      '瓊霄', '碧霄', '趙公明', '陸壓', '姜子牙', '楊戩', '哪吒', '孫悟空', '沈追', '周玄',
-      '徐行', '溫知新', '顧采薇', '裴錢', '崔東山', '齊靜春', '阿良', '左右', '阮秀', '宋集薪',
-      '稚圭', '謝狗', '魏晉', '鄭居中', '陳靈均', '朱斂', '盧白象', '隋右邊', '賀小涼', '姚近之',
-      '夏真', '周仕', '李槐', '林守一', '董水井', '劉羨陽', '顧璨', '張山峰', '徐遠霞', '曹晴朗'
+      '林辰', '蘇清瑤', '蕭炎', '葉凡', '陳長生', '柳如煙', '顧青雲', '白小純',
+      '韓立', '楚風', '孟浩', '王林', '石昊', '秦牧', '李慕婉', '陸雪琪',
+      '雲曦', '月嬋', '火靈兒', '柳神', '紀寧', '余薇', '東伯雪鷹', '余靖秋',
+      '羅峰', '徐欣', '唐三', '小舞', '林動', '應歡歡', '綾清竹', '牧塵',
+      '洛璃', '周元', '夭夭', '蘇幼微', '陳平安', '寧姚', '齊靜春', '阮秀',
+      '崔東山', '裴錢', '李寶瓶', '謝狗', '魏晉', '阿良', '左右', '景清',
+      '蘇明', '蘇玄', '許青', '隊長', '姜雲', '道尊', '李青', '張若塵',
+      '池瑤', '紀梵心', '木靈希', '羅乷', '白卿兒', '鳳彩翼', '黃煙塵', '龍主',
+      '趙無極', '沈浪', '花無缺', '陸小鳳', '西門吹雪', '葉孤城', '楚留香', '胡鐵花',
+      '李尋歡', '林詩音', '阿飛', '傅紅雪', '周伯通', '楊過', '小龍女', '郭靖',
+      '黃蓉', '張無忌', '趙敏', '周芷若', '令狐沖', '任盈盈', '段譽', '王語嫣',
+      '蕭峰', '阿朱', '虛竹', '夢姑', '韋小寶', '雙兒', '蘇荃', '沐劍屏',
+      '陳近南', '袁承志', '夏青青', '胡斐'
     ];
+
+    // 24 種先天至寶（前 16 種與八藝直接關聯，每藝 2 種，全部含單一或多屬性靈根契合加成）
+    const TREASURES = [
+      { name: '神農藥鼎', cost: 3, pwrPct: 10, tunaPct: 12, artKey: 'alchemy', affinity: ['木'], affinityLabel: '木靈根', affinityBonus: 12, desc: '丹道+1｜戰力+10%・吐納+12%' },
+      { name: '八卦煉丹爐', cost: 5, pwrPct: 14, tunaPct: 18, artKey: 'alchemy', affinity: ['木', '火'], affinityLabel: '木/火靈根', affinityBonus: 15, desc: '丹道+1｜戰力+14%・吐納+18%' },
+      { name: '造化鍛造錘', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'smith', affinity: ['金', '火'], affinityLabel: '金/火靈根', affinityBonus: 12, desc: '器道+1｜戰力+14%・吐納+10%' },
+      { name: '太初神鐵砧', cost: 5, pwrPct: 20, tunaPct: 14, artKey: 'smith', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '器道+1｜戰力+20%・吐納+14%' },
+      { name: '河圖洛書', cost: 4, pwrPct: 12, tunaPct: 18, artKey: 'array', affinity: ['五系', '五行', '八卦'], affinityLabel: '五系/五行/八卦', affinityBonus: 14, desc: '陣道+1｜戰力+12%・吐納+18%' },
+      { name: '周天星斗旗', cost: 5, pwrPct: 18, tunaPct: 20, artKey: 'array', affinity: ['星斗', '星辰'], affinityLabel: '星斗/星辰', affinityBonus: 16, desc: '陣道+1｜戰力+18%・吐納+20%' },
+      { name: '天師玉印', cost: 3, pwrPct: 12, tunaPct: 12, artKey: 'talisman', affinity: ['風', '雷'], affinityLabel: '風/雷靈根', affinityBonus: 12, desc: '符籙+1｜戰力+12%・吐納+12%' },
+      { name: '太清符筆', cost: 5, pwrPct: 16, tunaPct: 18, artKey: 'talisman', affinity: ['雷', '火'], affinityLabel: '雷/火靈根', affinityBonus: 15, desc: '符籙+1｜戰力+16%・吐納+18%' },
+      { name: '煉妖壺', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'beast', affinity: ['木', '土'], affinityLabel: '木/土靈根', affinityBonus: 12, desc: '靈獸+1｜戰力+14%・吐納+10%' },
+      { name: '萬獸靈印', cost: 5, pwrPct: 18, tunaPct: 16, artKey: 'beast', affinity: ['木', '土', '水'], affinityLabel: '木/土/水靈根', affinityBonus: 15, desc: '靈獸+1｜戰力+18%・吐納+16%' },
+      { name: '千機傀儡匣', cost: 3, pwrPct: 15, tunaPct: 10, artKey: 'puppet', affinity: ['金', '木'], affinityLabel: '金/木靈根', affinityBonus: 12, desc: '傀儡+1｜戰力+15%・吐納+10%' },
+      { name: '太乙機關珠', cost: 5, pwrPct: 20, tunaPct: 15, artKey: 'puppet', affinity: ['金'], affinityLabel: '金靈根', affinityBonus: 15, desc: '傀儡+1｜戰力+20%・吐納+15%' },
+      { name: '尋龍羅盤', cost: 2, pwrPct: 8, tunaPct: 14, artKey: 'mining', affinity: ['土'], affinityLabel: '土靈根', affinityBonus: 12, desc: '尋脈+1｜戰力+8%・吐納+14%' },
+      { name: '地脈玄晶盤', cost: 4, pwrPct: 14, tunaPct: 18, artKey: 'mining', affinity: ['土', '岩'], affinityLabel: '土/岩靈根', affinityBonus: 15, desc: '尋脈+1｜戰力+14%・吐納+18%' },
+      { name: '天機龜甲', cost: 3, pwrPct: 10, tunaPct: 14, artKey: 'divination', affinity: ['天機', '太陰'], affinityLabel: '天機/太陰', affinityBonus: 12, desc: '占卜+1｜戰力+10%・吐納+14%' },
+      { name: '太衍神算盤', cost: 5, pwrPct: 16, tunaPct: 20, artKey: 'divination', affinity: ['陰陽', '星辰'], affinityLabel: '陰陽/星辰', affinityBonus: 15, desc: '占卜+1｜戰力+16%・吐納+20%' },
+      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, affinity: ['火'], affinityLabel: '火靈根', affinityBonus: 8, desc: '戰力+4%・吐納+6%' },
+      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, affinity: ['水', '冰'], affinityLabel: '水/冰靈根', affinityBonus: 10, desc: '戰力+6%・吐納+10%' },
+      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, affinity: ['木', '火', '土'], affinityLabel: '木/火/土靈根', affinityBonus: 14, desc: '戰力+12%・吐納+15%' },
+      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, affinity: ['水', '金', '風'], affinityLabel: '水/金/風靈根', affinityBonus: 15, desc: '戰力+16%・吐納+18%' },
+      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, affinity: ['太陽', '雷', '火'], affinityLabel: '太陽/雷/火', affinityBonus: 18, desc: '戰力+24%・吐納+22%' },
+      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, affinity: ['混沌', '鴻蒙', '造化'], affinityLabel: '混沌/鴻蒙/造化', affinityBonus: 22, desc: '戰力+30%・吐納+35%' },
+      { name: '混沌青蓮', cost: 7, pwrPct: 26, tunaPct: 28, affinity: ['混沌', '青蓮', '木'], affinityLabel: '混沌/青蓮/木', affinityBonus: 20, desc: '戰力+26%・吐納+28%' },
+      { name: '盤古幡碎片', cost: 8, pwrPct: 34, tunaPct: 26, affinity: ['混沌', '時空', '萬法'], affinityLabel: '混沌/時空/萬法', affinityBonus: 22, desc: '戰力+34%・吐納+26%' }
+    ];
+
+    const ENV_AURAS = [
+      { key: '金', icon: '⚔️', name: '庚金鋒銳' },
+      { key: '木', icon: '🌿', name: '青木盎然' },
+      { key: '水', icon: '💧', name: '癸水盈盈' },
+      { key: '火', icon: '🔥', name: '地火炎脈' },
+      { key: '土', icon: '🏔️', name: '厚土沉凝' },
+      { key: '風', icon: '🌪️', name: '天風罡氣' },
+      { key: '雷', icon: '⚡', name: '紫霄雷澤' },
+      { key: '冰', icon: '❄️', name: '玄冰寒域' },
+      { key: '陰陽', icon: '☯️', name: '陰陽交泰' },
+      { key: '五行', icon: '🌀', name: '五行周天' },
+      { key: '混沌', icon: '🌌', name: '混沌鴻蒙' }
+    ];
+
+    function pickRandomEnv() {
+      return ENV_AURAS[Math.floor(Math.random() * ENV_AURAS.length)];
+    }
+
+    function getMindStatus(mind) {
+      if (mind >= 85) return { label: '通明', tuna: 1.1, pwr: 1.08 };
+      if (mind >= 60) return { label: '澄澈', tuna: 1.0, pwr: 1.0 };
+      if (mind >= 40) return { label: '微瀾', tuna: 0.9, pwr: 0.92 };
+      return { label: '心魔', tuna: 0.75, pwr: 0.8 };
+    }
+
     const SEASONS = ['春', '夏', '秋', '冬'];
     const EQUIP_SLOTS = ['兵器', '道袍', '頭冠', '護腕', '靴履', '法寶1', '法寶2'];
     const SKILL_SLOTS = ['主修', '身法', '劍訣', '護體', '秘術', '神通'];
@@ -479,34 +534,6 @@
       { key: 'bg_g30', artKey: null, name: '秘境遺族', cost: 4, wealth: 13000, mind: 98, caveBonusPct: 14, desc: '洞府+14%｜+13,000' },
       { key: 'bg_g31', artKey: null, name: '仙盟後裔', cost: 5, wealth: 16000, mind: 99, arrayWarPct: 15, desc: '鬥爭+15%｜+16,000' },
       { key: 'bg_g32', artKey: null, name: '上古神裔', cost: 6, wealth: 22000, mind: 100, smithGearPct: 15, pillBonus: 1, desc: '裝備+15%・丹+1｜+22,000' }
-    ];
-
-    // 24 種先天至寶（前 16 種與八藝直接關聯，每藝 2 種）
-    const TREASURES = [
-      { name: '神農藥鼎', cost: 3, pwrPct: 10, tunaPct: 12, artKey: 'alchemy', desc: '丹道+1｜戰力+10%・吐納+12%' },
-      { name: '八卦煉丹爐', cost: 5, pwrPct: 14, tunaPct: 18, artKey: 'alchemy', desc: '丹道+1｜戰力+14%・吐納+18%' },
-      { name: '造化鍛造錘', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'smith', desc: '器道+1｜戰力+14%・吐納+10%' },
-      { name: '太初神鐵砧', cost: 5, pwrPct: 20, tunaPct: 14, artKey: 'smith', desc: '器道+1｜戰力+20%・吐納+14%' },
-      { name: '河圖洛書', cost: 4, pwrPct: 12, tunaPct: 18, artKey: 'array', desc: '陣道+1｜戰力+12%・吐納+18%' },
-      { name: '周天星斗旗', cost: 5, pwrPct: 18, tunaPct: 20, artKey: 'array', desc: '陣道+1｜戰力+18%・吐納+20%' },
-      { name: '天師玉印', cost: 3, pwrPct: 12, tunaPct: 12, artKey: 'talisman', desc: '符籙+1｜戰力+12%・吐納+12%' },
-      { name: '太清符筆', cost: 5, pwrPct: 16, tunaPct: 18, artKey: 'talisman', desc: '符籙+1｜戰力+16%・吐納+18%' },
-      { name: '煉妖壺', cost: 3, pwrPct: 14, tunaPct: 10, artKey: 'beast', desc: '靈獸+1｜戰力+14%・吐納+10%' },
-      { name: '萬獸靈印', cost: 5, pwrPct: 18, tunaPct: 16, artKey: 'beast', desc: '靈獸+1｜戰力+18%・吐納+16%' },
-      { name: '千機傀儡匣', cost: 3, pwrPct: 15, tunaPct: 10, artKey: 'puppet', desc: '傀儡+1｜戰力+15%・吐納+10%' },
-      { name: '太乙機關珠', cost: 5, pwrPct: 20, tunaPct: 15, artKey: 'puppet', desc: '傀儡+1｜戰力+20%・吐納+15%' },
-      { name: '尋龍羅盤', cost: 2, pwrPct: 8, tunaPct: 14, artKey: 'mining', desc: '尋脈+1｜戰力+8%・吐納+14%' },
-      { name: '地脈玄晶盤', cost: 4, pwrPct: 14, tunaPct: 18, artKey: 'mining', desc: '尋脈+1｜戰力+14%・吐納+18%' },
-      { name: '天機龜甲', cost: 3, pwrPct: 10, tunaPct: 14, artKey: 'divination', desc: '占卜+1｜戰力+10%・吐納+14%' },
-      { name: '太衍神算盤', cost: 5, pwrPct: 16, tunaPct: 20, artKey: 'divination', desc: '占卜+1｜戰力+16%・吐納+20%' },
-      { name: '青銅古燈', cost: 0, pwrPct: 4, tunaPct: 6, desc: '戰力+4%・吐納+6%' },
-      { name: '玄元玉珮', cost: 1, pwrPct: 6, tunaPct: 10, desc: '戰力+6%・吐納+10%' },
-      { name: '太初造化鼎', cost: 3, pwrPct: 12, tunaPct: 15, desc: '戰力+12%・吐納+15%' },
-      { name: '混元珍珠傘', cost: 4, pwrPct: 16, tunaPct: 18, desc: '戰力+16%・吐納+18%' },
-      { name: '東皇鐘殘片', cost: 6, pwrPct: 24, tunaPct: 22, desc: '戰力+24%・吐納+22%' },
-      { name: '造化玉碟', cost: 8, pwrPct: 30, tunaPct: 35, desc: '戰力+30%・吐納+35%' },
-      { name: '混沌青蓮', cost: 7, pwrPct: 26, tunaPct: 28, desc: '戰力+26%・吐納+28%' },
-      { name: '盤古幡碎片', cost: 8, pwrPct: 34, tunaPct: 26, desc: '戰力+34%・吐納+26%' }
     ];
 
     const ARTS = [
@@ -725,10 +752,32 @@
       return phy.affinity.some(kw => rName.includes(kw)) ? (phy.affinityBonus || 0) : 0;
     }
 
-    function getMindStatus(mind) {
-      if (mind >= 90) return { label: '通明', pwr: 1.1, tuna: 1.1 };
-      if (mind >= 60) return { label: '平穩', pwr: 1.0, tuna: 1.0 };
-      return { label: '動搖', pwr: 0.85, tuna: 0.85 };
+    function getTreasureAffinityBonus(root, treasure) {
+      if (!root || !treasure || !treasure.affinity || !treasure.affinity.length) return 0;
+      const rName = root.name || '';
+      return treasure.affinity.some(kw => rName.includes(kw)) ? (treasure.affinityBonus || 0) : 0;
+    }
+
+    // 依靈根純度決定同屬性環境加成強度（越單一越強，越多雜系越弱）
+    function getRootPurityTier(root) {
+      const n = (root && root.name) ? root.name : '';
+      if (n.includes('五系') || n.includes('雜靈根')) return { label: '五系雜靈', tunaPct: 5, pwrPct: 3 };
+      if (n.includes('四系')) return { label: '四系混靈', tunaPct: 8, pwrPct: 6 };
+      if (n.includes('三系')) return { label: '三系駁雜', tunaPct: 14, pwrPct: 10 };
+      if (n.includes('雙系')) return { label: '雙系靈根', tunaPct: 22, pwrPct: 16 };
+      if (n.includes('單系') || n.includes('極品') || root.rank === '天品' || root.rank === '聖品' || root.rank === '神品') {
+        return { label: '單系純靈', tunaPct: 35, pwrPct: 25 };
+      }
+      return { label: '一般靈根', tunaPct: 18, pwrPct: 12 };
+    }
+
+    function getEnvRootBonus(root, env) {
+      if (!root || !env) return { match: false, tunaPct: 0, pwrPct: 0, label: '' };
+      const rName = root.name || '';
+      const isMatch = rName.includes(env.key) || (env.key === '五行' && (rName.includes('五系') || rName.includes('雜靈根'))) || (env.key === '混沌' && (rName.includes('太初') || rName.includes('鴻蒙')));
+      if (!isMatch) return { match: false, tunaPct: 0, pwrPct: 0, label: '' };
+      const tier = getRootPurityTier(root);
+      return { match: true, tunaPct: tier.tunaPct, pwrPct: tier.pwrPct, label: tier.label };
     }
 
     // =========================================================================
@@ -769,16 +818,16 @@
     }
 
     function renderCreation() {
-      const rem = getRemainPts();
-      const ptsEl = document.getElementById('cr-pts');
-      ptsEl.textContent = rem;
-      ptsEl.className = rem >= 0 ? 'text-xl font-black text-amber-400' : 'text-xl font-black text-rose-400';
-
-      document.getElementById('cr-roots').innerHTML = rootPool.map((r, i) => `
+      document.getElementById('cr-roots').innerHTML = rootPool.map((r, i) => {
+        const tier = getRootPurityTier(r);
+        const artTag = r.desc ? `・<span class="text-emerald-300 font-bold">${r.desc}</span>` : '';
+        return `
         <button onclick="selRoot=rootPool[${i}];renderCreation()" class="w-full text-left p-2 rounded-xl border text-xs ${selRoot===r ? 'bg-amber-950/60 border-amber-400' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'}">
           <div class="flex justify-between font-bold"><span class="text-amber-200">[${r.rank}] ${r.name}</span><span class="text-amber-400">點數 ${r.cost}</span></div>
-          <div class="text-[10px] text-slate-400 mt-0.5">吐納×${r.tuna}・戰力+${r.pwr}%・四季+${r.seasonBal}%</div>
-        </button>`).join('');
+          <div class="text-[10px] text-slate-400 mt-0.5">吐納×${r.tuna}・戰力+${r.pwr}%・四季+${r.seasonBal}%${artTag}</div>
+          <div class="text-[10px] text-cyan-300/90 mt-0.5">環境同屬性（${tier.label}）：吐納+${tier.tunaPct}%・戰力+${tier.pwrPct}%</div>
+        </button>`;
+      }).join('');
 
       document.getElementById('cr-physiques').innerHTML = phyPool.map((p, i) => {
         const aff = getPhyAffinityBonus(selRoot, p);
@@ -793,16 +842,23 @@
         </button>`;
       }).join('');
 
+      document.getElementById('cr-treasures').innerHTML = treasurePool.map((t, i) => {
+        const aff = getTreasureAffinityBonus(selRoot, t);
+        const affTag = t.affinityLabel
+          ? `<div class="text-[10px] mt-0.5 ${aff > 0 ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${aff > 0 ? `✨ 靈根契合！戰力・吐納 +${aff}%` : `契合：${t.affinityLabel} (+${t.affinityBonus}%)`}</div>`
+          : '';
+        return `
+        <button onclick="selTreasure=treasurePool[${i}];renderCreation()" class="w-full text-left p-2 rounded-xl border text-xs ${selTreasure===t ? 'bg-orange-950/60 border-orange-400' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'}">
+          <div class="flex justify-between font-bold"><span class="text-orange-200">${t.name}</span><span class="text-amber-400">點數 ${t.cost}</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${t.desc}</div>
+          ${affTag}
+        </button>`;
+      }).join('');
+
       document.getElementById('cr-bgs').innerHTML = bgPool.map((b, i) => `
         <button onclick="selBg=bgPool[${i}];renderCreation()" class="w-full text-left p-2 rounded-xl border text-xs ${selBg===b ? 'bg-cyan-950/60 border-cyan-400' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'}">
           <div class="flex justify-between font-bold"><span class="text-cyan-200">${b.name}</span><span class="text-amber-400">點數 ${b.cost}</span></div>
           <div class="text-[10px] text-slate-400 mt-0.5">${b.desc}</div>
-        </button>`).join('');
-
-      document.getElementById('cr-treasures').innerHTML = treasurePool.map((t, i) => `
-        <button onclick="selTreasure=treasurePool[${i}];renderCreation()" class="w-full text-left p-2 rounded-xl border text-xs ${selTreasure===t ? 'bg-orange-950/60 border-orange-400' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'}">
-          <div class="flex justify-between font-bold"><span class="text-orange-200">${t.name}</span><span class="text-amber-400">點數 ${t.cost}</span></div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${t.desc}</div>
         </button>`).join('');
 
       document.getElementById('cr-arts-count').textContent = `已選 ${selArts.length} / 2`;
@@ -816,8 +872,9 @@
       }).join('');
 
       const affNow = getPhyAffinityBonus(selRoot, selPhy);
+      const trAffNow = getTreasureAffinityBonus(selRoot, selTreasure);
       document.getElementById('cr-summary').innerHTML =
-        `靈根：<b class="text-amber-200">${selRoot.name}</b> ｜ 道體：<b class="text-violet-200">${selPhy.name}</b>${affNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${affNow}%）</span>` : ''} ｜ 出身：<b class="text-cyan-200">${selBg.name}</b> ｜ 至寶：<b class="text-orange-200">${selTreasure.name}</b>`;
+        `靈根：<b class="text-amber-200">${selRoot.name}</b> ｜ 道體：<b class="text-violet-200">${selPhy.name}</b>${affNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${affNow}%）</span>` : ''} ｜ 出身：<b class="text-cyan-200">${selBg.name}</b> ｜ 至寶：<b class="text-orange-200">${selTreasure.name}</b>${trAffNow > 0 ? `<span class="text-emerald-300 font-bold">（契合+${trAffNow}%）</span>` : ''}`;
     }
 
     function startGame() {
@@ -870,14 +927,15 @@
         spouses: [],
         disciples: [],
         relations: [],
-        myFactionId: null,
-        factions: generateRealmFactions(0)
+        envAura: pickRandomEnv(),
+        factions: generateRealmFactions(0),
+        myFactionId: null
       };
-      // 開局保持人緣為空，右側固定顯示七大身分欄位（虛位以待），隨遊歷／互動陸續填滿
+
       document.getElementById('creation-modal').classList.add('hidden');
       document.getElementById('game-app').classList.remove('hidden');
       document.getElementById('ui-log').innerHTML = '';
-      addLog(`✨ 道友 <b>${name}</b> 踏入仙途！身負 <b>[${selRoot.rank}]${selRoot.name}</b> 與 <b>[${selPhy.rank}]${selPhy.name}</b>，持 <b>${selTreasure.name}</b>，自【${selBg.name}】啟程。`, 'text-amber-200');
+      addLog(`✨ 道友 <b>${state.name}</b> 踏入仙途！身負 [${state.root.rank}]${state.root.name} 與 [${state.physique.rank}]${state.physique.name}，持 ${state.treasure.name}，自【${state.bg.name}】啟程。`, 'text-amber-200 font-bold');
       renderAll();
     }
 
@@ -897,16 +955,20 @@
       const rootM = 1 + (state.root.pwr || 0) / 100;
       const phyM = 1 + ((state.physique.atkPct || 0) + (state.physique.defPct || 0) * 0.5) / 100;
       const affM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
+      const envM = 1 + getEnvRootBonus(state.root, state.envAura).pwrPct / 100;
+      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
       const trM = 1 + (state.treasure?.pwrPct || 0) / 100;
-      return Math.round(base * m * rootM * phyM * affM * trM);
+      return Math.round(base * m * rootM * phyM * affM * envM * trM * trAffM);
     }
 
     function baseTunaAmount() {
       const caveBonus = (state.caveLv - 1) * 0.08 + ((state.arts.mining || 1) - 1) * 0.04 + ((state.arts.array || 1) - 1) * 0.04 + ((state.bg.caveBonusPct || 0) / 100) + ((state.treasure?.tunaPct || 0) / 100);
       const seasonBal = 1 + (state.root.seasonBal || 2) / 100;
       const affM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
+      const envM = 1 + getEnvRootBonus(state.root, state.envAura).tunaPct / 100;
+      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
       const m = getMindStatus(state.mind).tuna;
-      return Math.round((28 + state.stageIdx * 24 + state.subLayer * 5) * state.root.tuna * (1 + caveBonus) * seasonBal * affM * m);
+      return Math.round((28 + state.stageIdx * 24 + state.subLayer * 5) * state.root.tuna * (1 + caveBonus) * seasonBal * affM * envM * trAffM * m);
     }
 
     function getNeedExp() {
@@ -952,6 +1014,9 @@
         state.seasonIdx = 0;
         state.year++;
         state.age++;
+        state.envAura = pickRandomEnv();
+        const envB = getEnvRootBonus(state.root, state.envAura);
+        addLog(`🌏 歲序更迭，天地靈氣流轉至 <b>${state.envAura.icon} ${state.envAura.name}</b>${envB.match ? `（✨ ${envB.label}契合！吐納+${envB.tunaPct}%・戰力+${envB.pwrPct}%）` : ''}。`, envB.match ? 'text-emerald-300 font-bold' : 'text-slate-300');
       }
       // 道體每季藥草與道心
       if (state.physique.herbPerSeason) state.herbs += state.physique.herbPerSeason;
@@ -993,8 +1058,9 @@
       if (idx === 1) {
         // 閉關吐納
         const gain = baseTunaAmount();
+        const envB = getEnvRootBonus(state.root, state.envAura);
         state.exp += gain;
-        addLog(`🧘 閉關吐納一季，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-amber-200');
+        addLog(`🧘 閉關吐納一季${envB.match ? `（${state.envAura.icon} ${envB.label}契合+${envB.tunaPct}%）` : ''}，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-amber-200');
         autoAdvanceSubLayer();
       } else if (idx === 2) {
         // 紅塵因果（連動道侶與弟子）
@@ -1384,23 +1450,12 @@
       document.getElementById('ui-root').textContent = `[${state.root.rank}] ${state.root.name}`;
       document.getElementById('ui-physique').textContent = `[${state.physique.rank}] ${state.physique.name}${affBonus > 0 ? ` (契合+${affBonus}%)` : ''}`;
       document.getElementById('ui-bg').textContent = state.bg.name;
-      document.getElementById('ui-treasure').textContent = state.treasure.name;
-
-      document.getElementById('ui-stage').textContent = `${STAGES[state.stageIdx].name} ${state.subLayer} 層`;
-      document.getElementById('ui-power').textContent = calcPower().toLocaleString();
-      const mLife = maxLife();
-      const lifePct = Math.min(100, Math.max(0, Math.round((state.age / mLife) * 100)));
-      const lifeEl = document.getElementById('ui-life');
-      lifeEl.textContent = `${state.age} / ${mLife} 歲`;
-      lifeEl.className = lifePct >= 85
-        ? 'text-rose-400 font-bold'
-        : (lifePct >= 65 ? 'text-amber-300 font-bold' : 'text-emerald-300 font-bold');
-      const lifeBar = document.getElementById('ui-life-bar');
-      if (lifeBar) {
-        lifeBar.style.width = `${lifePct}%`;
-        lifeBar.className = lifePct >= 85
-          ? 'h-full bg-gradient-to-r from-rose-600 to-red-400 transition-all'
-          : (lifePct >= 65 ? 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all' : 'h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-300 transition-all');
+      const trAffBonus = getTreasureAffinityBonus(state.root, state.treasure);
+      document.getElementById('ui-treasure').textContent = `${state.treasure.name}${trAffBonus > 0 ? ` (契合+${trAffBonus}%)` : ''}`;
+      if (envEl && state.envAura) {
+        const envB = getEnvRootBonus(state.root, state.envAura);
+        envEl.innerHTML = `${state.envAura.icon} ${state.envAura.name}${envB.match ? ` <span class="text-amber-300">(✨${envB.label}+${envB.tunaPct}%/+${envB.pwrPct}%)</span>` : ''}`;
+        envEl.className = envB.match ? 'text-emerald-300 font-bold' : 'text-slate-300';
       }
       document.getElementById('ui-mind').textContent = `${state.mind} (${getMindStatus(state.mind).label})`;
       document.getElementById('ui-unit').textContent = REALMS[state.realmIdx].unit;
