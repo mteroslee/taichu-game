@@ -1452,14 +1452,25 @@
       document.getElementById('ui-bg').textContent = state.bg.name;
       const trAffBonus = getTreasureAffinityBonus(state.root, state.treasure);
       document.getElementById('ui-treasure').textContent = `${state.treasure.name}${trAffBonus > 0 ? ` (契合+${trAffBonus}%)` : ''}`;
+      const envEl = document.getElementById('ui-env');
       if (envEl && state.envAura) {
         const envB = getEnvRootBonus(state.root, state.envAura);
         envEl.innerHTML = `${state.envAura.icon} ${state.envAura.name}${envB.match ? ` <span class="text-amber-300">(✨${envB.label}+${envB.tunaPct}%/+${envB.pwrPct}%)</span>` : ''}`;
         envEl.className = envB.match ? 'text-emerald-300 font-bold' : 'text-slate-300';
       }
+      document.getElementById('ui-stage').textContent = `${STAGES[state.stageIdx].name} ${state.subLayer} 層`;
+      document.getElementById('ui-power').textContent = calcPower().toLocaleString();
       document.getElementById('ui-mind').textContent = `${state.mind} (${getMindStatus(state.mind).label})`;
       document.getElementById('ui-unit').textContent = REALMS[state.realmIdx].unit;
       document.getElementById('ui-wealth').textContent = state.wealth.toLocaleString();
+      const mLife = maxLife();
+      const lifePct = Math.min(100, Math.round((state.age / mLife) * 100));
+      document.getElementById('ui-life').textContent = `${state.age} / ${mLife} 歲`;
+      const lifeBar = document.getElementById('ui-life-bar');
+      if (lifeBar) {
+        lifeBar.style.width = `${lifePct}%`;
+        lifeBar.className = `h-full transition-all ${lifePct >= 85 ? 'bg-gradient-to-r from-rose-600 to-red-400' : lifePct >= 65 ? 'bg-gradient-to-r from-amber-500 to-yellow-300' : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-300'}`;
+      }
       document.getElementById('ui-herbs').textContent = state.herbs;
       document.getElementById('ui-pills').textContent = state.pills;
       document.getElementById('ui-cave-lv').textContent = state.caveLv;
