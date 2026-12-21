@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>太初長生錄：因果編年史 v2</title>
+  <title>太初長生錄：因果編年史 v3.009</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;600;700&display=swap');
@@ -21,6 +21,54 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
     ::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.35); border-radius: 9999px; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes patrolWalk {
+      0%   { transform: translateX(-140px) scaleX(1); }
+      48%  { transform: translateX(140px) scaleX(1); }
+      50%  { transform: translateX(140px) scaleX(-1); }
+      98%  { transform: translateX(-140px) scaleX(-1); }
+      100% { transform: translateX(-140px) scaleX(1); }
+    }
+    @keyframes stepBob {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+    @keyframes flySweep {
+      0%   { transform: translate(-150px, -18px) scaleX(1); }
+      25%  { transform: translate(0px, -30px) scaleX(1); }
+      48%  { transform: translate(150px, -16px) scaleX(1); }
+      50%  { transform: translate(150px, -16px) scaleX(-1); }
+      75%  { transform: translate(0px, -28px) scaleX(-1); }
+      98%  { transform: translate(-150px, -18px) scaleX(-1); }
+      100% { transform: translate(-150px, -18px) scaleX(1); }
+    }
+    @keyframes combatDash {
+      0%, 100% { transform: translate(-22px, 0px) scaleX(1); }
+      18%      { transform: translate(26px, -6px) scaleX(1); }
+      32%      { transform: translate(10px, -2px) scaleX(1); }
+      50%      { transform: translate(-18px, 0px) scaleX(1); }
+      68%      { transform: translate(30px, -10px) scaleX(1); }
+      82%      { transform: translate(4px, 0px) scaleX(1); }
+    }
+    @keyframes slashFlash {
+      0%, 12%, 45%, 62%, 100% { opacity: 0; transform: scale(0.75) rotate(-18deg); }
+      18%, 26%                { opacity: 0.95; transform: scale(1.12) rotate(8deg); }
+      68%, 76%                { opacity: 0.95; transform: scale(1.22) rotate(-10deg); }
+    }
+    .anim-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .anim-spin { transform-origin: center; animation: spinSlow 18s linear infinite; }
+    .anim-patrol { animation: patrolWalk 10s linear infinite; }
+    .anim-bob { animation: stepBob 0.55s ease-in-out infinite; }
+    .anim-fly { animation: flySweep 8s ease-in-out infinite; }
+    .anim-combat { animation: combatDash 2.2s ease-in-out infinite; }
+    .anim-slash { transform-origin: 335px 104px; animation: slashFlash 2.2s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen p-2 sm:p-4">
@@ -34,7 +82,7 @@
       <!-- 標題與點數 -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-3">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-black font-serif-tc gold-grad">太初長生錄：因果編年史 <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 align-middle">v2.0</span></h1>
+          <h1 class="text-2xl sm:text-3xl font-black font-serif-tc gold-grad">太初長生錄：因果編年史 <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 align-middle">v3.009</span></h1>
           <p class="text-[11px] text-slate-400 mt-0.5">三界勢力爭鬥・本命法寶不滅・道心境界連動・八藝道體傳承</p>
         </div>
         <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/40 text-sm">
@@ -197,6 +245,26 @@
 
     <!-- 中欄：事件編年史與七大因果抉擇 -->
     <main class="lg:col-span-5 space-y-3">
+      <!-- 修仙場景畫卷（即時動態 SVG 圖片版） -->
+      <div class="relative bg-slate-950/90 border border-amber-500/30 rounded-2xl overflow-hidden shadow-xl">
+        <div id="ui-scene" class="w-full h-44 sm:h-48 relative flex items-center justify-center"></div>
+        <!-- 戰棋小人動態切換與 50 造型選擇列 -->
+        <div class="absolute top-2 right-2 flex items-center gap-1 text-[10px] bg-slate-950/75 backdrop-blur-sm border border-amber-500/30 rounded-lg px-2 py-1">
+          <button onclick="setHeroMode('walk')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-700 text-amber-100">走動</button>
+          <button onclick="setHeroMode('fly')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-700 text-sky-100">飛行</button>
+          <button onclick="setHeroMode('meditate')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-violet-700 text-violet-100">修練</button>
+          <button onclick="setHeroMode('combat')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-700 text-rose-200 font-bold">鬥爭</button>
+          <span class="text-slate-600 mx-0.5">|</span>
+          <button onclick="cycleHeroSprite(-1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200">◀</button>
+          <span id="ui-sprite-idx" class="text-amber-300 font-bold min-w-[44px] text-center">1/50</span>
+          <button onclick="cycleHeroSprite(1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200">▶</button>
+        </div>
+        <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] bg-slate-950/70 backdrop-blur-sm border border-amber-500/20 rounded-lg px-2.5 py-1">
+          <span id="ui-scene-title" class="text-amber-200 font-bold">🧘 洞府閉關・靈氣歸元</span>
+          <span id="ui-scene-env" class="text-emerald-300 font-bold"></span>
+        </div>
+      </div>
+
       <!-- 當季因果抉擇（7 選項逐行排列） -->
       <div class="bg-slate-900/80 border border-amber-500/25 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-2">
@@ -938,479 +1006,698 @@
       document.getElementById('game-app').classList.remove('hidden');
       document.getElementById('ui-log').innerHTML = '';
       addLog(`✨ 道友 <b>${state.name}</b> 踏入仙途！身負 [${state.root.rank}]${state.root.name} 與 [${state.physique.rank}]${state.physique.name}，持 ${state.treasure.name}，自【${state.bg.name}】啟程。${bonusWealth > 0 ? `（剩餘 ${remPts} 道韻點，折算開局靈石 +${bonusWealth.toLocaleString()}！）` : ''}`, 'text-amber-200 font-bold');
+      state.sceneKey = 'meditate';
+      state.heroMode = 'walk';
+      state.heroSpriteIdx = Math.floor(Math.random() * HERO_SPRITES.length);
       renderAll();
     }
 
     // =========================================================================
-    // 3. 數值計算與裝備／功法生成（15 階取名規則）
+    // 3. 核心數值計算、時間推進與存讀檔
     // =========================================================================
-    function maxLife() {
-      return Math.round(STAGES[state.stageIdx].life * (1 + (state.physique.lifePct || 0) / 100));
-    }
-
-    function calcPower() {
-      let eq = 0;
-      Object.values(state.equips).forEach(e => { if (e) eq += e.pow; });
-      const sk = state.skills.reduce((s, k) => s + (k.pow || 0), 0);
-      const base = 18 + state.stageIdx * 35 + state.subLayer * 6 + eq + sk + (state.combatPowerBonus || 0);
-      const m = getMindStatus(state.mind).pwr;
-      const rootM = 1 + (state.root.pwr || 0) / 100;
-      const phyM = 1 + ((state.physique.atkPct || 0) + (state.physique.defPct || 0) * 0.5) / 100;
-      const affM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
-      const envM = 1 + getEnvRootBonus(state.root, state.envAura).pwrPct / 100;
-      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
-      const trM = 1 + (state.treasure?.pwrPct || 0) / 100;
-      return Math.round(base * m * rootM * phyM * affM * envM * trM * trAffM);
-    }
-
-    function baseTunaAmount() {
-      const caveBonus = (state.caveLv - 1) * 0.08 + ((state.arts.mining || 1) - 1) * 0.04 + ((state.arts.array || 1) - 1) * 0.04 + ((state.bg.caveBonusPct || 0) / 100) + ((state.treasure?.tunaPct || 0) / 100);
-      const seasonBal = 1 + (state.root.seasonBal || 2) / 100;
-      const affM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
-      const envM = 1 + getEnvRootBonus(state.root, state.envAura).tunaPct / 100;
-      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
-      const m = getMindStatus(state.mind).tuna;
-      return Math.round((28 + state.stageIdx * 24 + state.subLayer * 5) * state.root.tuna * (1 + caveBonus) * seasonBal * affM * envM * trAffM * m);
+    function addLog(html, cls = 'text-slate-200') {
+      const box = document.getElementById('ui-log');
+      if (!box) return;
+      const div = document.createElement('div');
+      div.className = `px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800/80 ${cls}`;
+      div.innerHTML = `<span class="text-amber-400/90 font-bold">[${state ? state.year : 1}年${state ? SEASONS[state.seasonIdx] : '春'}]</span> ${html}`;
+      box.prepend(div);
     }
 
     function getNeedExp() {
-      return Math.round(STAGES[state.stageIdx].exp * (1 + (state.subLayer - 1) * 0.35));
+      const base = STAGES[state.stageIdx].exp;
+      return Math.round(base * (1 + (state.subLayer - 1) * 0.18));
     }
 
-    function generateEquipByStage(slot) {
-      const tier = Math.min(EQUIP_PREFIX.length - 1, state.stageIdx + Math.floor(state.realmIdx * 3));
-      const prefix = EQUIP_PREFIX[tier];
-      const pool = EQUIP_NAMES[slot] || ['玄兵'];
-      const baseName = pool[Math.min(pool.length - 1, Math.floor(tier / 3))];
-      const smithMult = 1 + ((state.arts.smith || 1) - 1) * 0.06 + ((state.bg.smithGearPct || 0) / 100);
-      const pow = Math.round((10 + state.stageIdx * 18 + state.subLayer * 4) * smithMult * (0.9 + Math.random() * 0.25));
-      return { slot, name: `${prefix}${baseName}`, pow };
-    }
-
-    function generateSkillByStage(slot) {
-      const tier = Math.min(4, Math.floor(state.stageIdx / 2));
-      const pool = SKILL_NAMES[slot] || ['無名訣'];
-      const name = pool[tier];
-      const pow = Math.round((12 + state.stageIdx * 20 + state.subLayer * 5) * (0.9 + Math.random() * 0.25));
-      return { slot, name, lv: state.stageIdx + 1, pow };
+    function maxLife() {
+      const base = STAGES[state.stageIdx].life;
+      const pct = state.physique?.lifePct || 0;
+      return Math.round(base * (1 + pct / 100));
     }
 
     function getTotalShops() {
-      return Object.values(state.shops).reduce((a, b) => a + b, 0);
+      return Object.values(state.shops || {}).reduce((a, b) => a + (b || 0), 0);
     }
 
-    function addLog(html, cls = 'text-slate-200') {
-      const el = document.getElementById('ui-log');
-      const div = document.createElement('div');
-      div.className = `p-1.5 rounded-lg bg-slate-950/60 border border-slate-800/80 ${cls}`;
-      div.innerHTML = `<span class="text-slate-500 text-[10px] mr-1">[${state.year}年${SEASONS[state.seasonIdx]}]</span>${html}`;
-      el.prepend(div);
+    function calcPower() {
+      if (!state) return 0;
+      let base = 20 * Math.pow(1.45, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08);
+      Object.values(state.equips || {}).forEach(eq => { if (eq) base += eq.pow || 0; });
+      (state.skills || []).forEach(sk => { if (sk) base += sk.pow || 0; });
+      (state.spouses || []).forEach(sp => base += sp.bonus || 0);
+      (state.disciples || []).forEach(d => base += d.bonus || 0);
+      (state.relations || []).forEach(r => { if (['spouse', 'master', 'disciple', 'sibling'].includes(r.type)) base += r.bonus || 0; });
+      base += state.combatPowerBonus || 0;
+
+      const rootM = 1 + (state.root?.pwr || 0) / 100;
+      const phyM = 1 + ((state.physique?.atkPct || 0) + (state.physique?.defPct || 0)) / 200;
+      const phyAffM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
+      const trM = 1 + (state.treasure?.pwrPct || 0) / 100;
+      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
+      const envB = getEnvRootBonus(state.root, state.envAura);
+      const envM = 1 + envB.pwrPct / 100;
+      const mindM = getMindStatus(state.mind).pwr;
+
+      return Math.round(base * rootM * phyM * phyAffM * trM * trAffM * envM * mindM);
     }
 
-    // =========================================================================
-    // 4. 季度推進與七大因果抉擇
-    // =========================================================================
-    function advanceSeason() {
-      state.seasonIdx++;
-      if (state.seasonIdx >= 4) {
-        state.seasonIdx = 0;
-        state.year++;
-        state.age++;
-        state.envAura = pickRandomEnv();
-        const envB = getEnvRootBonus(state.root, state.envAura);
-        addLog(`🌏 歲序更迭，天地靈氣流轉至 <b>${state.envAura.icon} ${state.envAura.name}</b>${envB.match ? `（✨ ${envB.label}契合！吐納+${envB.tunaPct}%・戰力+${envB.pwrPct}%）` : ''}。`, envB.match ? 'text-emerald-300 font-bold' : 'text-slate-300');
-      }
-      // 道體每季藥草與道心
-      if (state.physique.herbPerSeason) state.herbs += state.physique.herbPerSeason;
-      if (state.physique.mindSeason) state.mind = Math.min(100, state.mind + state.physique.mindSeason);
-
-      // 仙坊自動創收
-      let shopInc = 0;
-      SHOPS.forEach(s => { shopInc += (state.shops[s.key] || 0) * s.baseInc * REALMS[state.realmIdx].mult; });
-      if (shopInc > 0) state.wealth += shopInc;
-
-      // 洞府靈石
-      const caveInc = Math.round(10 * state.caveLv * (1 + ((state.arts.mining || 1) - 1) * 0.15 + ((state.bg.caveBonusPct || 0) / 100)) * REALMS[state.realmIdx].mult);
-      state.wealth += caveInc;
-
-      // 人緣系統每季被動影響
-      if (!state.relations) state.relations = [];
-      state.relations.forEach(rel => {
-        if (rel.type === 'villain' && Math.random() < 0.25) {
-          const loss = Math.min(state.wealth, 20 * REALMS[state.realmIdx].mult);
-          state.wealth -= loss;
-          if (loss > 0) addLog(`🐍 小人 <b>${rel.name}</b> 暗中使絆，損失 ${loss.toLocaleString()} ${REALMS[state.realmIdx].unit}。`, 'text-purple-300');
-        } else if (rel.type === 'nemesis' && Math.random() < 0.18) {
-          state.mind = Math.max(40, state.mind - 2);
-          addLog(`🔥 宿敵 <b>${rel.name}</b> 殺機隱現，道心微顫 (-2)。`, 'text-rose-300');
-        }
-      });
-
-      if (state.age >= maxLife()) {
-        addLog(`💀 壽元已盡（${state.age}/${maxLife()}），道友坐化於天地之間。`, 'text-rose-400 font-bold');
-        showToast('壽元已盡，請重新開局！');
-      }
+    function baseTunaAmount() {
+      if (!state) return 0;
+      const stageBase = 18 * Math.pow(1.42, state.stageIdx) * (1 + (state.subLayer - 1) * 0.06);
+      const rootT = state.root?.tuna || 1;
+      const seasonBal = 1 + (state.root?.seasonBal || 0) / 100;
+      const phyAffM = 1 + getPhyAffinityBonus(state.root, state.physique) / 100;
+      const trM = 1 + (state.treasure?.tunaPct || 0) / 100;
+      const trAffM = 1 + getTreasureAffinityBonus(state.root, state.treasure) / 100;
+      const envB = getEnvRootBonus(state.root, state.envAura);
+      const envM = 1 + envB.tunaPct / 100;
+      const caveBonus = 1 + (state.caveLv - 1) * 0.08 + ((state.arts?.mining || 1) - 1) * 0.04 + ((state.arts?.array || 1) - 1) * 0.04 + (state.bg?.caveBonusPct || 0) / 100;
+      const mindM = getMindStatus(state.mind).tuna;
+      return Math.max(1, Math.round(stageBase * rootT * seasonBal * phyAffM * trM * trAffM * envM * caveBonus * mindM));
     }
 
-    function pickChoice(idx) {
-      if (!state) return;
-      const unit = REALMS[state.realmIdx].unit;
-      const stageScale = Math.pow(1.45, state.stageIdx) * REALMS[state.realmIdx].mult;
-
-      if (idx === 1) {
-        // 閉關吐納
-        const gain = baseTunaAmount();
-        const envB = getEnvRootBonus(state.root, state.envAura);
-        state.exp += gain;
-        addLog(`🧘 閉關吐納一季${envB.match ? `（${state.envAura.icon} ${envB.label}契合+${envB.tunaPct}%）` : ''}，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-amber-200');
-        autoAdvanceSubLayer();
-      } else if (idx === 2) {
-        // 紅塵因果（連動道侶與弟子）
-        const r = Math.random();
-        if (r < 0.25 && state.spouses.length < 3) {
-          const spName = ['蘇清瑤', '林婉兒', '柳如煙', '白芷'][Math.floor(Math.random() * 4)];
-          state.spouses.push({ name: spName, favor: 30, bonus: 15 + state.stageIdx * 10 });
-          addLog(`💖 紅塵遇佳人！與 <b>${spName}</b> 結緣為道侶！`, 'text-pink-300 font-bold');
-        } else if (r < 0.50 && state.disciples.length < 6) {
-          const dName = ['小青', '阿玄', '靈兒', '石頭'][Math.floor(Math.random() * 4)];
-          state.disciples.push({ name: dName, lv: 1, bonus: 10 + state.stageIdx * 8 });
-          addLog(`🌱 紅塵遇奇才！收下有緣弟子 <b>${dName}</b>！`, 'text-cyan-300 font-bold');
-        } else {
-          const div = state.arts.divination || 1;
-          const gain = Math.round(45 * stageScale * (1 + (div - 1) * 0.15) * (1 + (state.bg.divBonusPct || 0) / 100));
-          state.wealth += gain;
-          state.mind = Math.min(100, state.mind + 3);
-          if (state.spouses.length && Math.random() < 0.5) {
-            state.spouses[0].favor += 10;
-            addLog(`☯️ 紅塵同遊，獲 ${gain.toLocaleString()} ${unit}，道心+3，道侶 <b>${state.spouses[0].name}</b> 好感+10！`, 'text-pink-200');
-          } else if (state.disciples.length) {
-            state.disciples[0].lv += 1;
-            addLog(`☯️ 紅塵指點，獲 ${gain.toLocaleString()} ${unit}，道心+3，弟子 <b>${state.disciples[0].name}</b> 修為升至 Lv.${state.disciples[0].lv}！`, 'text-cyan-200');
-          } else {
-            addLog(`☯️ 紅塵行善積德，獲 ${gain.toLocaleString()} ${unit}，道心 +3！`, 'text-emerald-300');
-          }
-        }
-      } else if (idx === 3) {
-        // 採集靈草
-        const h = 3 + Math.floor(Math.random() * 3) + (state.arts.beast || 1);
-        state.herbs += h;
-        addLog(`🌿 入山採集靈藥，獲得藥草 <b>+${h}</b> 株！`, 'text-lime-300');
-      } else if (idx === 4) {
-        // 探索秘境（裝備 + 功法雙掉落，存入儲物袋）
-        const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
-        const eq = generateEquipByStage(slot);
-        state.invEquips.push(eq);
-
-        const sSlot = SKILL_SLOTS[Math.floor(Math.random() * SKILL_SLOTS.length)];
-        const sk = generateSkillByStage(sSlot);
-        state.invSkills.push(sk);
-
-        addLog(`🗝️ 探索秘境滿載而歸！獲得【${eq.slot}】<b>${eq.name}</b>(戰+${eq.pow}) 與 【${sk.slot}】<b>${sk.name}</b>(戰+${sk.pow})，已收入儲物袋。`, 'text-violet-300 font-bold');
-      } else if (idx === 5) {
-        // 坊市經商（與仙坊產業總數連動）
-        const totalShops = getTotalShops();
-        const mult = 1 + totalShops * 0.15;
-        const gain = Math.round(70 * stageScale * mult);
-        state.wealth += gain;
-        addLog(`💰 坊市經商大賺！（仙坊連動 ${totalShops} 間，倍率 ×${mult.toFixed(2)}）獲利 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-yellow-300');
-      } else if (idx === 6) {
-        // 雲遊鬥法
-        const talBonus = 1 + ((state.arts.talisman || 1) - 1) * 0.05;
-        const crit = Math.random() * 100 < (50 + (state.bg.luckWinPct || 0));
-        const pGain = Math.max(8, Math.round(10 * Math.pow(1.3, state.stageIdx) * (crit ? 1.25 : 1)));
-        const gain = Math.round(60 * stageScale * talBonus * (crit ? 1.25 : 1));
-        state.combatPowerBonus += pGain;
-        state.wealth += gain;
-        state.mind = Math.min(100, state.mind + 2);
-        addLog(`⚔️ 雲遊鬥法${crit ? '大捷' : '小勝'}！永久戰力 <b>+${pGain}</b>，獲戰利品 ${gain.toLocaleString()} ${unit}，道心 +2！`, 'text-emerald-200');
-      } else if (idx === 7) {
-        // 宗門爭鬥
-        const warMult = 1 + ((state.bg.arrayWarPct || 0) + (state.bg.puppetWarPct || 0)) / 100 + ((state.arts.puppet || 1) - 1) * 0.08;
-        const gain = Math.round(90 * stageScale * warMult);
-        const pGain = Math.max(4, Math.round(5 * Math.pow(1.25, state.stageIdx)));
-        state.wealth += gain;
-        state.combatPowerBonus += pGain;
-        let facMsg = '';
-        if (state.myFactionId) {
-          const myFac = state.factions.find(f => f.id === state.myFactionId);
-          if (myFac) {
-            const swing = Math.round((800 + Math.random() * 1200) * REALMS[state.realmIdx].mult);
-            myFac.score = (myFac.score || 0) + swing;
-            myFac.relation = (myFac.relation || 0) + 5;
-            facMsg = `（【${myFac.name}】分數+${swing.toLocaleString()}、關係+5）`;
-          }
-        }
-        addLog(`🔥 宗門爭鬥大捷！${facMsg}永久戰力 <b>+${pGain}</b>，獲戰利品 <b>+${gain.toLocaleString()} ${unit}</b>！`, 'text-rose-300 font-bold');
-      } else if (idx === 8) {
-        // 第 8 項：人緣往來（固定新增選項，效果隨境界與小層等級提升）
-        if (!state.relations) state.relations = [];
-        const relLvMult = 1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05;
-        if (state.relations.length === 0 || (state.relations.length < 12 && Math.random() < 0.35)) {
-          const nr = createRandomRelation();
-          state.relations.push(nr);
-          addLog(`🤝 <b>人緣新遇！</b>結識了【${nr.label}】${nr.icon} <b>${nr.name}</b>（關係值 ${nr.favor}）。`, nr.cls + ' font-bold');
-        } else {
-          const rel = state.relations[Math.floor(Math.random() * state.relations.length)];
-          if (rel.type === 'spouse') {
-            const favGain = Math.round(10 * (1 + state.stageIdx * 0.1));
-            const mindGain = 5 + Math.floor(state.stageIdx / 2);
-            rel.favor += favGain;
-            state.mind = Math.min(100, state.mind + mindGain);
-            addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊（倍率×${relLvMult.toFixed(2)}），好感+${favGain}，道心+${mindGain}！`, 'text-pink-300');
-          } else if (rel.type === 'master') {
-            const gain = Math.round(baseTunaAmount() * (1.2 + state.stageIdx * 0.15));
-            const favGain = 6 + Math.floor(state.stageIdx / 2);
-            state.exp += gain;
-            rel.favor += favGain;
-            addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點（倍率×${relLvMult.toFixed(2)}），修為 <b>+${gain.toLocaleString()}</b>，好感+${favGain}！`, 'text-amber-300');
-            autoAdvanceSubLayer();
-          } else if (rel.type === 'disciple') {
-            const gift = Math.round(60 * stageScale * relLvMult);
-            const favGain = 8 + Math.floor(state.stageIdx / 2);
-            state.wealth += gift;
-            rel.favor += favGain;
-            addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石（倍率×${relLvMult.toFixed(2)}）<b>+${gift.toLocaleString()} ${unit}</b>，好感+${favGain}！`, 'text-cyan-300');
-          } else if (rel.type === 'sibling') {
-            const pGain = Math.max(5, Math.round(6 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-            const favGain = 8 + Math.floor(state.stageIdx / 2);
-            state.combatPowerBonus += pGain;
-            rel.favor += favGain;
-            addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證（倍率×${relLvMult.toFixed(2)}），永久戰力 <b>+${pGain}</b>，好感+${favGain}！`, 'text-emerald-300');
-          } else if (rel.type === 'enemy') {
-            const pGain = Math.max(6, Math.round(8 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-            state.combatPowerBonus += pGain;
-            rel.favor -= 5;
-            addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>（倍率×${relLvMult.toFixed(2)}）！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
-          } else if (rel.type === 'nemesis') {
-            const pGain = Math.max(10, Math.round(14 * Math.pow(1.32, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-            const loot = Math.round(110 * stageScale * relLvMult);
-            state.combatPowerBonus += pGain;
-            state.wealth += loot;
-            rel.favor -= 10;
-            addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒（倍率×${relLvMult.toFixed(2)}）！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
-          } else if (rel.type === 'villain') {
-            const loot = Math.round(80 * stageScale * relLvMult);
-            const mindGain = 2 + Math.floor(state.stageIdx / 3);
-            state.wealth += loot;
-            state.mind = Math.min(100, state.mind + mindGain);
-            addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計（倍率×${relLvMult.toFixed(2)}），反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+${mindGain}！`, 'text-purple-300');
-          }
-        }
-      }
-      advanceSeason();
-      renderAll();
-    }
-
-    // 專屬人緣身分互動（最多 7 樣，點擊對應選項直接觸發）
-    function pickRelationChoice(typeKey) {
-      if (!state) return;
-      const unit = REALMS[state.realmIdx].unit;
-      const stageScale = Math.pow(1.45, state.stageIdx) * REALMS[state.realmIdx].mult;
-      const relLvMult = 1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05;
-      const members = (state.relations || []).filter(r => r.type === typeKey);
-      if (!members.length) return showToast('目前尚無此身分的人物！');
-      const rel = members[Math.floor(Math.random() * members.length)];
-
-      if (rel.type === 'spouse') {
-        const favGain = Math.round(10 * (1 + state.stageIdx * 0.1));
-        const mindGain = 5 + Math.floor(state.stageIdx / 2);
-        rel.favor += favGain;
-        state.mind = Math.min(100, state.mind + mindGain);
-        addLog(`💖 與道侶 <b>${rel.name}</b> 雙修共遊（倍率×${relLvMult.toFixed(2)}），好感+${favGain}，道心+${mindGain}！`, 'text-pink-300');
-      } else if (rel.type === 'master') {
-        const gain = Math.round(baseTunaAmount() * (1.2 + state.stageIdx * 0.15));
-        const favGain = 6 + Math.floor(state.stageIdx / 2);
-        state.exp += gain;
-        rel.favor += favGain;
-        addLog(`👴 師傅 <b>${rel.name}</b> 傾囊指點（倍率×${relLvMult.toFixed(2)}），修為 <b>+${gain.toLocaleString()}</b>，好感+${favGain}！`, 'text-amber-300');
-        autoAdvanceSubLayer();
-      } else if (rel.type === 'disciple') {
-        const gift = Math.round(60 * stageScale * relLvMult);
-        const favGain = 8 + Math.floor(state.stageIdx / 2);
-        state.wealth += gift;
-        rel.favor += favGain;
-        addLog(`🌱 徒弟 <b>${rel.name}</b> 孝敬靈石（倍率×${relLvMult.toFixed(2)}）<b>+${gift.toLocaleString()} ${unit}</b>，好感+${favGain}！`, 'text-cyan-300');
-      } else if (rel.type === 'sibling') {
-        const pGain = Math.max(5, Math.round(6 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-        const favGain = 8 + Math.floor(state.stageIdx / 2);
-        state.combatPowerBonus += pGain;
-        rel.favor += favGain;
-        addLog(`🤝 與師兄妹 <b>${rel.name}</b> 切磋印證（倍率×${relLvMult.toFixed(2)}），永久戰力 <b>+${pGain}</b>，好感+${favGain}！`, 'text-emerald-300');
-      } else if (rel.type === 'enemy') {
-        const pGain = Math.max(6, Math.round(8 * Math.pow(1.3, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-        state.combatPowerBonus += pGain;
-        rel.favor -= 5;
-        addLog(`⚔️ 擊退敵人 <b>${rel.name}</b>（倍率×${relLvMult.toFixed(2)}）！實戰感悟永久戰力 <b>+${pGain}</b>！`, 'text-orange-300');
-      } else if (rel.type === 'nemesis') {
-        const pGain = Math.max(10, Math.round(14 * Math.pow(1.32, state.stageIdx) * (1 + (state.subLayer - 1) * 0.08)));
-        const loot = Math.round(110 * stageScale * relLvMult);
-        state.combatPowerBonus += pGain;
-        state.wealth += loot;
-        rel.favor -= 10;
-        addLog(`🔥 與宿敵 <b>${rel.name}</b> 生死交鋒（倍率×${relLvMult.toFixed(2)}）！戰勝奪得 <b>${loot.toLocaleString()} ${unit}</b>，永久戰力 <b>+${pGain}</b>！`, 'text-rose-400 font-bold');
-      } else if (rel.type === 'villain') {
-        const loot = Math.round(80 * stageScale * relLvMult);
-        const mindGain = 2 + Math.floor(state.stageIdx / 3);
-        state.wealth += loot;
-        state.mind = Math.min(100, state.mind + mindGain);
-        addLog(`🐍 識破小人 <b>${rel.name}</b> 詭計（倍率×${relLvMult.toFixed(2)}），反奪賠償 <b>+${loot.toLocaleString()} ${unit}</b>，道心+${mindGain}！`, 'text-purple-300');
-      }
-      advanceSeason();
-      renderAll();
-    }
-
-    function autoAdvanceSubLayer() {
-      // 小境界（1~8 層）修為滿了自動進階，無須手動點突破
+    function checkAutoSubBreak() {
       while (state.subLayer < 9 && state.exp >= getNeedExp()) {
         state.exp -= getNeedExp();
-        state.subLayer++;
-        addLog(`✨ 水到渠成！自動進階至 <b>${STAGES[state.stageIdx].name} ${state.subLayer} 層</b>！`, 'text-amber-300 font-bold');
+        state.subLayer += 1;
+        addLog(`🌟 靈氣水到渠成，晉升至 <b>${STAGES[state.stageIdx].name} ${state.subLayer} 層</b>！`, 'text-amber-300 font-bold');
       }
     }
 
-    function tryBreakthrough() {
-      const need = getNeedExp();
-      if (state.exp < need) return showToast('修為尚未圓滿！');
-      if (state.subLayer < 9) {
-        autoAdvanceSubLayer();
-        renderAll();
-        return;
+    function advanceSeason() {
+      state.seasonIdx += 1;
+      if (state.seasonIdx >= 4) {
+        state.seasonIdx = 0;
+        state.year += 1;
+        state.age += 1;
+        state.envAura = pickRandomEnv();
+        const envB = getEnvRootBonus(state.root, state.envAura);
+        addLog(`🌸 歲序更替，步入第 ${state.year} 年！天地靈氣轉為 <b>${state.envAura.icon} ${state.envAura.name}</b>${envB.match ? `（✨與你的靈根契合！吐納+${envB.tunaPct}%・戰力+${envB.pwrPct}%）` : ''}。`, 'text-emerald-300');
       }
-      if (state.stageIdx < STAGES.length - 1) {
-        state.exp -= need;
-        state.stageIdx++;
-        state.subLayer = 1;
-        addLog(`🌟 逆天改命！成功突破至 <b>${STAGES[state.stageIdx].name} 一層</b>！壽元上限暴漲！`, 'text-yellow-300 font-black');
-        autoAdvanceSubLayer();
-      } else {
-        showToast('已達當前最高大境界！');
+      // 每季自動產出藥草與仙坊收益
+      const herbGain = state.physique?.herbPerSeason || 0;
+      if (herbGain > 0) state.herbs += herbGain;
+
+      let shopInc = 0;
+      SHOPS.forEach(s => {
+        const cnt = state.shops[s.key] || 0;
+        if (cnt > 0) shopInc += Math.round(s.baseInc * cnt * REALMS[state.realmIdx].mult);
+      });
+      if (shopInc > 0) {
+        state.wealth += shopInc;
+        addLog(`🏪 仙坊產業每季自動結算，收益 <b>+${shopInc.toLocaleString()}</b> ${REALMS[state.realmIdx].unit}。`, 'text-yellow-300');
       }
+
+      if (state.age >= maxLife()) {
+        addLog(`💀 壽元已盡（${state.age} / ${maxLife()} 歲），此生道途止步於此！請點擊「重來」再續仙緣。`, 'text-rose-400 font-bold');
+        showToast('壽元已盡！請重開一世。');
+      }
+      checkAutoSubBreak();
       renderAll();
     }
 
-    // 丹藥、八藝、洞府、產業、宗門
-    function brewPillFromHerbs() {
-      if (state.herbs < 3) return showToast('需要至少 3 株藥草！');
-      state.herbs -= 3;
-      const cnt = 1 + (state.physique.pillBonus || 0) + (state.bg.pillBonus || 0);
-      state.pills += cnt;
-      addLog(`🌿 開爐煉丹成功！獲得聚氣靈丹 ×${cnt}。`, 'text-lime-300');
-      renderAll();
-    }
+    // =========================================================================
+    // 4. 當季因果抉擇與互動操作
+    // =========================================================================
+    function pickChoice(idx) {
+      if (!state || state.age >= maxLife()) return showToast('壽元已盡，請重開一世！');
+      const unit = REALMS[state.realmIdx].unit;
+      const stageScale = Math.pow(1.4, state.stageIdx) * REALMS[state.realmIdx].mult;
 
-    function usePill() {
-      if (state.pills < 1) return showToast('沒有聚氣靈丹！');
-      state.pills--;
-      const gain = Math.round(baseTunaAmount() * 1.8);
-      state.exp += gain;
-      addLog(`💊 服下聚氣靈丹，修為 <b>+${gain.toLocaleString()}</b>！`, 'text-sky-300');
-      autoAdvanceSubLayer();
-      renderAll();
-    }
+      if (idx === 1) {
+        state.sceneKey = 'meditate';
+        const gain = baseTunaAmount();
+        state.exp += gain;
+        const envB = getEnvRootBonus(state.root, state.envAura);
+        addLog(`🧘 閉關吐納一季，修為 <b>+${gain.toLocaleString()}</b>${envB.match ? `（${state.envAura.name}契合+${envB.tunaPct}%！）` : ''}。`, 'text-amber-200');
+      } else if (idx === 2) {
+        state.sceneKey = 'social';
+        const gain = Math.round(45 * stageScale * (1 + ((state.arts?.divination || 1) - 1) * 0.15) * (1 + (state.bg?.divBonusPct || 0) / 100));
+        state.wealth += gain;
+        state.mind = Math.min(100, state.mind + 3);
+        addLog(`☯️ 紅塵行善歷練，獲靈石 <b>+${gain.toLocaleString()}</b> ${unit}，道心 +3！`, 'text-pink-200');
+      } else if (idx === 3) {
+        state.sceneKey = 'herb';
+        const hGain = 2 + Math.floor((state.arts?.beast || 1) * 0.8);
+        state.herbs += hGain;
+        addLog(`🌿 入雲霧靈山採藥，獲得靈草 <b>×${hGain}</b>！`, 'text-lime-300');
+      } else if (idx === 4) {
+        state.sceneKey = 'ruin';
+        const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+        const pre = EQUIP_PREFIX[Math.min(EQUIP_PREFIX.length - 1, state.stageIdx)];
+        const nm = EQUIP_NAMES[slot][Math.floor(Math.random() * EQUIP_NAMES[slot].length)];
+        const pow = Math.round((8 + state.stageIdx * 10 + state.subLayer * 2) * (1 + ((state.arts?.smith || 1) - 1) * 0.06 + (state.bg?.smithGearPct || 0) / 100));
+        state.invEquips.push({ slot, name: `${pre}${nm}`, pow });
 
-    function trainArt(key) {
-      state.arts[key] = (state.arts[key] || 1) + 1;
-      const art = ARTS.find(a => a.key === key);
-      let extra = '';
-      if (key === 'alchemy') { state.pills += 1; extra = '，並煉得靈丹 ×1'; }
-      if (key === 'beast') { state.herbs += 3; extra = '，靈獸尋回藥草 ×3'; }
-      if (key === 'divination') { const g = 50 * REALMS[state.realmIdx].mult; state.wealth += g; extra = `，卜得 ${g} ${REALMS[state.realmIdx].unit}`; }
-      addLog(`${art.icon} 專修【${art.name}】一季，提升至 <b>Lv.${state.arts[key]}</b>${extra}！`, 'text-emerald-300');
+        const sSlot = SKILL_SLOTS[Math.floor(Math.random() * SKILL_SLOTS.length)];
+        const sNm = SKILL_NAMES[sSlot][Math.floor(Math.random() * SKILL_NAMES[sSlot].length)];
+        const sPow = Math.round(10 + state.stageIdx * 12 + state.subLayer * 2);
+        state.invSkills.push({ slot: sSlot, name: sNm, lv: state.stageIdx + 1, pow: sPow });
+
+        addLog(`🗝️ 探索古修秘境！獲得【${slot}】<b>${pre}${nm}</b>(戰+${pow}) 與【${sSlot}】<b>${sNm}</b>(戰+${sPow})，已收入儲物袋！`, 'text-sky-300 font-bold');
+      } else if (idx === 5) {
+        state.sceneKey = 'market';
+        const totalShops = getTotalShops();
+        const mult = 1 + totalShops * 0.15;
+        const gain = Math.round(80 * stageScale * mult);
+        state.wealth += gain;
+        addLog(`💰 坊市經商大賺（仙坊 ${totalShops} 間・倍率 ×${mult.toFixed(2)}），獲利 <b>+${gain.toLocaleString()}</b> ${unit}！`, 'text-yellow-300 font-bold');
+      } else if (idx === 6) {
+        state.sceneKey = 'battle';
+        const pGain = Math.max(5, Math.round(8 * Math.pow(1.32, state.stageIdx)));
+        state.combatPowerBonus += pGain;
+        const gain = Math.round(60 * stageScale * (1 + ((state.arts?.talisman || 1) - 1) * 0.06));
+        state.wealth += gain;
+        state.mind = Math.min(100, state.mind + 2);
+        addLog(`⚔️ 雲遊鬥法磨礪！永久戰力 <b>+${pGain}</b>，獲戰利品 <b>+${gain.toLocaleString()}</b> ${unit}，道心 +2！`, 'text-rose-200 font-bold');
+      } else if (idx === 7) {
+        state.sceneKey = 'battle';
+        const pGain = Math.max(3, Math.round(4 * Math.pow(1.28, state.stageIdx)));
+        const warMult = 1 + ((state.bg?.arrayWarPct || 0) + (state.bg?.puppetWarPct || 0)) / 100;
+        const sGain = Math.round(90 * stageScale * warMult);
+        state.combatPowerBonus += pGain;
+        state.wealth += sGain;
+        const myFac = state.factions.find(f => f.id === state.myFactionId);
+        if (myFac) {
+          myFac.score += Math.round(10000 * stageScale * 0.05);
+          myFac.relation += 5;
+        }
+        addLog(`🔥 宗門爭鬥大捷${myFac ? `（${myFac.name}）` : ''}！永久戰力 <b>+${pGain}</b>，獲嘉獎 <b>+${sGain.toLocaleString()}</b> ${unit}！`, 'text-orange-300 font-bold');
+      } else if (idx === 8) {
+        state.sceneKey = 'social';
+        const rel = createRandomRelation();
+        state.relations.push(rel);
+        addLog(`🤝 <b>人緣往來！</b>結識了新${rel.icon}【${rel.label}】<b>${rel.name}</b>（關係 ${rel.favor}），解鎖專屬互動選項！`, `${rel.cls} font-bold`);
+      }
+
       advanceSeason();
-      renderAll();
     }
 
-    function upgradeCave() {
-      const cost = 120 * state.caveLv * REALMS[state.realmIdx].mult;
-      if (state.wealth < cost) return showToast(`靈石不足！需要 ${cost}`);
-      state.wealth -= cost;
-      state.caveLv++;
-      addLog(`🏔️ 洞府升級至 <b>Lv.${state.caveLv}</b>！聚靈與靈石產出提升。`, 'text-amber-200');
-      renderAll();
-    }
+    function pickRelationChoice(typeKey) {
+      if (!state || state.age >= maxLife()) return showToast('壽元已盡，請重開一世！');
+      const members = (state.relations || []).filter(r => r.type === typeKey);
+      if (!members.length) return;
+      const target = members[Math.floor(Math.random() * members.length)];
+      const mult = 1 + state.stageIdx * 0.25 + (state.subLayer - 1) * 0.05;
+      const unit = REALMS[state.realmIdx].unit;
+      state.sceneKey = ['enemy', 'nemesis', 'villain'].includes(typeKey) ? 'battle' : 'social';
 
-    function recruitSpouse() {
-      const cost = 200 * REALMS[state.realmIdx].mult;
-      if (state.wealth < cost) return showToast(`靈石不足！需要 ${cost}`);
-      state.wealth -= cost;
-      const name = ['蘇清瑤', '林婉兒', '柳如煙', '白芷', '月曦'][Math.floor(Math.random() * 5)];
-      state.spouses.push({ name, favor: 30, bonus: 15 + state.stageIdx * 10 });
-      addLog(`💖 與 <b>${name}</b> 結為道侶！`, 'text-pink-300');
-      renderAll();
-    }
-
-    function recruitDisciple() {
-      const cost = 150 * REALMS[state.realmIdx].mult;
-      if (state.wealth < cost) return showToast(`靈石不足！需要 ${cost}`);
-      state.wealth -= cost;
-      const name = ['小青', '阿玄', '靈兒', '石頭', '青風'][Math.floor(Math.random() * 5)];
-      state.disciples.push({ name, lv: 1, bonus: 10 + state.stageIdx * 8 });
-      addLog(`🌱 收下弟子 <b>${name}</b>！`, 'text-cyan-300');
-      renderAll();
-    }
-
-    function buyShop(key) {
-      const s = SHOPS.find(x => x.key === key);
-      const cnt = state.shops[key] || 0;
-      const cost = Math.round(s.baseCost * Math.pow(1.25, cnt) * REALMS[state.realmIdx].mult);
-      if (state.wealth < cost) return showToast(`靈石不足！需要 ${cost.toLocaleString()}`);
-      state.wealth -= cost;
-      state.shops[key] = cnt + 1;
-      addLog(`🏪 置辦仙坊產業【${s.name}】+1（現共 ${state.shops[key]} 間），經商收益再提升！`, 'text-yellow-300');
-      renderAll();
-    }
-
-    function joinFaction(id) {
-      state.myFactionId = id;
-      const f = state.factions.find(x => x.id === id);
-      const eq = generateEquipByStage(EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)]);
-      const sk = generateSkillByStage(SKILL_SLOTS[Math.floor(Math.random() * SKILL_SLOTS.length)]);
-      state.invEquips.push(eq);
-      state.invSkills.push(sk);
-      addLog(`🏛️ 拜入【${f.name}】！獲贈宗門裝備 <b>${eq.name}</b> 與功法 <b>${sk.name}</b>（已入儲物袋）。`, 'text-sky-300 font-bold');
-      renderAll();
-    }
-
-    function ascendRealm() {
-      if (state.realmIdx === 0) {
-        if (state.stageIdx < 4) return showToast('需達到【化神期】方可飛升仙界！');
-        state.realmIdx = 1;
-        state.myFactionId = null;
-        state.factions = generateRealmFactions(1);
-        addLog(`🌟 <b>白日飛升！</b>道友成功打破下界壁壘，踏入 <b>【仙界】</b>！貨幣與勢力已隨機生成為 <b>仙界九大仙庭</b>。`, 'text-amber-300 font-black');
-      } else if (state.realmIdx === 1) {
-        if (state.stageIdx < 10) return showToast('需達到【真仙期】方可飛升神界！');
-        state.realmIdx = 2;
-        state.myFactionId = null;
-        state.factions = generateRealmFactions(2);
-        addLog(`🌌 <b>超脫仙界！</b>道友歷經無上神劫，降臨 <b>【神界】</b>！貨幣與勢力已隨機生成為 <b>神界六大神族／古界</b>。`, 'text-violet-300 font-black');
-      } else {
-        return showToast('你已身處至高神界！');
+      if (typeKey === 'spouse') {
+        const expGain = Math.round(baseTunaAmount() * 0.65);
+        state.exp += expGain;
+        state.mind = Math.min(100, state.mind + 4);
+        target.favor += 5;
+        addLog(`💖 與道侶 <b>${target.name}</b> 雙修共參大道，修為 <b>+${expGain.toLocaleString()}</b>，道心 +4，好感 +5！`, 'text-pink-300');
+      } else if (typeKey === 'master') {
+        const expGain = Math.round(baseTunaAmount() * 0.8);
+        state.exp += expGain;
+        target.favor += 4;
+        addLog(`👴 師傅 <b>${target.name}</b> 親自指點迷津，修為 <b>+${expGain.toLocaleString()}</b>，情誼 +4！`, 'text-amber-300');
+      } else if (typeKey === 'disciple') {
+        const wGain = Math.round(50 * mult * REALMS[state.realmIdx].mult);
+        state.wealth += wGain;
+        target.favor += 5;
+        addLog(`🌱 徒弟 <b>${target.name}</b> 孝敬奉上靈石 <b>+${wGain.toLocaleString()}</b> ${unit}，忠心 +5！`, 'text-cyan-300');
+      } else if (typeKey === 'sibling') {
+        const pGain = Math.max(3, Math.round(5 * mult));
+        state.combatPowerBonus += pGain;
+        target.favor += 4;
+        addLog(`🤝 與師兄弟姊妹 <b>${target.name}</b> 切磋印證，永久戰力 <b>+${pGain}</b>，情誼 +4！`, 'text-emerald-300');
+      } else if (typeKey === 'enemy') {
+        const pGain = Math.max(4, Math.round(6 * mult));
+        const wGain = Math.round(65 * mult * REALMS[state.realmIdx].mult);
+        state.combatPowerBonus += pGain;
+        state.wealth += wGain;
+        target.favor -= 5;
+        addLog(`⚔️ 討伐敵人 <b>${target.name}</b> 大勝！永久戰力 <b>+${pGain}</b>，戰利品 <b>+${wGain.toLocaleString()}</b> ${unit}！`, 'text-orange-300');
+      } else if (typeKey === 'nemesis') {
+        const pGain = Math.max(6, Math.round(10 * mult));
+        const wGain = Math.round(100 * mult * REALMS[state.realmIdx].mult);
+        state.combatPowerBonus += pGain;
+        state.wealth += wGain;
+        state.mind = Math.min(100, state.mind + 5);
+        target.favor -= 10;
+        addLog(`🔥 與宿敵 <b>${target.name}</b> 決戰突破自我！永久戰力 <b>+${pGain}</b>，戰利品 <b>+${wGain.toLocaleString()}</b> ${unit}，道心 +5！`, 'text-rose-400 font-bold');
+      } else if (typeKey === 'villain') {
+        const wGain = Math.round(55 * mult * REALMS[state.realmIdx].mult);
+        state.wealth += wGain;
+        target.favor -= 5;
+        addLog(`🐍 識破小人 <b>${target.name}</b> 詭計，反獲賠償 <b>+${wGain.toLocaleString()}</b> ${unit}！`, 'text-purple-300');
       }
-      renderAll();
+
+      advanceSeason();
     }
 
-    // 存讀檔
-    function saveGame() {
-      localStorage.setItem('taichu_v2_save', JSON.stringify(state));
-      showToast('存檔成功！');
-    }
-    function loadGame() {
-      const raw = localStorage.getItem('taichu_v2_save');
-      if (!raw) return showToast('找不到存檔！');
-      state = JSON.parse(raw);
-      showToast('讀檔成功！');
-      renderAll();
-    }
-    function resetGame() {
-      document.getElementById('game-app').classList.add('hidden');
-      document.getElementById('creation-modal').classList.remove('hidden');
-      randomCreation();
+    // 50 種《超時空英雄傳說》風・無五官戰棋角色造型庫
+    const HERO_SPRITES = [
+      { name: '青雲劍士', hair: '#1e3a8a', hairStyle: 'spiky', body: '#1e40af', cape: '#1d4ed8', trim: '#fbbf24', weapon: 'sword' },
+      { name: '赤焰狂刀', hair: '#7f1d1d', hairStyle: 'wild', body: '#991b1b', cape: '#b91c1c', trim: '#fcd34d', weapon: 'blade' },
+      { name: '碧落靈法', hair: '#064e3b', hairStyle: 'witch', body: '#065f46', cape: '#047857', trim: '#a7f3d0', weapon: 'staff' },
+      { name: '銀槍戰將', hair: '#334155', hairStyle: 'helm', body: '#475569', cape: '#991b1b', trim: '#e2e8f0', weapon: 'spear' },
+      { name: '流風神弓', hair: '#14532d', hairStyle: 'ponytail', body: '#166534', cape: '#15803d', trim: '#fde047', weapon: 'bow' },
+      { name: '白衣儒仙', hair: '#f8fafc', hairStyle: 'bun', body: '#cbd5e1', cape: '#94a3b8', trim: '#38bdf8', weapon: 'fan' },
+      { name: '黑鐵巨斧', hair: '#0f172a', hairStyle: 'bald', body: '#334155', cape: '#1e293b', trim: '#f59e0b', weapon: 'axe' },
+      { name: '紫霄雷修', hair: '#581c87', hairStyle: 'spiky', body: '#6b21a8', cape: '#7e22ce', trim: '#e879f9', weapon: 'hammer' },
+      { name: '玄冥鬼刃', hair: '#172554', hairStyle: 'hood', body: '#1e1b4b', cape: '#312e81', trim: '#818cf8', weapon: 'dagger' },
+      { name: '金甲神戟', hair: '#b45309', hairStyle: 'crown', body: '#d97706', cape: '#991b1b', trim: '#fef08a', weapon: 'halberd' },
+      { name: '寒冰仙子', hair: '#e0f2fe', hairStyle: 'long', body: '#0284c7', cape: '#38bdf8', trim: '#f0f9ff', weapon: 'sword' },
+      { name: '蒼穹劍豪', hair: '#0f172a', hairStyle: 'ponytail', body: '#1e293b', cape: '#475569', trim: '#cbd5e1', weapon: 'sword' },
+      { name: '丹火道童', hair: '#7c2d12', hairStyle: 'bun', body: '#c2410c', cape: '#ea580c', trim: '#fde68a', weapon: 'staff' },
+      { name: '翠竹藥師', hair: '#065f46', hairStyle: 'hat', body: '#047857', cape: '#10b981', trim: '#fef08a', weapon: 'staff' },
+      { name: '破軍騎將', hair: '#450a0a', hairStyle: 'helm', body: '#7f1d1d', cape: '#dc2626', trim: '#fbbf24', weapon: 'spear' },
+      { name: '幽夜刺客', hair: '#020617', hairStyle: 'hood', body: '#0f172a', cape: '#1e293b', trim: '#a855f7', weapon: 'dagger' },
+      { name: '逍遙散仙', hair: '#e2e8f0', hairStyle: 'hat', body: '#475569', cape: '#334155', trim: '#34d399', weapon: 'fan' },
+      { name: '裂空霸王', hair: '#78350f', hairStyle: 'wild', body: '#92400e', cape: '#b45309', trim: '#fde047', weapon: 'axe' },
+      { name: '星辰聖女', hair: '#3b0764', hairStyle: 'long', body: '#581c87', cape: '#6b21a8', trim: '#f0abfc', weapon: 'staff' },
+      { name: '天罡戰魂', hair: '#1e3a8a', hairStyle: 'crown', body: '#1d4ed8', cape: '#2563eb', trim: '#fef08a', weapon: 'halberd' },
+      { name: '赤龍槍聖', hair: '#991b1b', hairStyle: 'ponytail', body: '#dc2626', cape: '#7f1d1d', trim: '#fbbf24', weapon: 'spear' },
+      { name: '青鸞弓姬', hair: '#0d9488', hairStyle: 'long', body: '#0f766e', cape: '#115e59', trim: '#99f6e4', weapon: 'bow' },
+      { name: '玄武重錘', hair: '#1e293b', hairStyle: 'helm', body: '#334155', cape: '#0f172a', trim: '#38bdf8', weapon: 'hammer' },
+      { name: '太清道長', hair: '#cbd5e1', hairStyle: 'bun', body: '#f8fafc', cape: '#94a3b8', trim: '#1e293b', weapon: 'sword' },
+      { name: '修羅刀魔', hair: '#450a0a', hairStyle: 'spiky', body: '#1f2937', cape: '#991b1b', trim: '#ef4444', weapon: 'blade' },
+      { name: '玉清巫女', hair: '#fce7f3', hairStyle: 'witch', body: '#be185d', cape: '#9d174d', trim: '#fbcfe8', weapon: 'staff' },
+      { name: '黃金聖騎', hair: '#fef08a', hairStyle: 'crown', body: '#eab308', cape: '#ca8a04', trim: '#ffffff', weapon: 'sword' },
+      { name: '暗影遊俠', hair: '#374151', hairStyle: 'hood', body: '#1f2937', cape: '#111827', trim: '#10b981', weapon: 'bow' },
+      { name: '怒海狂鯊', hair: '#0369a1', hairStyle: 'wild', body: '#075985', cape: '#0c4a6e', trim: '#7dd3fc', weapon: 'axe' },
+      { name: '風華樂師', hair: '#f9a8d4', hairStyle: 'long', body: '#db2777', cape: '#be185d', trim: '#fef08a', weapon: 'fan' },
+      { name: '萬劫雷帝', hair: '#4c1d95', hairStyle: 'crown', body: '#5b21b6', cape: '#4c1d95', trim: '#fde047', weapon: 'hammer' },
+      { name: '枯木禪師', hair: '#d6d3d1', hairStyle: 'bald', body: '#b45309', cape: '#78350f', trim: '#fde68a', weapon: 'staff' },
+      { name: '霜雪刀客', hair: '#bae6fd', hairStyle: 'ponytail', body: '#38bdf8', cape: '#0284c7', trim: '#f0f9ff', weapon: 'blade' },
+      { name: '碧血丹心', hair: '#064e3b', hairStyle: 'spiky', body: '#047857', cape: '#065f46', trim: '#fbbf24', weapon: 'halberd' },
+      { name: '紅蓮妖姬', hair: '#f43f5e', hairStyle: 'long', body: '#e11d48', cape: '#9f1239', trim: '#fde047', weapon: 'dagger' },
+      { name: '玄鐵衛士', hair: '#475569', hairStyle: 'helm', body: '#1e293b', cape: '#334155', trim: '#94a3b8', weapon: 'sword' },
+      { name: '蒼狼獵人', hair: '#57534e', hairStyle: 'hat', body: '#44403c', cape: '#292524', trim: '#fb923c', weapon: 'bow' },
+      { name: '凌霄仙王', hair: '#fef9c3', hairStyle: 'crown', body: '#f59e0b', cape: '#b45309', trim: '#ffffff', weapon: 'sword' },
+      { name: '九幽魔君', hair: '#1e1b4b', hairStyle: 'wild', body: '#312e81', cape: '#1e1b4b', trim: '#c084fc', weapon: 'halberd' },
+      { name: '百草醫仙', hair: '#86efac', hairStyle: 'bun', body: '#16a34a', cape: '#15803d', trim: '#fef08a', weapon: 'fan' },
+      { name: '烈日戰神', hair: '#f97316', hairStyle: 'spiky', body: '#ea580c', cape: '#9a3412', trim: '#fef08a', weapon: 'axe' },
+      { name: '太陰月神', hair: '#e2e8f0', hairStyle: 'long', body: '#6366f1', cape: '#4338ca', trim: '#e0e7ff', weapon: 'staff' },
+      { name: '疾風劍姬', hair: '#2dd4bf', hairStyle: 'ponytail', body: '#0d9488', cape: '#115e59', trim: '#f0fdfa', weapon: 'sword' },
+      { name: '重甲狂戰', hair: '#27272a', hairStyle: 'helm', body: '#52525b', cape: '#7f1d1d', trim: '#f59e0b', weapon: 'hammer' },
+      { name: '幽影法皇', hair: '#3b0764', hairStyle: 'witch', body: '#1e1b4b', cape: '#4c1d95', trim: '#e879f9', weapon: 'staff' },
+      { name: '碧海龍女', hair: '#38bdf8', hairStyle: 'long', body: '#0284c7', cape: '#0369a1', trim: '#fde047', weapon: 'spear' },
+      { name: '赤霄劍主', hair: '#b91c1c', hairStyle: 'bun', body: '#dc2626', cape: '#7f1d1d', trim: '#fef08a', weapon: 'sword' },
+      { name: '玄天道尊', hair: '#f8fafc', hairStyle: 'crown', body: '#0f172a', cape: '#334155', trim: '#fbbf24', weapon: 'sword' },
+      { name: '蒼生醫聖', hair: '#a7f3d0', hairStyle: 'hat', body: '#065f46', cape: '#047857', trim: '#fef08a', weapon: 'fan' },
+      { name: '太初戰帝', hair: '#fde68a', hairStyle: 'crown', body: '#991b1b', cape: '#450a0a', trim: '#fef08a', weapon: 'halberd' }
+    ];
+
+    function setHeroMode(mode) {
+      if (!state) return;
+      state.heroMode = mode;
+      renderScene();
     }
 
-    // =========================================================================
-    // 5. 畫面渲染
-    // =========================================================================
+    function cycleHeroSprite(delta) {
+      if (!state) return;
+      const len = HERO_SPRITES.length;
+      state.heroSpriteIdx = ((state.heroSpriteIdx || 0) + delta + len) % len;
+      const idxEl = document.getElementById('ui-sprite-idx');
+      if (idxEl) idxEl.textContent = `${state.heroSpriteIdx + 1}/${len}`;
+      renderScene();
+    }
+
+    // 繪製《超時空英雄傳說》6 頭身成人修長比例・日系 SRPG 戰棋小人（無五官、寬肩收腰、修長雙腿與精細甲片兵器）
+    function buildTacticsSpriteSVG(sp, envColor, isMed, isCombat = false) {
+      const headSkin = '#f5d7b5';
+      const skinShade = '#d1a070';
+      const gid = 'g' + (sp.name || 'h').length + '_' + (sp.body || '#000').replace('#', '');
+
+      // 依角色名稱／髮型／兵器自動判定 6 種截然不同的精細服裝版型
+      let outfit = 'armor';
+      const nm = sp.name || '';
+      if (sp.hairStyle === 'crown' || /帝|王|君|尊/.test(nm)) outfit = 'royal';
+      else if (sp.hairStyle === 'hood' || /刺客|鬼|暗影|遊俠|妖姬/.test(nm)) outfit = 'assassin';
+      else if (sp.hairStyle === 'witch' || /法|聖女|巫|月神|道童/.test(nm)) outfit = 'mage';
+      else if (sp.hairStyle === 'bun' || sp.hairStyle === 'hat' || /道長|儒仙|醫|禪師|藥師|散仙/.test(nm)) outfit = 'robe';
+      else if (sp.weapon === 'bow' || sp.weapon === 'fan' || /姬|女|樂師|弓|獵/.test(nm)) outfit = 'ranger';
+
+      // 精細多層次髮型／帽冠（對應成人頭部座標 y: -76 ~ -92）
+      let hairSvg = '';
+      if (sp.hairStyle === 'spiky') {
+        hairSvg = `
+          <path d="M-7.5,-83 C-9,-91 -6,-96 -1.5,-97 L0,-100 L3.5,-95 L8.5,-97 L7,-90.5 L10,-87 L7.5,-83 C5.5,-87 2,-89 0,-89 C-2,-89 -5.5,-87 -7.5,-83 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-4.5,-89.5 L-2,-95 L1,-91 L4,-95 L5,-89 Z" fill="#ffffff" opacity="0.26"/>
+          <path d="M-6.5,-84 L-9,-77.5 L-4.5,-81 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.65"/>
+          <path d="M6.5,-84 L9,-77.5 L4.5,-81 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.65"/>`;
+      } else if (sp.hairStyle === 'long') {
+        hairSvg = `
+          <path d="M-7.5,-85 C-9,-95 0,-99 7.5,-85 C10,-72 11,-54 9,-42 L4,-49 L3.5,-78 L-3.5,-78 L-4,-49 L-9,-42 C-11,-54 -10,-72 -7.5,-85 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-5.5,-90.5 Q0,-96 5.5,-90.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.32"/>
+          <path d="M-6.5,-74 C-7.5,-64 -7.5,-55 -6,-46" fill="none" stroke="#000" stroke-width="0.8" opacity="0.32"/>
+          <path d="M6.5,-74 C7.5,-64 7.5,-55 6,-46" fill="none" stroke="#000" stroke-width="0.8" opacity="0.32"/>`;
+      } else if (sp.hairStyle === 'ponytail') {
+        hairSvg = `
+          <path d="M-7,-85 C-8,-94 0,-97 7,-85 L5.5,-82 C2.5,-86 -2.5,-86 -5.5,-82 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M5,-88 C13,-87 17,-76 12,-60 C10,-69 8,-79 5,-83 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.85"/>
+          <path d="M7.5,-84 C11.5,-82 13,-75 11.5,-66" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.22"/>
+          <circle cx="5.2" cy="-87" r="2" fill="${sp.trim}" stroke="#060910" stroke-width="0.7"/>`;
+      } else if (sp.hairStyle === 'wild') {
+        hairSvg = `
+          <path d="M-10,-82 L-11.5,-89 L-7.5,-91.5 L-9,-97 L-3,-94 L0,-100 L4,-94 L9,-98 L8,-91.5 L12,-87.5 L8.5,-82 C5.5,-86.5 2.5,-88.5 0,-88.5 C-2.5,-88.5 -6,-86.5 -10,-82 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-5.5,-91.5 L-1.5,-96 L1.5,-91.5" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.25"/>`;
+      } else if (sp.hairStyle === 'bun') {
+        hairSvg = `
+          <circle cx="0" cy="-95" r="4" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <line x1="-6" y1="-95" x2="6.5" y2="-92.5" stroke="${sp.trim}" stroke-width="1.4"/>
+          <circle cx="6.5" cy="-92.5" r="1.3" fill="${envColor}"/>
+          <path d="M-7,-85 C-7.5,-92 0,-96 7,-85 L5.5,-82 C2,-86 -2,-86 -5.5,-82 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>`;
+      } else if (sp.hairStyle === 'witch') {
+        hairSvg = `
+          <ellipse cx="0" cy="-85" rx="14.5" ry="3.6" fill="${sp.body}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-9.5,-85 L-2,-104 C1.5,-104 4.5,-100 6,-97 L9.5,-85 Z" fill="${sp.body}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-8,-86 Q0,-83 8,-86" fill="none" stroke="${sp.trim}" stroke-width="2"/>`;
+      } else if (sp.hairStyle === 'hat') {
+        hairSvg = `
+          <ellipse cx="0" cy="-85" rx="13.5" ry="3.4" fill="${sp.cape}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-8,-85 C-7.5,-94 -3,-97 0,-97 C3,-97 7.5,-94 8,-85 Z" fill="${sp.body}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-7.5,-87 Q0,-84.5 7.5,-87" fill="none" stroke="${sp.trim}" stroke-width="1.8"/>`;
+      } else if (sp.hairStyle === 'helm') {
+        hairSvg = `
+          <path d="M-7.5,-82 C-8.5,-93 -4.8,-97 0,-97 C4.8,-97 8.5,-93 7.5,-82 L4.8,-82 L4,-87.5 L-4,-87.5 L-4.8,-82 Z" fill="${sp.body}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M0,-102 C2.8,-102 3.8,-96.5 1.2,-91 L-1.2,-91 C-3.8,-96.5 -2.8,-102 0,-102 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.75"/>
+          <path d="M-7.2,-83.5 L-9.2,-77 L-5.5,-78.5 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.65"/>
+          <path d="M7.2,-83.5 L9.2,-77 L5.5,-78.5 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.65"/>`;
+      } else if (sp.hairStyle === 'crown') {
+        hairSvg = `
+          <path d="M-7,-85 C-7.5,-92 0,-96 7,-85 L5.5,-82 C2,-86 -2,-86 -5.5,-82 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-6.5,-88.5 L-5,-97 L-2,-92 L0,-100.5 L2,-92 L5,-97 L6.5,-88.5 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+          <circle cx="0" cy="-91.5" r="1.4" fill="${envColor}" stroke="#fff" stroke-width="0.45"/>`;
+      } else if (sp.hairStyle === 'hood') {
+        hairSvg = `
+          <path d="M-10,-74 C-11.5,-90 -6.8,-98 0,-98 C6.8,-98 11.5,-90 10,-74 L6.5,-78 C7.5,-86.5 4,-91 0,-91 C-4,-91 -7.5,-86.5 -6.5,-78 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-7.5,-80 C-7.5,-88 -3,-91 0,-91 C3,-91 7.5,-88 7.5,-80" fill="none" stroke="${sp.trim}" stroke-width="1"/>`;
+      } else if (sp.hairStyle === 'bald') {
+        hairSvg = `<path d="M-3.5,-88.5 Q0,-92 3.5,-88" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.4"/>`;
+      } else {
+        hairSvg = `
+          <path d="M-7,-85 C-8,-93 0,-97 7,-85 L5.5,-82 C2.5,-86 -2.5,-86 -5.5,-82 Z" fill="${sp.hair}" stroke="#060910" stroke-width="0.9"/>
+          <path d="M-4.5,-89.5 Q0,-93.5 4.5,-89.5" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.26"/>`;
+      }
+
+      // 高精細兵器（配合 6 頭身成人手部座標 y: -44）
+      const wepRot = isCombat ? 58 : 30;
+      let wepSvg = '';
+      if (sp.weapon === 'sword') {
+        wepSvg = `
+          <g transform="translate(15,-42) rotate(${wepRot})">
+            <path d="M0,-44 L3.6,-36 L2.6,-2 L-2.6,-2 L-3.6,-36 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.9"/>
+            <line x1="0" y1="-40" x2="0" y2="-3" stroke="#64748b" stroke-width="0.9"/>
+            <path d="M-7.5,-2 L7.5,-2 L5,1.4 L-5,1.4 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.8"/>
+            <rect x="-1.5" y="1.4" width="3" height="9" rx="1" fill="#451a03" stroke="#060910" stroke-width="0.7"/>
+            <circle cx="0" cy="11.2" r="2.3" fill="${sp.trim}" stroke="#060910" stroke-width="0.6"/>
+          </g>`;
+      } else if (sp.weapon === 'blade') {
+        wepSvg = `
+          <g transform="translate(15,-42) rotate(${isCombat ? 54 : 24})">
+            <path d="M-2.2,0 L-1.2,-44 Q8,-34 7,-14 L3.2,0 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.9"/>
+            <path d="M1,-39 Q5.6,-29 5,-15" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.75"/>
+            <rect x="-5" y="-1.2" width="10.5" height="3.2" rx="0.8" fill="${sp.trim}" stroke="#060910" stroke-width="0.7"/>
+            <rect x="-1.6" y="2" width="3.2" height="9.5" rx="1" fill="#3f3f46" stroke="#060910" stroke-width="0.7"/>
+          </g>`;
+      } else if (sp.weapon === 'staff') {
+        wepSvg = `
+          <g transform="translate(16,-6) rotate(${isCombat ? 20 : 8})">
+            <rect x="-1.6" y="-82" width="3.2" height="86" rx="1" fill="#92400e" stroke="#060910" stroke-width="0.8"/>
+            <path d="M-6,-82 C-7,-91 7,-91 6,-82 C3.5,-78 -3.5,-78 -6,-82 Z" fill="none" stroke="${sp.trim}" stroke-width="2"/>
+            <circle cx="0" cy="-85.5" r="5.5" fill="${envColor}" opacity="0.4"/>
+            <circle cx="0" cy="-85.5" r="3" fill="#ffffff" stroke="${sp.trim}" stroke-width="1"/>
+          </g>`;
+      } else if (sp.weapon === 'spear') {
+        wepSvg = `
+          <g transform="translate(16,-4) rotate(${isCombat ? 38 : 11})">
+            <line x1="0" y1="2" x2="0" y2="-92" stroke="#cbd5e1" stroke-width="2.2"/>
+            <path d="M0,-102 L4.2,-88 L0,-83 L-4.2,-88 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.8"/>
+            <path d="M0,-83 C-6,-77 -7,-70 -2.2,-68.5 C0,-72 1.2,-77 0,-83 Z" fill="#dc2626" opacity="0.95"/>
+          </g>`;
+      } else if (sp.weapon === 'bow') {
+        wepSvg = `
+          <g transform="translate(15,-48)">
+            <path d="M0,-24 Q18,-10 18,0 Q18,10 0,24" fill="none" stroke="#b45309" stroke-width="2.8"/>
+            <path d="M0,-24 Q12.5,-10 12.5,0 Q12.5,10 0,24" fill="none" stroke="${sp.trim}" stroke-width="1" opacity="0.8"/>
+            <line x1="0" y1="-23" x2="0" y2="23" stroke="#f8fafc" stroke-width="0.9"/>
+          </g>`;
+      } else if (sp.weapon === 'fan') {
+        wepSvg = `
+          <g transform="translate(14,-44) rotate(${isCombat ? 10 : -18})">
+            <path d="M0,0 L13,-18 A22,22 0 0,1 22,0 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+            <line x1="0" y1="0" x2="16.5" y2="-13" stroke="#060910" stroke-width="0.55"/>
+            <line x1="0" y1="0" x2="19" y2="-7" stroke="#060910" stroke-width="0.55"/>
+          </g>`;
+      } else if (sp.weapon === 'axe') {
+        wepSvg = `
+          <g transform="translate(16,-6) rotate(${isCombat ? 36 : 10})">
+            <rect x="-1.6" y="-74" width="3.2" height="74" rx="1" fill="#78350f" stroke="#060910" stroke-width="0.8"/>
+            <path d="M1.2,-74 L16,-80 C20,-68 20,-58 13,-50 L1.2,-60 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.95"/>
+            <path d="M12,-76 Q15.5,-65 10.5,-54" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7"/>
+          </g>`;
+      } else if (sp.weapon === 'hammer') {
+        wepSvg = `
+          <g transform="translate(16,-6) rotate(${isCombat ? 40 : 12})">
+            <rect x="-1.6" y="-68" width="3.2" height="68" rx="1" fill="#78350f" stroke="#060910" stroke-width="0.8"/>
+            <rect x="-8.5" y="-79" width="17" height="12" rx="2" fill="${sp.trim}" stroke="#060910" stroke-width="0.95"/>
+            <line x1="-6" y1="-73" x2="6" y2="-73" stroke="#060910" stroke-width="0.8" opacity="0.45"/>
+          </g>`;
+      } else if (sp.weapon === 'halberd') {
+        wepSvg = `
+          <g transform="translate(16,-4) rotate(${isCombat ? 36 : 10})">
+            <line x1="0" y1="2" x2="0" y2="-92" stroke="#94a3b8" stroke-width="2.2"/>
+            <path d="M0,-100 L3.2,-87 L-3.2,-87 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.8"/>
+            <path d="M1.2,-84 C12.5,-82 15,-72 5.5,-63 L1.2,-70 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+          </g>`;
+      } else if (sp.weapon === 'dagger') {
+        wepSvg = `
+          <path d="M13,-42 L26,-56 L23,-45 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.8"/>
+          <path d="M-13,-42 L-26,-56 L-23,-45 Z" fill="url(#bladeGrad)" stroke="#060910" stroke-width="0.8"/>`;
+      }
+
+      // 修長 6 頭身雙腿／戰靴／護膝（站姿微開，高度從 -40 拉長至 0）
+      const legs = isMed
+        ? `
+          <path d="M-18,-13 C-18,-22 18,-22 18,-13 C18.5,-5 -18.5,-5 -18,-13 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="1"/>
+          <path d="M-13,-14 Q0,-9 13,-14" fill="none" stroke="${sp.trim}" stroke-width="1.4" opacity="0.9"/>`
+        : (outfit === 'robe' || outfit === 'mage' || outfit === 'royal'
+          ? `
+            <!-- 長袍／法衣／帝袍：層次落地長裙擺 + 內襯金邊 -->
+            <path d="M-9,-43 L9,-43 L14.5,-2.5 L6,-0.5 L0,-3 L-6,-0.5 L-14.5,-2.5 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+            <path d="M-12,-4 Q0,-0.5 12,-4" fill="none" stroke="${sp.trim}" stroke-width="1.8" opacity="0.92"/>
+            <path d="M-4,-42 L-6,-4 M4,-42 L6,-4" fill="none" stroke="#000" stroke-width="0.9" opacity="0.32"/>
+            <path d="M-2.2,-42 L2.2,-42 L2.6,-6 L0,-2.5 L-2.6,-6 Z" fill="${outfit === 'robe' ? '#f8fafc' : sp.trim}" opacity="0.9" stroke="#060910" stroke-width="0.65"/>
+            <ellipse cx="-5.5" cy="-1" rx="4.2" ry="1.8" fill="#090d16"/>
+            <ellipse cx="5.5" cy="-1" rx="4.2" ry="1.8" fill="#090d16"/>`
+          : `
+            <!-- 戰甲／勁裝／輕裝：修長雙腿 + 護膝 + 戰靴 -->
+            <path d="M-8,-40 L-1.5,-40 L-2.8,-20 L-9.5,-20 Z" fill="${outfit === 'assassin' ? '#0f172a' : '#1e293b'}" stroke="#060910" stroke-width="0.85"/>
+            <path d="M-9.5,-20 L-2.8,-20 L-3.8,-3.5 L-10.5,-3.5 Z" fill="#090d16" stroke="#060910" stroke-width="0.85"/>
+            <ellipse cx="-6.2" cy="-20.5" rx="3.4" ry="2.6" fill="${outfit === 'assassin' ? '#334155' : sp.trim}" stroke="#060910" stroke-width="0.75"/>
+            <path d="M-10.8,-3.5 L-3.5,-3.5 L-2.5,0.8 L-12.8,0.8 Z" fill="#090d16" stroke="#060910" stroke-width="0.75"/>
+            <path d="M1.5,-40 L8,-40 L9.5,-20 L2.8,-20 Z" fill="${outfit === 'assassin' ? '#0f172a' : '#1e293b'}" stroke="#060910" stroke-width="0.85"/>
+            <path d="M2.8,-20 L9.5,-20 L10.5,-3.5 L3.8,-3.5 Z" fill="#090d16" stroke="#060910" stroke-width="0.85"/>
+            <ellipse cx="6.2" cy="-20.5" rx="3.4" ry="2.6" fill="${outfit === 'assassin' ? '#334155' : sp.trim}" stroke="#060910" stroke-width="0.75"/>
+            <path d="M3.5,-3.5 L10.8,-3.5 L12.8,0.8 L2.5,0.8 Z" fill="#090d16" stroke="#060910" stroke-width="0.75"/>
+            ${outfit === 'ranger'
+              ? `<path d="M-9,-42 L9,-42 L13.5,-20 L3,-27 L-11.5,-29 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.85"/>`
+              : `<path d="M-9.5,-42 L9.5,-42 L13,-24 L3.5,-29 L0,-19 L-3.5,-29 L-13,-24 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.9"/>
+                 <path d="M-2.2,-41 L2.2,-41 L1.8,-21 L0,-18 L-1.8,-21 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.7"/>`}`);
+
+      // 依服裝版型客製化上身胸甲、衣領、腰帶、衣袖與肩甲
+      let torsoSvg = '';
+      if (outfit === 'robe') {
+        torsoSvg = `
+          <path d="M-12,-69 L12,-69 L8.5,-42 L-8.5,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <path d="M-6,-69 L6,-43 M6,-69 L-4,-48" fill="none" stroke="${sp.trim}" stroke-width="2"/>
+          <circle cx="0" cy="-54" r="2.2" fill="none" stroke="${envColor}" stroke-width="1"/>
+          <rect x="-9" y="-44.5" width="18" height="4.4" rx="1" fill="${sp.trim}" stroke="#060910" stroke-width="0.8"/>
+          <path d="M-11.5,-66 L-19,-44 L-12,-38 L-8,-58 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <path d="M11.5,-66 L19,-44 L12,-38 L8,-58 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>`;
+      } else if (outfit === 'mage') {
+        torsoSvg = `
+          <path d="M-11.5,-69 L11.5,-69 L7.5,-42 L-7.5,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <path d="M-7,-70 Q0,-64 7,-70" fill="none" stroke="${sp.trim}" stroke-width="2.2"/>
+          <circle cx="0" cy="-58" r="2.8" fill="${envColor}" stroke="${sp.trim}" stroke-width="1"/>
+          <path d="M0,-55 L0,-43" stroke="${sp.trim}" stroke-width="1.2"/>
+          <rect x="-8.5" y="-44.5" width="17" height="4" rx="1" fill="${sp.trim}" stroke="#060910" stroke-width="0.8"/>
+          <path d="M-11.5,-66 L-16.8,-44 L-12,-41 L-8,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <path d="M11.5,-66 L16.8,-44 L12,-41 L8,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <path d="M-16,-67 C-15,-72 -10,-72 -8,-67 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.7"/>
+          <path d="M16,-67 C15,-72 10,-72 8,-67 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.7"/>`;
+      } else if (outfit === 'assassin') {
+        torsoSvg = `
+          <path d="M-11,-68 L11,-68 L7.2,-42 L-7.2,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <line x1="-8" y1="-67" x2="7.5" y2="-45" stroke="${sp.trim}" stroke-width="1.6"/>
+          <path d="M-8,-70 Q0,-64 8,-70 L11,-63 Q0,-59 -11,-63 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.8"/>
+          <rect x="-8" y="-44.5" width="16" height="3.8" rx="0.8" fill="#1f2937" stroke="${sp.trim}" stroke-width="0.7"/>
+          <path d="M-11,-65 L-15.5,-44 L-11.8,-42.5 L-8,-60 Z" fill="#111827" stroke="#060910" stroke-width="0.75"/>
+          <path d="M11,-65 L15.5,-44 L11.8,-42.5 L8,-60 Z" fill="#111827" stroke="#060910" stroke-width="0.75"/>`;
+      } else if (outfit === 'ranger') {
+        torsoSvg = `
+          <path d="M-11.5,-69 L11.5,-69 L7.5,-42 L-7.5,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <path d="M-13,-68 L0,-56 L13,-68 L10,-60 L0,-51 L-10,-60 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.85"/>
+          <rect x="-8.5" y="-44.5" width="17" height="4" rx="1" fill="#78350f" stroke="${sp.trim}" stroke-width="0.75"/>
+          <circle cx="0" cy="-42.5" r="1.8" fill="${sp.trim}"/>
+          <path d="M-11.5,-65 L-16,-44 L-12,-42.5 L-8,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <path d="M11.5,-65 L16,-44 L12,-42.5 L8,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>`;
+      } else if (outfit === 'royal') {
+        torsoSvg = `
+          <path d="M-13,-69 L13,-69 L8.5,-42 L-8.5,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <path d="M-11,-70 L-13,-76 L-5,-69 M11,-70 L13,-76 L5,-69" fill="${sp.trim}" stroke="#060910" stroke-width="0.8"/>
+          <path d="M-8,-67 L0,-48 L8,-67" fill="none" stroke="${sp.trim}" stroke-width="2.2"/>
+          <rect x="-9.5" y="-45" width="19" height="4.8" rx="1" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+          <circle cx="0" cy="-42.6" r="2.6" fill="${envColor}" stroke="#fff" stroke-width="0.7"/>
+          <path d="M-12.5,-66 L-18,-44 L-12.5,-41 L-8.5,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.85"/>
+          <path d="M12.5,-66 L18,-44 L12.5,-41 L8.5,-60 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.85"/>
+          <path d="M-19.5,-67 C-19.5,-74 -11.5,-75 -7.5,-69 L-10.5,-63 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+          <path d="M19.5,-67 C19.5,-74 11.5,-75 7.5,-69 L10.5,-63 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>`;
+      } else {
+        // heavy armor 重鎧戰甲
+        torsoSvg = `
+          <path d="M-12.5,-69 L12.5,-69 L8,-42 L-8,-42 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.95"/>
+          <path d="M-9,-64 Q0,-59 9,-64 M-8,-57 Q0,-52 8,-57 M-7,-50 Q0,-46 7,-50" fill="none" stroke="${sp.trim}" stroke-width="1.2" opacity="0.85"/>
+          <rect x="-8.8" y="-44.5" width="17.6" height="4.2" rx="1" fill="${sp.trim}" stroke="#060910" stroke-width="0.8"/>
+          <circle cx="0" cy="-42.4" r="2.1" fill="${envColor}" stroke="#060910" stroke-width="0.65"/>
+          <path d="M-11.8,-66 L-16.5,-44 L-12.2,-42.5 L-8.5,-61 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <rect x="-16.8" y="-48" width="4.6" height="2.4" rx="0.6" fill="${sp.trim}" stroke="#060910" stroke-width="0.5"/>
+          <path d="M11.8,-66 L16.5,-44 L12.2,-42.5 L8.5,-61 Z" fill="url(#${gid}Body)" stroke="#060910" stroke-width="0.8"/>
+          <rect x="12.2" y="-48" width="4.6" height="2.4" rx="0.6" fill="${sp.trim}" stroke="#060910" stroke-width="0.5"/>
+          <path d="M-19,-67 L-20.5,-72 L-14.5,-72 L-8,-68.5 L-10.5,-63 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>
+          <path d="M19,-67 L20.5,-72 L14.5,-72 L8,-68.5 L10.5,-63 Z" fill="${sp.trim}" stroke="#060910" stroke-width="0.85"/>`;
+      }
+
+      return `
+        <defs>
+          <linearGradient id="${gid}Body" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${sp.body}"/>
+            <stop offset="55%" stop-color="${sp.body}"/>
+            <stop offset="100%" stop-color="#090d16"/>
+          </linearGradient>
+          <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+        </defs>
+        <!-- 等角戰棋立體底座 -->
+        <ellipse cx="0" cy="2" rx="22" ry="7.6" fill="#020617" opacity="0.72"/>
+        <ellipse cx="0" cy="0" rx="19.5" ry="6.2" fill="${isCombat ? '#991b1b' : '#7f1d1d'}" stroke="${isCombat ? '#fb7185' : envColor}" stroke-width="1.4" opacity="0.96"/>
+        <ellipse cx="0" cy="0" rx="14.5" ry="4.2" fill="none" stroke="#fef08a" stroke-width="0.75" opacity="0.62"/>
+
+        <!-- 修長雙層皺褶披風（肩至小腿） -->
+        <path d="M-10,-68 C-21,-52 -24,-28 -19,-10 L-5,-17 L5,-14 L19,-17 C21,-36 16,-56 10,-68 Z" fill="${sp.cape}" stroke="#060910" stroke-width="0.95"/>
+        <path d="M-9,-62 C-16,-45 -18,-28 -13.5,-13.5" fill="none" stroke="#000" stroke-width="1.3" opacity="0.38"/>
+        <path d="M8,-60 C14,-44 15,-29 12,-16" fill="none" stroke="#fff" stroke-width="0.85" opacity="0.18"/>
+
+        ${legs}
+
+        ${torsoSvg}
+        <circle cx="-14.3" cy="-42.2" r="2.2" fill="${headSkin}" stroke="#060910" stroke-width="0.7"/>
+        <circle cx="14.3" cy="-42.2" r="2.2" fill="${headSkin}" stroke="#060910" stroke-width="0.7"/>
+
+        <!-- 修長頸部與成人鵝蛋臉（經典無五官輪廓，含下巴陰影） -->
+        <rect x="-2.2" y="-75.5" width="4.4" height="7" fill="${skinShade}"/>
+        <path d="M-5.6,-83 C-5.6,-88.5 5.6,-88.5 5.6,-83 C5.6,-76.8 2.6,-73.8 0,-73.8 C-2.6,-73.8 -5.6,-76.8 -5.6,-83 Z" fill="${headSkin}" stroke="#060910" stroke-width="0.9"/>
+        <path d="M-3.2,-76.2 Q0,-74.2 3.2,-76.2" fill="none" stroke="${skinShade}" stroke-width="1" opacity="0.65"/>
+
+        ${hairSvg}
+        ${wepSvg}
+      `;
+    }
+
+    const ENV_COLORS = {
+      '金': '#fbbf24', '木': '#34d399', '水': '#38bdf8', '火': '#fb7185',
+      '土': '#d97706', '風': '#2dd4bf', '雷': '#a78bfa', '冰': '#67e8f9',
+      '陰陽': '#e2e8f0', '五行': '#f472b6', '混沌': '#c084fc'
+    };
+
+    const SCENE_META = {
+      meditate: { title: '🧘 洞府閉關・靈氣歸元', bg1: '#0f172a', bg2: '#1e1b4b', accent: '#f59e0b', sub: '⛰️ 靜坐蒲團・周天運轉' },
+      social:   { title: '💖 紅塵因果・竹林論道', bg1: '#1a1025', bg2: '#3b0764', accent: '#f472b6', sub: '🏮 仙燈搖曳・緣起緣滅' },
+      herb:     { title: '🌿 雲霧靈山・採藥尋芝', bg1: '#062016', bg2: '#064e3b', accent: '#4ade80', sub: '🍃 露重藥香・靈草微光' },
+      ruin:     { title: '🗝️ 古修秘境・遺跡探寶', bg1: '#0c1222', bg2: '#1e293b', accent: '#38bdf8', sub: '🌀 上古石門・符文浮現' },
+      market:   { title: '💰 仙坊街市・萬寶經商', bg1: '#231605', bg2: '#451a03', accent: '#facc15', sub: '🏯 閣樓喧嘩・靈石如雨' },
+      battle:   { title: '⚔️ 蒼穹鬥法・劍氣縱橫', bg1: '#1f080e', bg2: '#4c0519', accent: '#fb7185', sub: '⚡ 殺機四起・道心如鐵' }
+    };
+
+    function renderScene() {
+      const box = document.getElementById('ui-scene');
+      if (!box || !state) return;
+      const meta = SCENE_META[state.sceneKey || 'meditate'] || SCENE_META.meditate;
+      const envKey = state.envAura ? state.envAura.key : '混沌';
+      const envColor = ENV_COLORS[envKey] || '#fbbf24';
+      const envB = getEnvRootBonus(state.root, state.envAura);
+      const spIdx = state.heroSpriteIdx || 0;
+      const sp = HERO_SPRITES[spIdx % HERO_SPRITES.length];
+      const mode = state.heroMode || 'walk';
+      const idxEl = document.getElementById('ui-sprite-idx');
+      if (idxEl) idxEl.textContent = `${spIdx + 1}/${HERO_SPRITES.length}`;
+      const titleEl = document.getElementById('ui-scene-title');
+      if (titleEl) titleEl.textContent = `${meta.title}・${sp.name}`;
+      const envEl = document.getElementById('ui-scene-env');
+      if (envEl) envEl.textContent = state.envAura ? `${state.envAura.icon} ${state.envAura.name}${envB.match ? ` (+${envB.tunaPct}%)` : ''}` : '';
+      const modeWrapClass = mode === 'fly' ? 'anim-fly' : (mode === 'walk' ? 'anim-patrol' : (mode === 'combat' ? 'anim-combat' : 'anim-float'));
+      const innerBobClass = mode === 'walk' ? 'anim-bob' : '';
+      const flySword = mode === 'fly'
+        ? `<line x1="-26" y1="4" x2="26" y2="4" stroke="${envColor}" stroke-width="3.5" stroke-linecap="round"/><line x1="-38" y1="4" x2="-22" y2="4" stroke="#fff" stroke-width="1.5" opacity="0.6"/>`
+        : '';
+      const medAura = mode === 'meditate'
+        ? `<g class="anim-spin" style="transform-origin:300px 104px"><circle cx="300" cy="104" r="46" fill="none" stroke="${envColor}" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.65"/><circle cx="300" cy="104" r="34" fill="none" stroke="${meta.accent}" stroke-width="1" stroke-dasharray="9 4" opacity="0.45"/></g>`
+        : '';
+      const combatFx = mode === 'combat'
+        ? `
+          <g class="anim-slash">
+            <path d="M294 42 Q364 84 348 152 Q334 102 288 66 Z" fill="#fef08a" opacity="0.88"/>
+            <path d="M304 48 Q354 88 342 142" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="348" cy="100" r="10" fill="#fff" opacity="0.52"/>
+          </g>
+          <g transform="translate(390, 156) scale(-1, 1)" opacity="0.94">
+            ${buildTacticsSpriteSVG(HERO_SPRITES[(spIdx + 7) % HERO_SPRITES.length], '#fb7185', false, true)}
+          </g>`
+        : '';
+
+      box.innerHTML = `
+        <svg viewBox="0 0 600 190" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="scBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${meta.bg1}"/>
+              <stop offset="100%" stop-color="${meta.bg2}"/>
+            </linearGradient>
+            <radialGradient id="scGlow" cx="50%" cy="55%" r="45%">
+              <stop offset="0%" stop-color="${envColor}" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="${envColor}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="600" height="190" fill="url(#scBg)"/>
+          <circle cx="300" cy="106" r="150" fill="url(#scGlow)"/>
+          <!-- 遠山與等角戰棋格地毯感 -->
+          <path d="M0 135 Q90 85 180 122 T360 108 T600 128 L600 190 L0 190 Z" fill="#020617" opacity="0.48"/>
+          <path d="M0 148 Q150 126 300 142 T600 138 L600 190 L0 190 Z" fill="#020617" opacity="0.78"/>
+          <g stroke="${envColor}" stroke-width="0.6" opacity="0.22">
+            <line x1="60" y1="142" x2="540" y2="142"/>
+            <line x1="30" y1="160" x2="570" y2="160"/>
+            <line x1="120" y1="136" x2="70" y2="185"/>
+            <line x1="210" y1="136" x2="185" y2="185"/>
+            <line x1="300" y1="136" x2="300" y2="185"/>
+            <line x1="390" y1="136" x2="415" y2="185"/>
+            <line x1="480" y1="136" x2="530" y2="185"/>
+          </g>
+          ${medAura}
+          ${combatFx}
+          <!-- 動態主角戰棋小人（6 頭身成人比例） -->
+          <g transform="translate(300, 156)">
+            <g class="${modeWrapClass}">
+              <g class="${innerBobClass}">
+                ${flySword}
+                ${buildTacticsSpriteSVG(sp, envColor, mode === 'meditate', mode === 'combat')}
+              </g>
+            </g>
+          </g>
+          <!-- 飄浮靈氣粒子 -->
+          <circle cx="140" cy="62" r="2.5" fill="${envColor}" opacity="0.8" class="anim-float"/>
+          <circle cx="465" cy="54" r="3" fill="${meta.accent}" opacity="0.7" class="anim-float"/>
+          <text x="16" y="24" fill="${meta.accent}" font-size="11" font-weight="bold" opacity="0.9">${meta.sub}</text>
+          <text x="16" y="42" fill="#e2e8f0" font-size="10" opacity="0.8">${STAGES[state.stageIdx].name}・${state.subLayer}層</text>
+        </svg>`;
+    }
+
     function renderInventory() {
       document.getElementById('ui-inv-summary').textContent = `裝 ${state.invEquips.length} / 功 ${state.invSkills.length}`;
       document.getElementById('tab-inv-eq').className = `flex-1 py-1 rounded-lg font-bold ${invTab === 'equip' ? 'bg-amber-600 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
@@ -1613,6 +1900,7 @@
           </div>
           <button onclick="joinFaction('${f.id}')" class="px-2 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100 shrink-0">${state.myFactionId === f.id ? '已拜入' : '拜入'}</button>
         </div>`).join('');
+      renderScene();
       } catch (err) {
         console.error('renderAll error:', err);
         showToast('畫面渲染錯誤：' + err.message);
